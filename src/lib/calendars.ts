@@ -112,7 +112,8 @@ export function buildCalendar(draft: CalendarDraft, newId: () => string, created
 /** Déplace le calendrier `id` de `delta` places (−1 : vers le haut), sans sortir de la liste. */
 export function moveCalendar(calendars: readonly Calendar[], id: string, delta: number): Calendar[] {
   const from = calendars.findIndex((calendar) => calendar.id === id);
-  const to = Math.min(Math.max(from + delta, 0), calendars.length - 1);
+  // `splice` ramène d'elle-même un indice trop grand à la fin ; un indice négatif compterait depuis la fin.
+  const to = Math.max(from + delta, 0);
   const next = calendars.filter((calendar) => calendar.id !== id);
   next.splice(to, 0, calendars[from]);
   return next;
