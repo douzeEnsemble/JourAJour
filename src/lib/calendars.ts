@@ -76,9 +76,23 @@ export function draftError(draft: CalendarDraft): string | null {
   return draft.options.some((option) => option.label.trim() === "") ? "Chaque couleur a besoin d'un nom." : null;
 }
 
-/** Construit le calendrier d'un brouillon valide (voir `draftError`). */
-export function buildCalendar(draft: CalendarDraft, newId: () => string, createdAt: string): Calendar {
-  const base = { id: newId(), name: draft.name.trim(), hue: draft.hue, createdAt };
+/** Le brouillon qui remplit le formulaire de modification d'un calendrier. */
+export function draftOf(calendar: Calendar): CalendarDraft {
+  const base = { ...DEFAULT_DRAFT, name: calendar.name, hue: calendar.hue, kind: calendar.kind };
+  if (calendar.kind === "number") {
+    const goal = calendar.goal === null ? "" : String(calendar.goal).replace(".", ",");
+    return { ...base, unit: calendar.unit, decimals: calendar.decimals, goal };
+  }
+  return { ...base, options: calendar.options.map((option) => ({ ...option })) };
+}
+
+/**
+ * Construit le calendrier d'un brouillon valide (voir `draftError`). Une
+ * couleur de légende déjà enregistrée garde son identifiant : les jours qui
+ * la portent la gardent aussi.
+ */
+export function buildCalendar(draft: CalendarDraft, newId: () => string, createdAt: string, id = newId()): Calendar {
+  const base = { id, name: draft.name.trim(), hue: draft.hue, createdAt };
   if (draft.kind === "number") {
     return {
       ...base,
@@ -91,8 +105,22 @@ export function buildCalendar(draft: CalendarDraft, newId: () => string, created
   return {
     ...base,
     kind: "palette",
-    options: draft.options.map((option) => ({ id: newId(), label: option.label.trim(), hue: option.hue })),
+    options: draft.options.map((option) => ({ id: option.id ?? newId(), label: option.label.trim(), hue: option.hue })),
   };
+}
+
+/** Déplace le calendrier `id` de `delta` places (−1 : vers le haut), sans sortir de la liste. */
+export function moveCalendar(calendars: readonly Calendar[], id: string, delta: number): Calendar[] {
+  const from = calendars.findIndex((calendar) => calendar.id === id);
+  const to = Math.min(Math.max(from + delta, 0), calendars.length - 1);
+  const next = calendars.filter((calendar) => calendar.id !== id);
+  next.splice(to, 0, calendars[from]);
+  return next;
+}
+
+/** Applique un brouillon à un calendrier existant : même identifiant, même date de création, même type. */
+export function updateCalendar(calendar: Calendar, draft: CalendarDraft, newId: () => string): Calendar {
+  return buildCalendar({ ...draft, kind: calendar.kind }, newId, calendar.createdAt, calendar.id);
 }
 
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;

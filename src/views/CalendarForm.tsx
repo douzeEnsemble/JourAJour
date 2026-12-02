@@ -1,19 +1,52 @@
 import { useState, type FormEvent } from "react";
 import { useViewHeading } from "../hooks/useViewHeading";
 import type { Decimals } from "../lib/amount";
-import { DEFAULT_DRAFT, MAX_LABEL_LENGTH, MAX_NAME_LENGTH, MAX_OPTIONS, MAX_UNIT_LENGTH, MIN_OPTIONS, draftError, type CalendarDraft } from "../lib/calendars";
+import {
+  DEFAULT_DRAFT,
+  MAX_LABEL_LENGTH,
+  MAX_NAME_LENGTH,
+  MAX_OPTIONS,
+  MAX_UNIT_LENGTH,
+  MIN_OPTIONS,
+  draftError,
+  draftOf,
+  type Calendar,
+  type CalendarDraft,
+} from "../lib/calendars";
+import { ArmedButton } from "../components/ArmedButton";
+import { countDaysOutside, type Entries } from "../lib/entries";
 import { HueGrid, HuePicker } from "../components/HuePicker";
 import { PALETTES, applyPalette, unusedHue, usesPalette } from "../lib/palettes";
 import { hueOf } from "../lib/hues";
 
-interface Props {
-  onCreate: (draft: CalendarDraft) => void;
+/** Ce qu'il faut pour modifier un calendrier existant plutôt qu'en créer un. */
+export interface Editing {
+  calendar: Calendar;
+  entries: Entries;
+  onDelete: () => void;
 }
 
-/** Création d'un calendrier : nom, type de valeur (fixé une fois pour toutes), couleur. */
-export function CalendarForm({ onCreate }: Props) {
-  const heading = useViewHeading("Nouveau calendrier");
-  const [draft, setDraft] = useState(DEFAULT_DRAFT);
+interface Props {
+  editing?: Editing;
+  onSave: (draft: CalendarDraft) => void;
+}
+
+/**
+ * Création ou modification d'un calendrier : nom, type de valeur (fixé une
+ * fois pour toutes à la création), couleur, puis réglages propres au type.
+ */
+export function CalendarForm({ editing, onSave }: Props) {
+  const title = editing ? "Modifier le calendrier" : "Nouveau calendrier";
+  const heading = useViewHeading(title);
+  const [draft, setDraft] = useState(() => (editing ? draftOf(editing.calendar) : DEFAULT_DRAFT));
+  const lostDays =
+    editing?.calendar.kind === "palette"
+      ? countDaysOutside(
+          editing.entries,
+          editing.calendar.id,
+          draft.options.map((option) => option.id),
+        )
+      : 0;
   const [error, setError] = useState<string | null>(null);
   const patch = (change: Partial<CalendarDraft>) => setDraft({ ...draft, ...change });
   const setOption = (index: number, change: Partial<CalendarDraft["options"][number]>) =>
@@ -22,14 +55,14 @@ export function CalendarForm({ onCreate }: Props) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const problem = draftError(draft);
-    if (problem === null) onCreate(draft);
+    if (problem === null) onSave(draft);
     else setError(problem);
   };
 
   return (
     <main className="page">
       <h1 ref={heading} tabIndex={-1}>
-        Nouveau calendrier
+        {title}
       </h1>
       <form className="form" onSubmit={submit} noValidate>
         <label htmlFor="cal-name">Nom</label>
@@ -42,14 +75,27 @@ export function CalendarForm({ onCreate }: Props) {
         />
         <fieldset>
           <legend>Type de valeur</legend>
+          {editing && <p className="hint">Le type ne change pas après la création.</p>}
           <label className="choice">
-            <input type="radio" name="kind" checked={draft.kind === "number"} onChange={() => patch({ kind: "number" })} />
+            <input
+              type="radio"
+              name="kind"
+              checked={draft.kind === "number"}
+              disabled={editing !== undefined}
+              onChange={() => patch({ kind: "number" })}
+            />
             <span>
               <b>Chiffre</b> 6 verres, 7,5 heures, 11 240 pas
             </span>
           </label>
           <label className="choice">
-            <input type="radio" name="kind" checked={draft.kind === "palette"} onChange={() => patch({ kind: "palette" })} />
+            <input
+              type="radio"
+              name="kind"
+              checked={draft.kind === "palette"}
+              disabled={editing !== undefined}
+              onChange={() => patch({ kind: "palette" })}
+            />
             <span>
               <b>Couleurs</b> une couleur par jour, avec votre légende
             </span>
@@ -151,6 +197,13 @@ export function CalendarForm({ onCreate }: Props) {
             </fieldset>
           </>
         )}
+        {lostDays > 0 && (
+          <p className="warning" role="status">
+            {lostDays === 1
+              ? "1 jour noté avec une couleur retirée sera effacé."
+              : `${lostDays} jours notés avec une couleur retirée seront effacés.`}
+          </p>
+        )}
         {error !== null && (
           <p className="error" role="alert">
             {error}
@@ -158,13 +211,20 @@ export function CalendarForm({ onCreate }: Props) {
         )}
         <div className="actions">
           <button type="submit" className="primary">
-            Créer
+            {editing ? "Enregistrer" : "Créer"}
           </button>
-          <a className="button" href="#">
+          <a className="button" href={editing ? `#calendrier/${editing.calendar.id}` : "#"}>
             Annuler
           </a>
         </div>
       </form>
+      {editing && (
+        <section className="danger-zone" aria-labelledby="danger-title">
+          <h2 id="danger-title">Supprimer le calendrier</h2>
+          <p>Le calendrier et tous ses jours notés disparaissent de cet appareil.</p>
+          <ArmedButton label="Supprimer" armedLabel="Confirmer la suppression" onConfirm={editing.onDelete} />
+        </section>
+      )}
     </main>
   );
 }

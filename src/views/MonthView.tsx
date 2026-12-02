@@ -41,6 +41,9 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
     <main className="page">
       <p className="back">
         <a href="#">‹ Aujourd'hui</a>
+        <a className="button" href={`#calendrier/${calendar.id}/modifier`}>
+          Modifier
+        </a>
       </p>
       <h1 ref={heading} tabIndex={-1}>
         <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />

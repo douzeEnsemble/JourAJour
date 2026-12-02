@@ -1,6 +1,8 @@
 import { HUES } from "./hues";
 
 export interface LegendEntry {
+  /** Absent pour une couleur pas encore enregistrée. */
+  id?: string;
   label: string;
   hue: string;
 }

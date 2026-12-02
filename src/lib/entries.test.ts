@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Calendar } from "./calendars";
-import { clearEntry, getEntry, sanitizeEntries, setEntry } from "./entries";
+import { clearEntry, countDaysOutside, getEntry, sanitizeEntries, setEntry } from "./entries";
 
 const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, goal: null };
 const mood: Calendar = {
@@ -65,5 +65,15 @@ describe("sanitizeEntries", () => {
     expect(sanitizeEntries("x", [water])).toEqual({});
     expect(sanitizeEntries({ eau: null }, [water])).toEqual({});
     expect(sanitizeEntries({ eau: 3 }, [water])).toEqual({});
+  });
+});
+
+describe("countDaysOutside", () => {
+  it("compte les jours dont la valeur n'est plus gardée", () => {
+    const entries = { humeur: { "2026-12-01": { value: "bien" }, "2026-12-02": { value: "bof" }, "2026-12-03": { value: "bof" } } };
+    expect(countDaysOutside(entries, "humeur", ["bien", "bof"])).toBe(0);
+    expect(countDaysOutside(entries, "humeur", ["bien"])).toBe(2);
+    expect(countDaysOutside(entries, "humeur", [])).toBe(3);
+    expect(countDaysOutside(entries, "autre", [])).toBe(0);
   });
 });

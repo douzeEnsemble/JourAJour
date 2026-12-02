@@ -8,8 +8,11 @@ import { TodayView } from "./TodayView";
 
 function setup(calendars: Calendar[] = [water, mood], entries: Entries = {}) {
   const onEntriesChange = vi.fn();
-  const view = render(<TodayView calendars={calendars} entries={entries} today="2026-12-02" onEntriesChange={onEntriesChange} />);
-  return { onEntriesChange, ...view };
+  const onMove = vi.fn();
+  const view = render(
+    <TodayView calendars={calendars} entries={entries} today="2026-12-02" onEntriesChange={onEntriesChange} onMove={onMove} />,
+  );
+  return { onEntriesChange, onMove, ...view };
 }
 
 const dayButton = (name: string) => within(screen.getByRole("navigation")).getByRole("button", { name });
@@ -25,7 +28,10 @@ describe("TodayView", () => {
   it("liste les calendriers avec la saisie du jour", () => {
     const { container } = setup([water, mood], { eau: { "2026-12-02": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
     expect(container.querySelector(".cards")!.outerHTML).toMatchInlineSnapshot(`"<ul class="cards"><li class="card"><h2 class="card-title"><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span><a href="#calendrier/eau">Eau</a></h2><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : 8</p><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></li><li class="card"><h2 class="card-title"><span class="dot" style="background: rgb(242, 194, 48);" aria-hidden="true"></span><a href="#calendrier/humeur">Humeur</a></h2><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button></li></ul>"`);
-    expect(container.querySelector(".cards + a")!.outerHTML).toBe('<a class="button primary" href="#nouveau">Nouveau calendrier</a>');
+    expect(container.querySelector(".cards ~ .actions")!.outerHTML).toBe(
+      '<div class="actions"><a class="button primary" href="#nouveau">Nouveau calendrier</a><button type="button" aria-pressed="false">Réordonner</button></div>',
+    );
+    expect(container.querySelector(".cards + p")!.outerHTML).toBe('<p class="sr-only" aria-live="polite"></p>');
   });
 
   it("change de jour et enregistre pour ce jour", async () => {
@@ -58,7 +64,7 @@ describe("TodayView", () => {
   });
 
   it("un dimanche, la semaine suivante est déjà dans le futur", () => {
-    render(<TodayView calendars={[]} entries={{}} today="2026-12-06" onEntriesChange={vi.fn()} />);
+    render(<TodayView calendars={[]} entries={{}} today="2026-12-06" onEntriesChange={vi.fn()} onMove={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Semaine suivante" })).toBeDisabled();
   });
 
@@ -96,5 +102,31 @@ describe("TodayView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Annuler" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(onEntriesChange).not.toHaveBeenCalled();
+  });
+  it("un seul calendrier ne se réordonne pas", () => {
+    setup([water]);
+    expect(screen.queryByRole("button", { name: "Réordonner" })).toBeNull();
+  });
+
+  it("réordonne les calendriers, avec annonce et sans sortir de la liste", async () => {
+    const { onMove, container, rerender } = setup([water, mood]);
+    const toggle = screen.getByRole("button", { name: "Réordonner" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Saisir Eau" })).toBeNull();
+    expect(container.querySelector(".order-list")!.outerHTML).toMatchInlineSnapshot(`"<ol class="order-list" aria-label="Ordre des calendriers"><li><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span><span class="order-name">Eau</span><button type="button" aria-label="Monter Eau" aria-disabled="true">↑</button><button type="button" aria-label="Descendre Eau" aria-disabled="false">↓</button></li><li><span class="dot" style="background: rgb(242, 194, 48);" aria-hidden="true"></span><span class="order-name">Humeur</span><button type="button" aria-label="Monter Humeur" aria-disabled="false">↑</button><button type="button" aria-label="Descendre Humeur" aria-disabled="true">↓</button></li></ol>"`);
+    await userEvent.click(screen.getByRole("button", { name: "Monter Eau" }));
+    await userEvent.click(screen.getByRole("button", { name: "Descendre Humeur" }));
+    expect(onMove).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Descendre Eau" }));
+    expect(onMove).toHaveBeenCalledExactlyOnceWith("eau", 1);
+    expect(container.querySelector("[aria-live]")!.textContent).toBe("Eau : position 2 sur 2");
+    rerender(<TodayView calendars={[mood, water]} entries={{}} today="2026-12-02" onEntriesChange={vi.fn()} onMove={onMove} />);
+    await userEvent.click(screen.getByRole("button", { name: "Monter Eau" }));
+    expect(onMove).toHaveBeenLastCalledWith("eau", -1);
+    expect(container.querySelector("[aria-live]")!.textContent).toBe("Eau : position 1 sur 2");
+    await userEvent.click(toggle);
+    expect(screen.getByRole("button", { name: "Saisir Eau" })).toBeInTheDocument();
   });
 });

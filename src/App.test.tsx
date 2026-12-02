@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -69,6 +69,55 @@ describe("App", () => {
     goTo("#calendrier/inconnu");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
     goTo("#eau");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+  });
+
+  it("modifie un calendrier depuis sa vue mois, et efface les jours d'une couleur retirée", async () => {
+    vi.spyOn(crypto, "randomUUID").mockReturnValue("0000-new" as `${string}-${string}-${string}-${string}-${string}`);
+    const entries = { humeur: { "2026-12-01": { value: "bien" }, "2026-12-02": { value: "bof" } }, eau: { "2026-12-01": { value: 3 } } };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries }));
+    render(<App />);
+    goTo("#calendrier/humeur");
+    await userEvent.click(screen.getByRole("link", { name: "Modifier" }));
+    goTo(window.location.hash);
+    expect(window.location.hash).toBe("#calendrier/humeur/modifier");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Modifier le calendrier");
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter une couleur" }));
+    await userEvent.type(screen.getByLabelText("Nom de la couleur 3"), "Top");
+    await userEvent.click(screen.getByRole("button", { name: "Retirer la couleur 2" }));
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(window.location.hash).toBe("#calendrier/humeur");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Humeur");
+    expect(stored()).toEqual({
+      calendars: [water, { ...mood, options: [mood.options[0], { id: "0000-new", label: "Top", hue: "rouge" }] }],
+      entries: { eau: { "2026-12-01": { value: 3 } }, humeur: { "2026-12-01": { value: "bien" } } },
+    });
+  });
+
+  it("supprime un calendrier et ses jours", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries: { humeur: { "2026-12-01": { value: "bien" } } } }));
+    render(<App />);
+    goTo("#calendrier/humeur/modifier");
+    await userEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
+    expect(window.location.hash).toBe("");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+    expect(stored()).toEqual({ calendars: [water], entries: {} });
+  });
+
+  it("réordonne les calendriers et garde l'ordre", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries: {} }));
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: "Réordonner" }));
+    await userEvent.click(screen.getByRole("button", { name: "Monter Humeur" }));
+    expect(stored().calendars).toEqual([mood, water]);
+    const order = screen.getByRole("list", { name: "Ordre des calendriers" });
+    expect(within(order).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Humeur↑↓", "Eau↑↓"]);
+  });
+
+  it("une modification d'un calendrier inconnu ramène à Aujourd'hui", () => {
+    render(<App />);
+    goTo("#calendrier/inconnu/modifier");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
   });
 });

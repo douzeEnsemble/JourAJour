@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { navigate, useHashRoute } from "./hooks/useHashRoute";
 import { APP_VERSION } from "./lib/appVersion";
-import { buildCalendar } from "./lib/calendars";
+import { buildCalendar, moveCalendar, updateCalendar, type Calendar } from "./lib/calendars";
 import { toIsoDay } from "./lib/dates";
-import type { Entries } from "./lib/entries";
+import { sanitizeEntries, type Entries } from "./lib/entries";
 import { loadState, saveState, type AppState } from "./lib/storage";
 import { CalendarForm } from "./views/CalendarForm";
 import { MonthView } from "./views/MonthView";
 import { TodayView } from "./views/TodayView";
 
 const CALENDAR_ROUTE = "calendrier/";
+const EDIT_SUFFIX = "/modifier";
+const newId = () => crypto.randomUUID();
 
 /**
  * Seul propriétaire de l'état : chaque changement passe par `update`, qui
  * enregistre et met à jour l'affichage ensemble. Routes : `#nouveau`,
- * `#calendrier/<id>`, sinon « Aujourd'hui ».
+ * `#calendrier/<id>`, `#calendrier/<id>/modifier`, sinon « Aujourd'hui ».
  */
 export default function App() {
   const route = useHashRoute();
@@ -27,25 +29,53 @@ export default function App() {
     setState(next);
   };
   const setEntries = (entries: Entries) => update({ ...state, entries });
+  // Les jours devenus invalides (couleur retirée, calendrier supprimé) partent avec la nouvelle liste.
+  const setCalendars = (calendars: Calendar[]) => update({ calendars, entries: sanitizeEntries(state.entries, calendars) });
 
-  const calendar = route.name.startsWith(CALENDAR_ROUTE)
-    ? state.calendars.find((c) => c.id === route.name.slice(CALENDAR_ROUTE.length))
-    : undefined;
+  const editing = route.name.endsWith(EDIT_SUFFIX);
+  const calendarId = route.name.slice(CALENDAR_ROUTE.length, editing ? -EDIT_SUFFIX.length : undefined);
+  const calendar = route.name.startsWith(CALENDAR_ROUTE) ? state.calendars.find((c) => c.id === calendarId) : undefined;
 
   let view;
   if (route.name === "nouveau") {
     view = (
       <CalendarForm
-        onCreate={(draft) => {
-          update({ ...state, calendars: [...state.calendars, buildCalendar(draft, () => crypto.randomUUID(), today)] });
+        onSave={(draft) => {
+          update({ ...state, calendars: [...state.calendars, buildCalendar(draft, newId, today)] });
           navigate("");
+        }}
+      />
+    );
+  } else if (calendar && editing) {
+    view = (
+      <CalendarForm
+        key={calendar.id}
+        editing={{
+          calendar,
+          entries: state.entries,
+          onDelete: () => {
+            setCalendars(state.calendars.filter((c) => c !== calendar));
+            navigate("");
+          },
+        }}
+        onSave={(draft) => {
+          setCalendars(state.calendars.map((c) => (c === calendar ? updateCalendar(calendar, draft, newId) : c)));
+          navigate(`${CALENDAR_ROUTE}${calendar.id}`);
         }}
       />
     );
   } else if (calendar) {
     view = <MonthView key={calendar.id} calendar={calendar} entries={state.entries} today={today} onEntriesChange={setEntries} />;
   } else {
-    view = <TodayView calendars={state.calendars} entries={state.entries} today={today} onEntriesChange={setEntries} />;
+    view = (
+      <TodayView
+        calendars={state.calendars}
+        entries={state.entries}
+        today={today}
+        onEntriesChange={setEntries}
+        onMove={(id, delta) => setCalendars(moveCalendar(state.calendars, id, delta))}
+      />
+    );
   }
 
   return (
