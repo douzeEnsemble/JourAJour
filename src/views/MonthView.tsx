@@ -3,7 +3,7 @@ import { DayEditor } from "../components/DayEditor";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { formatAmount } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
-import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthGrid, monthOf, shiftMonth } from "../lib/dates";
+import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthDays, monthGrid, monthOf, shiftMonth } from "../lib/dates";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
 import { numberStats, paletteCounts } from "../lib/stats";
@@ -34,7 +34,7 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
   const [month, setMonth] = useState(current);
   const [editing, setEditing] = useState<string | null>(null);
   const grid = monthGrid(month);
-  const days = grid.filter((day) => day !== null);
+  const days = monthDays(month);
   const isCurrent = month.year === current.year && month.month === current.month;
 
   return (
@@ -62,11 +62,12 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
       </div>
       <ol className="month-grid">
         {grid.map((day, i) => {
-          if (day === null) return <li key={`vide-${i}`} aria-hidden="true" />;
+          // Clé par position : la grille est positionnelle, cases vides comprises.
+          if (day === null) return <li key={i} aria-hidden="true" />;
           const entry = getEntry(entries, calendar.id, day);
           const { short, spoken, style } = describe(calendar, entry);
           return (
-            <li key={day}>
+            <li key={i}>
               <button
                 type="button"
                 className={entry ? "cell filled" : "cell"}

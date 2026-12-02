@@ -48,7 +48,8 @@ export function TodayView({ calendars, entries, today, onEntriesChange }: Props)
           className="week-nav"
           aria-label="Semaine suivante"
           disabled={week[6] >= today}
-          onClick={() => setDay(addDays(day, 7) < today ? addDays(day, 7) : today)}
+          // Les jours ISO se trient comme du texte : le plus tôt des deux, jamais après aujourd'hui.
+          onClick={() => setDay([addDays(day, 7), today].sort()[0])}
         >
           ›
         </button>

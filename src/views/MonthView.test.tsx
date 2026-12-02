@@ -41,6 +41,13 @@ describe("MonthView — chiffre", () => {
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("novembre 2026");
   });
 
+  it("le même mois de l'année précédente n'est pas le mois courant", async () => {
+    setup();
+    for (let i = 0; i < 12; i++) await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("novembre 2025");
+    expect(screen.getByRole("button", { name: "Mois suivant" })).toBeEnabled();
+  });
+
   it("saisit un jour passé, puis l'efface", async () => {
     const { onEntriesChange } = setup(water, { eau: { "2026-11-01": { value: 9 } } });
     await userEvent.click(cell(/^lundi 2 novembre/));

@@ -27,13 +27,13 @@ export function clearEntry(entries: Entries, calendarId: string, day: string): E
 }
 
 function isValueFor(calendar: Calendar, value: unknown): boolean {
-  if (calendar.kind === "number") return typeof value === "number" && Number.isFinite(value) && value >= 0;
+  if (calendar.kind === "number") return Number.isFinite(value) && (value as number) >= 0;
   return calendar.options.some((option) => option.id === value);
 }
 
 /** Revalide les saisies lues : jours réels, valeurs conformes au type du calendrier, note bornée. */
 export function sanitizeEntries(raw: unknown, calendars: Calendar[]): Entries {
-  const source = typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+  const source = (raw ?? {}) as Record<string, unknown>;
   const result: Entries = {};
   for (const calendar of calendars) {
     const days = source[calendar.id];

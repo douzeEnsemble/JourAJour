@@ -57,6 +57,11 @@ describe("TodayView", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
   });
 
+  it("un dimanche, la semaine suivante est déjà dans le futur", () => {
+    render(<TodayView calendars={[]} entries={{}} today="2026-12-06" onEntriesChange={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Semaine suivante" })).toBeDisabled();
+  });
+
   it("revient au plus à aujourd'hui depuis la semaine passée", async () => {
     setup();
     await userEvent.click(screen.getByRole("button", { name: "Semaine précédente" }));

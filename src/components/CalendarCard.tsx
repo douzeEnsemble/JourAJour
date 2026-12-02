@@ -55,7 +55,6 @@ function NumberInput({
   onSave: (entry: Entry) => void;
 }) {
   const value = entry ? (entry.value as number) : 0;
-  const reached = entry !== undefined && calendar.goal !== null && value >= calendar.goal;
   return (
     <>
       <div className="stepper">
@@ -84,7 +83,7 @@ function NumberInput({
       {calendar.goal !== null && (
         <p className="goal">
           Objectif : {formatAmount(calendar.goal, calendar.decimals)}
-          {reached && " · atteint"}
+          {entry !== undefined && value >= calendar.goal && " · atteint"}
         </p>
       )}
     </>

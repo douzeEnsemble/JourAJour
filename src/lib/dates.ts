@@ -15,7 +15,8 @@ function parseIsoDay(day: string): Date {
 
 /** Vrai pour un jour ISO qui existe au calendrier (refuse « 2026-02-30 »). */
 export function isValidIsoDay(value: unknown): value is string {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && toIsoDay(parseIsoDay(value)) === value;
+  // L'aller-retour suffit à vérifier le format : `toIsoDay` écrit toujours AAAA-MM-JJ.
+  return typeof value === "string" && toIsoDay(parseIsoDay(value)) === value;
 }
 
 export function addDays(day: string, count: number): string {
@@ -46,13 +47,15 @@ export function shiftMonth({ year, month }: YearMonth, delta: number): YearMonth
 }
 
 /** Cases d'un mois, semaines du lundi : `null` pour les cases vides avant le 1er. */
-export function monthGrid({ year, month }: YearMonth): (string | null)[] {
-  const lead = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+/** Les jours du mois, du 1er au dernier. */
+export function monthDays({ year, month }: YearMonth): string[] {
   const length = new Date(year, month, 0).getDate();
-  return [
-    ...Array<null>(lead).fill(null),
-    ...Array.from({ length }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`),
-  ];
+  return Array.from({ length }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`);
+}
+
+export function monthGrid(month: YearMonth): (string | null)[] {
+  const lead = (new Date(month.year, month.month - 1, 1).getDay() + 6) % 7;
+  return [...Array<null>(lead).fill(null), ...monthDays(month)];
 }
 
 export const WEEKDAY_INITIALS = ["L", "M", "M", "J", "V", "S", "D"];
