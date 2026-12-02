@@ -159,6 +159,35 @@ test('la vue mois saisit un jour passé et fait le bilan', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeVisible()
 })
 
+test("la vue année colore les jours et ouvre un mois", async ({ page }) => {
+  await gotoFresh(page)
+  await createPaletteCalendar(page, 'Humeur')
+  await page.getByRole('group', { name: 'Couleur du jour pour Humeur' }).getByRole('button', { name: 'Bien' }).click()
+  await page.getByRole('link', { name: 'Humeur', exact: true }).click()
+  await page.getByRole('button', { name: 'Année', exact: true }).click()
+  const month = page.getByRole('button', { name: /^décembre \d{4} : 1 j saisis$/ })
+  await expect(month.locator('.mini-day.today')).toHaveCSS('background-color', 'rgb(156, 204, 101)')
+  await month.click()
+  await expect(page.getByRole('heading', { level: 2, name: /^décembre \d{4}$/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mois', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('tous les calendriers sur un mois, et un jour ouvre sa saisie', async ({ page }) => {
+  await gotoFresh(page)
+  await createNumberCalendar(page, { name: 'Eau', unit: 'verres' })
+  await createPaletteCalendar(page, 'Humeur')
+  await page.getByRole('button', { name: 'Ajouter 1 à Eau' }).click()
+  await page.getByRole('group', { name: 'Couleur du jour pour Humeur' }).getByRole('button', { name: 'Bof' }).click()
+  await page.getByRole('link', { name: 'Tous les calendriers' }).click()
+  const today = page.locator('a[aria-current="date"]')
+  await expect(today).toContainText('Eau 1 verres, Humeur Bof')
+  await page.getByRole('button', { name: 'Mois précédent' }).click()
+  await page.locator('a.overview-cell').first().click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^[A-Z][a-z]+ 1 [a-zéû]+$/)
+  await page.getByRole('button', { name: 'Ajouter 1 à Eau' }).click()
+  await expect(page.locator('.amount').first()).toContainText('1')
+})
+
 test('la saisie détaillée se ferme au clavier et rend le focus', async ({ page }) => {
   await gotoFresh(page)
   await createNumberCalendar(page, { name: 'Eau' })

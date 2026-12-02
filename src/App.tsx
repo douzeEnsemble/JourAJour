@@ -2,21 +2,24 @@ import { useState } from "react";
 import { navigate, useHashRoute } from "./hooks/useHashRoute";
 import { APP_VERSION } from "./lib/appVersion";
 import { buildCalendar, moveCalendar, updateCalendar, type Calendar } from "./lib/calendars";
-import { toIsoDay } from "./lib/dates";
+import { isValidIsoDay, toIsoDay } from "./lib/dates";
 import { sanitizeEntries, type Entries } from "./lib/entries";
 import { loadState, saveState, type AppState } from "./lib/storage";
 import { CalendarForm } from "./views/CalendarForm";
 import { MonthView } from "./views/MonthView";
+import { OverviewView } from "./views/OverviewView";
 import { TodayView } from "./views/TodayView";
 
 const CALENDAR_ROUTE = "calendrier/";
 const EDIT_SUFFIX = "/modifier";
+const DAY_ROUTE = "jour/";
 const newId = () => crypto.randomUUID();
 
 /**
  * Seul propriétaire de l'état : chaque changement passe par `update`, qui
  * enregistre et met à jour l'affichage ensemble. Routes : `#nouveau`,
- * `#calendrier/<id>`, `#calendrier/<id>/modifier`, sinon « Aujourd'hui ».
+ * `#calendrier/<id>`, `#calendrier/<id>/modifier`, `#ensemble`, `#jour/<jour>`
+ * (« Aujourd'hui » ouvert sur un jour passé), sinon « Aujourd'hui ».
  */
 export default function App() {
   const route = useHashRoute();
@@ -64,11 +67,18 @@ export default function App() {
         }}
       />
     );
+  } else if (route.name === "ensemble") {
+    view = <OverviewView calendars={state.calendars} entries={state.entries} today={today} />;
   } else if (calendar) {
     view = <MonthView key={calendar.id} calendar={calendar} entries={state.entries} today={today} onEntriesChange={setEntries} />;
   } else {
+    const asked = route.name.slice(DAY_ROUTE.length);
+    // Un jour invalide retombe sur aujourd'hui, un jour futur aussi (les jours ISO se trient comme du texte).
+    const day = route.name.startsWith(DAY_ROUTE) && isValidIsoDay(asked) ? [asked, today].sort()[0] : today;
     view = (
       <TodayView
+        key={day}
+        initialDay={day}
         calendars={state.calendars}
         entries={state.entries}
         today={today}

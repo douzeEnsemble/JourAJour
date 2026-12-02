@@ -120,4 +120,31 @@ describe("App", () => {
     goTo("#calendrier/inconnu/modifier");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
   });
+
+  it("tous les calendriers, puis un jour passé ouvert pour la saisie", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries: { eau: { "2026-11-30": { value: 3 } } } }));
+    render(<App />);
+    goTo("#ensemble");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tous les calendriers");
+    await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
+    expect(screen.getByRole("link", { name: "lundi 30 novembre : Eau 3 verres" }).getAttribute("href")).toBe("#jour/2026-11-30");
+    goTo("#jour/2026-11-30");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Lundi 30 novembre");
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter 1 à Eau" }));
+    expect(stored().entries.eau).toEqual({ "2026-11-30": { value: 4 } });
+    // Un autre jour remonte la vue sur ce jour.
+    goTo("#jour/2026-12-01");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mardi 1 décembre");
+  });
+
+  it("un jour invalide ou futur ouvre aujourd'hui", () => {
+    render(<App />);
+    for (const hash of ["#jour/2026-12-03", "#jour/2026-02-30", "#jour/", "#2026-11-30"]) {
+      goTo("#jour/2026-11-30");
+      goTo(hash);
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+    }
+    goTo("#jour/2026-12-02");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+  });
 });

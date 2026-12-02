@@ -29,7 +29,7 @@ describe("TodayView", () => {
     const { container } = setup([water, mood], { eau: { "2026-12-02": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
     expect(container.querySelector(".cards")!.outerHTML).toMatchInlineSnapshot(`"<ul class="cards"><li class="card wide" style="--hue: #1e63c6;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 75%;"></span></div><p class="goal">Objectif : 8</p></li><li class="card wide" style="--hue: #f2c230;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button></div><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div></li></ul>"`);
     expect(container.querySelector(".cards ~ .actions")!.outerHTML).toBe(
-      '<div class="actions"><a class="button primary" href="#nouveau">Nouveau calendrier</a><button type="button" aria-pressed="false">Réordonner</button></div>',
+      '<div class="actions"><a class="button primary" href="#nouveau">Nouveau calendrier</a><a class="button" href="#ensemble">Tous les calendriers</a><button type="button" aria-pressed="false">Réordonner</button></div>',
     );
     expect(container.querySelector(".cards + p")!.outerHTML).toBe('<p class="sr-only" aria-live="polite"></p>');
   });
@@ -37,6 +37,11 @@ describe("TodayView", () => {
   it("mosaïque : deux chiffres côte à côte, le troisième seul en large", () => {
     const { container } = setup([water, sleep, { ...water, id: "eau2" }]);
     expect([...container.querySelectorAll(".cards > li")].map((li) => li.className)).toEqual(["card", "card", "card wide"]);
+  });
+
+  it("s'ouvre sur un jour passé demandé", () => {
+    render(<TodayView calendars={[water]} entries={{}} today="2026-12-02" initialDay="2026-11-30" onEntriesChange={vi.fn()} onMove={vi.fn()} />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Lundi 30 novembre");
   });
 
   it("change de jour et enregistre pour ce jour", async () => {

@@ -12,6 +12,7 @@ export const targets = {
   'src/lib/calendars.ts': ['src/lib/calendars.test.ts'],
   'src/lib/dates.ts': ['src/lib/dates.test.ts'],
   'src/lib/entries.ts': ['src/lib/entries.test.ts'],
+  'src/lib/entryText.ts': ['src/lib/entryText.test.ts'],
   'src/lib/hues.ts': ['src/lib/hues.test.ts'],
   'src/lib/palettes.ts': ['src/lib/palettes.test.ts'],
   'src/lib/stats.ts': ['src/lib/stats.test.ts'],
@@ -28,6 +29,8 @@ export const targets = {
   'src/views/TodayView.tsx': ['src/views/TodayView.test.tsx'],
   'src/lib/updatePrompt.ts': ['src/lib/updatePrompt.test.ts'],
   'src/components/PwaBanners.tsx': ['src/components/PwaBanners.test.tsx'],
+  'src/components/YearOverview.tsx': ['src/components/YearOverview.test.tsx'],
+  'src/views/OverviewView.tsx': ['src/views/OverviewView.test.tsx'],
 };
 
 const selected = process.env.MUTATE ? process.env.MUTATE.split(',') : Object.keys(targets);

@@ -46,13 +46,13 @@ export function shiftMonth({ year, month }: YearMonth, delta: number): YearMonth
   return { year: date.getFullYear(), month: date.getMonth() + 1 };
 }
 
-/** Cases d'un mois, semaines du lundi : `null` pour les cases vides avant le 1er. */
 /** Les jours du mois, du 1er au dernier. */
 export function monthDays({ year, month }: YearMonth): string[] {
   const length = new Date(year, month, 0).getDate();
   return Array.from({ length }, (_, i) => `${year}-${pad(month)}-${pad(i + 1)}`);
 }
 
+/** Cases d'un mois, semaines du lundi : `null` pour les cases vides avant le 1er. */
 export function monthGrid(month: YearMonth): (string | null)[] {
   const lead = (new Date(month.year, month.month - 1, 1).getDay() + 6) % 7;
   return [...Array<null>(lead).fill(null), ...monthDays(month)];
@@ -69,6 +69,21 @@ export function formatDayLong(day: string): string {
 export function formatDayTitle(day: string): string {
   const text = formatDayLong(day);
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Rang d'un mois, pour comparer deux mois (`monthIndex(a) < monthIndex(b)`). */
+export function monthIndex({ year, month }: YearMonth): number {
+  return year * 12 + month;
+}
+
+/** Les douze mois d'une année. */
+export function yearMonths(year: number): YearMonth[] {
+  return Array.from({ length: 12 }, (_, i) => ({ year, month: i + 1 }));
+}
+
+/** « novembre ». */
+export function formatMonthName({ year, month }: YearMonth): string {
+  return new Date(year, month - 1, 1).toLocaleDateString("fr-FR", { month: "long" });
 }
 
 /** « novembre 2026 ». */
