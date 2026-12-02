@@ -84,6 +84,18 @@ describe("CalendarForm", () => {
     );
   });
 
+  it("chaque couleur de la légende a son propre groupe de teintes", async () => {
+    setup();
+    await userEvent.click(screen.getByLabelText(/Couleurs/));
+    await userEvent.click(screen.getByRole("button", { name: "Teinte de la couleur 1 : Vert" }));
+    await userEvent.click(screen.getByRole("button", { name: "Teinte de la couleur 2 : Vert clair" }));
+    const checked = (n: number) =>
+      within(screen.getByRole("group", { name: `Teinte de la couleur ${n}` })).getByRole("radio", { checked: true });
+    expect(checked(1)).toHaveAccessibleName("Vert");
+    expect(checked(2)).toHaveAccessibleName("Vert clair");
+    expect(checked(2).getAttribute("name")).toBe("option-hue-1");
+  });
+
   it("ajoute des couleurs jusqu'à huit, avec des teintes pas encore prises", async () => {
     setup();
     await userEvent.click(screen.getByLabelText(/Couleurs/));
