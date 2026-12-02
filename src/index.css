@@ -1,0 +1,89 @@
+/* Jetons de couleur : un seul jeu, clair et sombre par light-dark() (A11Y-05). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #10121a);
+  --ink: light-dark(#171a2b, #e9ebf5);
+  --muted: light-dark(#555a6e, #a3a8bc);
+  --primary: light-dark(#3f4bd8, #8f99ff);
+  --line: light-dark(#e3e5ee, #2a2e3f);
+  --surface: light-dark(#f6f6fa, #1a1d2a);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2rem
+    max(1rem, env(safe-area-inset-left));
+}
+
+h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+  margin: 0 0 0.5rem;
+  color: var(--primary);
+}
+
+.lead {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.empty {
+  padding: 1.5rem 1rem;
+  border: 1px dashed var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  text-align: center;
+}
+
+.foot {
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+  padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+}
+
+.pwa-banner {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.pwa-banner span {
+  flex: 1 1 12rem;
+}
+
+.pwa-banner button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--bg);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.pwa-banner button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
