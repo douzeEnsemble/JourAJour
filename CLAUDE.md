@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+JourAJour (dépôt `douzeEnsemble/JourAJour`) : PWA React de suivi d'habitudes jour par jour, plusieurs calendriers, une valeur par jour et par calendrier selon le type du calendrier (chiffre, couleurs, oui/non, échelle, texte, compteur). Usage personnel ; données locales d'abord, synchro facultative entre appareils prévue (modèle de Quine). Cadrage et décisions : `docs/2026-12-02-cadrage.md`.
+
+Interface, commentaires et messages de commit en français.
+
+## Commandes
+
+```bash
+npm run dev             # serveur de développement
+npm run build           # tsc -b && vite build (dist/)
+npm run preview         # sert le build
+npm run lint            # oxlint --deny-warnings && depcruise src
+npm run typecheck       # tsc -b
+npm test                # vitest run
+npm run test:coverage   # seuils 100 % (vitest.config.ts)
+npm run test:e2e        # playwright (chromium + mobile-chrome), contre le build de production
+npm run test:mutation   # stryker, seuil 100 %
+```
+
+Lancer un seul test : `npx vitest run src/App.test.tsx -t "<nom du test>"`, `npx playwright test e2e/home.spec.ts`. Un seul module en mutation : `MUTATE=src/lib/updatePrompt.ts npm run test:mutation` (clé de `targets` dans `stryker.config.mjs`).
+
+Dépendances : lockfile écrit avec npm 11 (`npx --yes npm@11 install …`, vérifier par `npx --yes npm@11 ci`), Node 26 en CI (SCR-02).
+
+## Architecture
+
+- `src/main.tsx` : point d'entrée (exclu de la couverture et de la mutation), monte `App` et `PwaBanners`.
+- `src/App.tsx` : accueil (provisoire au stade du squelette).
+- `src/lib/` : logique pure (aucun import de l'interface, vérifié par dependency-cruiser). `updatePrompt.ts` (mise à jour PWA, dépendances injectées), `appVersion.ts` (constante `__APP_VERSION__`).
+- `src/components/` : `PwaBanners` (bandeaux « nouvelle version » et « hors ligne »).
+- À venir (voir le cadrage) : `src/lib/dates.ts`, `calendars.ts`, `entries.ts`, `stats.ts`, `storage.ts` ; `src/views/` ; `worker/` (projet npm séparé, synchro par fusion case par case).
+
+## Architecture exécutable
+
+`.dependency-cruiser.cjs` (lancé par `npm run lint`) : pas de cycle, pas d'orphelin, `src/lib/` pur. Détail et pièges dans `doc/architecture.md`.
+
+## Philosophie de test
+
+- Unitaire (Vitest + Testing Library, jsdom) : toute la logique et tous les composants, couverture 100 % sur `src/**` sauf `main.tsx`, `vite-env.d.ts`, `src/test/**`.
+- Mutation (Stryker) 100 % : runner `command` (le runner vitest officiel n'exécute presque aucun test par mutant sous Vitest 5) et `tsconfigFile` volontairement absent (le préprocesseur tsconfig de Stryker plante sous TypeScript 7). `targets` associe chaque module à ses tests ; un nouveau module s'y ajoute. Un mutant équivalent se traite en simplifiant le code.
+- Les tests d'interface comparent la structure exacte (`innerHTML`), pour qu'un texte ou une classe injectés par un mutant échouent.
+- E2E (Playwright) contre le build de production : axe-core dans les deux thèmes (A11Y-02, A11Y-05), reflow à 320 px avec texte agrandi (A11Y-06), manifeste (PWA-01), hors ligne (PWA-05).
+
+## Versionnement
+
+Commits conventionnels (`type(portée): sujet`), hook : `git config core.hooksPath .githooks`. La version vient des commits (semantic-release, `release.yml`) : ne jamais l'écrire à la main. Version affichée (VER-09) : dernier tag `v*` lu par `.github/scripts/app-version.mjs` (identique dans tous les dépôts), constante `__APP_VERSION__` affichée au pied de l'accueil ; `pages.yml` fait un checkout en `fetch-depth: 0` et attend la release (`wait-release.sh`). Les tests figent la valeur (`9.9.9-test`).
+
+## CI/CD
+
+- `ci.yml` : Linter, Vérification des types, Tests unitaires + couverture, Tests fonctionnels (Playwright), Audit des dépendances, Mutation testing (plan → un job par module → synthèse « Mutation testing (logique pure) » ; PR : modules touchés, nuit : tous), Build de production. Plus `codeql.yml` (Analyse), `conventional_commits.yml`, `audit.yml`, `node-updates.yml` et `major-updates.yml` (secret `UPDATE_TOKEN`), `dependabot.yml`. Actions épinglées par SHA.
+- `pages.yml` : GitHub Pages après une CI verte sur `main` (`workflow_run`), `VITE_SYNC_WORKER_URL` lue dans les variables du dépôt.
+- Ruleset : `.github/rulesets/main.json` (10 checks requis), à appliquer avec `scripts/apply-rulesets.sh` du guide ; audit `high` complet via `.github/scripts/audit-check.mjs`, exceptions datées dans `.github/audit-exceptions.json` (CI-13).
+
+## Modèle de confidentialité / sécurité
+
+Données dans le `localStorage` de l'appareil, aucun compte. La future synchro reposera sur un code partagé (secret, pas une authentification) : toute donnée venue du réseau ou d'un import sera revalidée à chaque point d'usage (couleurs, textes), comme dans Quine. CSP stricte dans `index.html` (aucun script inline).
+
+## PWA
+
+`registerType: 'prompt'` : une nouvelle version est annoncée, jamais appliquée en silence (`src/lib/updatePrompt.ts` + `PwaBanners`). Bandeau hors ligne tant que `navigator.onLine` est faux ; `e2e/pwa-offline.spec.ts` le vérifie après un rechargement hors ligne.
+
+## Pièges locaux
+
+- Le dépôt GitHub est en **SHA-256** (format d'objets git) : un dépôt local créé avec `git init` par défaut (SHA-1) ne peut pas y pousser (« mismatched algorithms »). Toujours partir d'un `git clone`.
+- `dependency-cruiser` affiche `missing-tsc-transpiler` avec TypeScript 7 : attendu, `@swc/core` fait l'analyse.
