@@ -27,6 +27,12 @@ describe("CalendarCard — chiffre", () => {
     expect(container.innerHTML).toMatchInlineSnapshot(`"<h2 class="card-title"><span class="dot" style="background: rgb(123, 63, 191);" aria-hidden="true"></span><a href="#calendrier/sommeil">Sommeil</a></h2><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button>"`);
   });
 
+  it("un objectif de 0 n'est atteint qu'une fois le jour saisi", () => {
+    const zero = { ...water, goal: 0 };
+    setup({ calendar: zero });
+    expect(document.querySelector(".goal")!.textContent).toBe("Objectif : 0");
+  });
+
   it("objectif non atteint", () => {
     setup({ entry: { value: 7 } });
     expect(screen.getByText(/Objectif/).textContent).toBe("Objectif : 8");

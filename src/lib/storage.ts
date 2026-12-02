@@ -15,8 +15,8 @@ export interface AppState {
 export function loadState(storage: Storage): AppState {
   try {
     const raw = JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}") as { calendars?: unknown; entries?: unknown };
-    const list = Array.isArray(raw.calendars) ? raw.calendars : [];
-    const calendars = list.map(sanitizeCalendar).filter((calendar) => calendar !== null);
+    // `flat` : un tableau donne ses éléments, toute autre valeur un seul élément, rejeté par `sanitizeCalendar`.
+    const calendars = [raw.calendars].flat().map(sanitizeCalendar).filter((calendar) => calendar !== null);
     return { calendars, entries: sanitizeEntries(raw.entries, calendars) };
   } catch {
     return { calendars: [], entries: {} };

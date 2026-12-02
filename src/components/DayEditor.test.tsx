@@ -84,4 +84,8 @@ describe("DayEditor — calendrier en couleurs", () => {
     expect(container.querySelector("fieldset")!.outerHTML).toContain('aria-describedby="day-error"');
     expect(screen.getByRole("alert").outerHTML).toBe('<p id="day-error" class="error" role="alert">Choisissez une couleur.</p>');
   });
+  it("garde la page en place à l'envoi du formulaire", () => {
+    setup();
+    expect(fireEvent.submit(document.querySelector("form")!)).toBe(false);
+  });
 });

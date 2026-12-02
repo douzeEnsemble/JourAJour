@@ -95,7 +95,7 @@ export function buildCalendar(draft: CalendarDraft, newId: () => string, created
 }
 
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
+const isRecord = (value: unknown): value is Record<string, unknown> => value instanceof Object;
 
 function sanitizeOption(raw: unknown): PaletteOption | null {
   if (!isRecord(raw) || !isText(raw.id, 64) || !isText(raw.label, MAX_LABEL_LENGTH) || !isHueId(raw.hue)) return null;
@@ -112,7 +112,7 @@ export function sanitizeCalendar(raw: unknown): Calendar | null {
   const base = { id: raw.id, name: raw.name, hue: raw.hue, createdAt: raw.createdAt };
   if (raw.kind === "number") {
     if (!isText(raw.unit, MAX_UNIT_LENGTH) || ![0, 1, 2].includes(raw.decimals as number)) return null;
-    const goal = typeof raw.goal === "number" && Number.isFinite(raw.goal) && raw.goal >= 0 ? raw.goal : null;
+    const goal = Number.isFinite(raw.goal) && (raw.goal as number) >= 0 ? (raw.goal as number) : null;
     return { ...base, kind: "number", unit: raw.unit, decimals: raw.decimals as Decimals, goal };
   }
   if (raw.kind !== "palette" || !Array.isArray(raw.options)) return null;

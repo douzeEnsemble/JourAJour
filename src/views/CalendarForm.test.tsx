@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_DRAFT } from "../lib/calendars";
@@ -39,6 +39,8 @@ describe("CalendarForm", () => {
     const { onCreate, container } = setup();
     await userEvent.type(screen.getByLabelText("Nom"), "Humeur");
     await userEvent.click(screen.getByLabelText(/Couleurs/));
+    expect(screen.getByLabelText(/Couleurs/)).toBeChecked();
+    expect(screen.getByLabelText(/Chiffre/)).not.toBeChecked();
     expect(container.querySelector("fieldset:last-of-type")!.outerHTML).toMatchInlineSnapshot(`"<fieldset><legend>Légende</legend><ol class="options"><li><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span><label for="option-label-0" class="sr-only">Nom de la couleur 1</label><input id="option-label-0" autocomplete="off" maxlength="20" value="Super"><label for="option-hue-0" class="sr-only">Teinte de la couleur 1</label><select id="option-hue-0"><option value="vert">Vert</option><option value="vert-clair">Vert clair</option><option value="jaune">Jaune</option><option value="orange">Orange</option><option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="gris">Gris</option></select><button type="button" aria-label="Retirer la couleur 1">✕</button></li><li><span class="swatch" style="background: rgb(156, 204, 101);" aria-hidden="true"></span><label for="option-label-1" class="sr-only">Nom de la couleur 2</label><input id="option-label-1" autocomplete="off" maxlength="20" value="Bien"><label for="option-hue-1" class="sr-only">Teinte de la couleur 2</label><select id="option-hue-1"><option value="vert">Vert</option><option value="vert-clair">Vert clair</option><option value="jaune">Jaune</option><option value="orange">Orange</option><option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="gris">Gris</option></select><button type="button" aria-label="Retirer la couleur 2">✕</button></li><li><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span><label for="option-label-2" class="sr-only">Nom de la couleur 3</label><input id="option-label-2" autocomplete="off" maxlength="20" value="Bof"><label for="option-hue-2" class="sr-only">Teinte de la couleur 3</label><select id="option-hue-2"><option value="vert">Vert</option><option value="vert-clair">Vert clair</option><option value="jaune">Jaune</option><option value="orange">Orange</option><option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="gris">Gris</option></select><button type="button" aria-label="Retirer la couleur 3">✕</button></li><li><span class="swatch" style="background: rgb(198, 40, 40);" aria-hidden="true"></span><label for="option-label-3" class="sr-only">Nom de la couleur 4</label><input id="option-label-3" autocomplete="off" maxlength="20" value="Mauvais"><label for="option-hue-3" class="sr-only">Teinte de la couleur 4</label><select id="option-hue-3"><option value="vert">Vert</option><option value="vert-clair">Vert clair</option><option value="jaune">Jaune</option><option value="orange">Orange</option><option value="rouge">Rouge</option><option value="bleu">Bleu</option><option value="violet">Violet</option><option value="gris">Gris</option></select><button type="button" aria-label="Retirer la couleur 4">✕</button></li></ol><button type="button">Ajouter une couleur</button></fieldset>"`);
     expect(screen.getByLabelText<HTMLInputElement>("Nom de la couleur 2").value).toBe("Bien");
     await userEvent.clear(screen.getByLabelText("Nom de la couleur 2"));
@@ -77,5 +79,9 @@ describe("CalendarForm", () => {
     await userEvent.click(screen.getByLabelText(/Couleurs/));
     await userEvent.click(screen.getByLabelText(/Chiffre/));
     expect(screen.getByLabelText("Précision")).toBeInTheDocument();
+  });
+  it("garde la page en place à l'envoi du formulaire", () => {
+    setup();
+    expect(fireEvent.submit(document.querySelector("form")!)).toBe(false);
   });
 });
