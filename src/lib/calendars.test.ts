@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DRAFT, buildCalendar, draftError, sanitizeCalendar, type CalendarDraft } from "./calendars";
+import {
+  DEFAULT_DRAFT,
+  buildCalendar,
+  draftError,
+  draftOf,
+  moveCalendar,
+  sanitizeCalendar,
+  updateCalendar,
+  type Calendar,
+  type CalendarDraft,
+} from "./calendars";
 
 const draft = (patch: Partial<CalendarDraft>): CalendarDraft => ({ ...DEFAULT_DRAFT, name: "Eau", ...patch });
 
@@ -76,6 +86,68 @@ describe("buildCalendar", () => {
         { id: "id3", label: "Bof", hue: "gris" },
       ],
     });
+  });
+});
+
+describe("modification", () => {
+  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5 };
+  const mood: Calendar = {
+    id: "humeur",
+    name: "Humeur",
+    hue: "jaune",
+    createdAt: "2026-11-02",
+    kind: "palette",
+    options: [
+      { id: "a", label: "Bien", hue: "vert" },
+      { id: "b", label: "Bof", hue: "orange" },
+    ],
+  };
+  let n = 0;
+  const newId = () => `n${++n}`;
+
+  it("draftOf préremplit le formulaire d'un calendrier chiffré", () => {
+    expect(draftOf(water)).toEqual({ ...DEFAULT_DRAFT, name: "Eau", hue: "bleu", kind: "number", unit: "verres", decimals: 1, goal: "7,5" });
+    expect(draftOf({ ...water, goal: null }).goal).toBe("");
+    expect(draftOf({ ...water, goal: 8 }).goal).toBe("8");
+  });
+
+  it("draftOf préremplit la légende, sans la partager avec le calendrier", () => {
+    const draft = draftOf(mood);
+    expect(draft).toEqual({ ...DEFAULT_DRAFT, name: "Humeur", hue: "jaune", kind: "palette", options: mood.options });
+    expect(draft.options[0]).not.toBe(mood.options[0]);
+  });
+
+  it("updateCalendar garde identifiant, date et type, et les couleurs déjà enregistrées", () => {
+    n = 0;
+    const draft: CalendarDraft = {
+      ...draftOf(mood),
+      name: " Moral ",
+      kind: "number",
+      options: [{ id: "b", label: "Moyen ", hue: "jaune" }, { label: "Top", hue: "vert" }],
+    };
+    expect(updateCalendar(mood, draft, newId)).toEqual({
+      id: "humeur",
+      name: "Moral",
+      hue: "jaune",
+      createdAt: "2026-11-02",
+      kind: "palette",
+      options: [
+        { id: "b", label: "Moyen", hue: "jaune" },
+        { id: "n1", label: "Top", hue: "vert" },
+      ],
+    });
+    expect(updateCalendar(water, { ...draftOf(water), goal: "" }, newId)).toEqual({ ...water, goal: null });
+  });
+
+  it("moveCalendar déplace sans sortir de la liste", () => {
+    const list = [water, mood, { ...water, id: "x" }];
+    const ids = (cals: Calendar[]) => cals.map((c) => c.id).join();
+    expect(ids(moveCalendar(list, "humeur", -1))).toBe("humeur,eau,x");
+    expect(ids(moveCalendar(list, "humeur", 1))).toBe("eau,x,humeur");
+    expect(ids(moveCalendar(list, "eau", 2))).toBe("humeur,x,eau");
+    expect(ids(moveCalendar(list, "eau", -1))).toBe("eau,humeur,x");
+    expect(ids(moveCalendar(list, "x", 1))).toBe("eau,humeur,x");
+    expect(ids(list)).toBe("eau,humeur,x");
   });
 });
 

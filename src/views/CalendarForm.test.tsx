@@ -1,13 +1,15 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { DEFAULT_DRAFT } from "../lib/calendars";
+import { DEFAULT_DRAFT, draftOf, type Calendar } from "../lib/calendars";
+import { mood, water } from "../test/fixtures";
+import type { Entries } from "../lib/entries";
 import { CalendarForm } from "./CalendarForm";
 
 function setup() {
-  const onCreate = vi.fn();
-  const view = render(<CalendarForm onCreate={onCreate} />);
-  return { onCreate, ...view };
+  const onSave = vi.fn();
+  const view = render(<CalendarForm onSave={onSave} />);
+  return { onSave, ...view };
 }
 
 describe("CalendarForm", () => {
@@ -18,25 +20,25 @@ describe("CalendarForm", () => {
   });
 
   it("crée un calendrier chiffré", async () => {
-    const { onCreate } = setup();
+    const { onSave } = setup();
     await userEvent.type(screen.getByLabelText("Nom"), "Sommeil");
     await userEvent.click(screen.getByLabelText("Violet"));
     await userEvent.type(screen.getByLabelText("Unité (facultative)"), "h");
     await userEvent.selectOptions(screen.getByLabelText("Précision"), "1");
     await userEvent.type(screen.getByLabelText("Objectif quotidien (facultatif)"), "7,5");
     await userEvent.click(screen.getByRole("button", { name: "Créer" }));
-    expect(onCreate).toHaveBeenCalledExactlyOnceWith({ ...DEFAULT_DRAFT, name: "Sommeil", hue: "violet", unit: "h", decimals: 1, goal: "7,5" });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({ ...DEFAULT_DRAFT, name: "Sommeil", hue: "violet", unit: "h", decimals: 1, goal: "7,5" });
   });
 
   it("refuse un brouillon invalide et dit pourquoi", async () => {
-    const { onCreate } = setup();
+    const { onSave } = setup();
     await userEvent.click(screen.getByRole("button", { name: "Créer" }));
-    expect(onCreate).not.toHaveBeenCalled();
+    expect(onSave).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").outerHTML).toBe('<p class="error" role="alert">Donnez un nom au calendrier.</p>');
   });
 
   it("édite la légende d'un calendrier en couleurs", async () => {
-    const { onCreate, container } = setup();
+    const { onSave, container } = setup();
     await userEvent.type(screen.getByLabelText("Nom"), "Humeur");
     await userEvent.click(screen.getByLabelText(/Couleurs/));
     expect(screen.getByLabelText(/Couleurs/)).toBeChecked();
@@ -56,7 +58,7 @@ describe("CalendarForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Retirer la couleur 3" }));
     expect(screen.getByRole("button", { name: "Retirer la couleur 1" })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Créer" }));
-    expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({
       ...DEFAULT_DRAFT,
       name: "Humeur",
       kind: "palette",
@@ -68,7 +70,7 @@ describe("CalendarForm", () => {
   });
 
   it("une palette recolore la légende sans toucher aux noms", async () => {
-    const { onCreate } = setup();
+    const { onSave } = setup();
     await userEvent.type(screen.getByLabelText("Nom"), "Sport");
     await userEvent.click(screen.getByLabelText(/Couleurs/));
     const pressed = () => screen.getAllByRole("button", { pressed: true }).map((b) => b.textContent);
@@ -80,7 +82,7 @@ describe("CalendarForm", () => {
     await userEvent.click(screen.getByRole("button", { name: "Bleus" }));
     expect(pressed()).toEqual(["Bleus"]);
     await userEvent.click(screen.getByRole("button", { name: "Créer" }));
-    expect(onCreate).toHaveBeenCalledExactlyOnceWith(
+    expect(onSave).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
         options: [
           { label: "Super", hue: "bleu-ciel" },
@@ -126,5 +128,74 @@ describe("CalendarForm", () => {
   it("garde la page en place à l'envoi du formulaire", () => {
     setup();
     expect(fireEvent.submit(document.querySelector("form")!)).toBe(false);
+  });
+
+  describe("modification", () => {
+    function edit(calendar: Calendar = mood, entries: Entries = {}) {
+      const onSave = vi.fn();
+      const onDelete = vi.fn();
+      const view = render(<CalendarForm editing={{ calendar, entries, onDelete }} onSave={onSave} />);
+      return { onSave, onDelete, ...view };
+    }
+
+    it("préremplit le formulaire, type fixé", () => {
+      const { container } = edit(water);
+      expect(document.title).toBe("Modifier le calendrier · JourAJour");
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Modifier le calendrier");
+      expect(screen.getByLabelText<HTMLInputElement>("Nom").value).toBe("Eau");
+      expect(screen.getByLabelText<HTMLInputElement>("Unité (facultative)").value).toBe("verres");
+      expect(screen.getByLabelText<HTMLInputElement>("Objectif quotidien (facultatif)").value).toBe("8");
+      expect(screen.getByLabelText(/Chiffre/)).toBeChecked();
+      expect(screen.getByLabelText(/Chiffre/)).toBeDisabled();
+      expect(screen.getByLabelText(/Couleurs/)).toBeDisabled();
+      expect(container.querySelector("fieldset")!.children[1].outerHTML).toBe('<p class="hint">Le type ne change pas après la création.</p>');
+      expect(container.querySelector(".actions")!.outerHTML).toBe(
+        '<div class="actions"><button type="submit" class="primary">Enregistrer</button><a class="button" href="#calendrier/eau">Annuler</a></div>',
+      );
+      expect(container.querySelector(".danger-zone")!.outerHTML).toMatchInlineSnapshot(`"<section class="danger-zone" aria-labelledby="danger-title"><h2 id="danger-title">Supprimer le calendrier</h2><p>Le calendrier et tous ses jours notés disparaissent de cet appareil.</p><button type="button" class="danger">Supprimer</button></section>"`);
+      expect(screen.queryByRole("status")).toBeNull();
+    });
+
+    it("enregistre les changements", async () => {
+      const { onSave } = edit(water);
+      await userEvent.clear(screen.getByLabelText("Nom"));
+      await userEvent.type(screen.getByLabelText("Nom"), "Eau bue");
+      await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+      expect(onSave).toHaveBeenCalledExactlyOnceWith({ ...draftOf(water), name: "Eau bue" });
+    });
+
+    it("prévient du nombre de jours perdus en retirant une couleur", async () => {
+      const entries = { humeur: { "2026-12-01": { value: "bien" }, "2026-12-02": { value: "bof" }, "2026-12-03": { value: "bof" } } };
+      const { onSave } = edit(mood, entries);
+      expect(screen.queryByRole("status")).toBeNull();
+      await userEvent.click(screen.getByRole("button", { name: "Ajouter une couleur" }));
+      await userEvent.click(screen.getByRole("button", { name: "Ajouter une couleur" }));
+      expect(screen.queryByRole("status")).toBeNull();
+      await userEvent.click(screen.getByRole("button", { name: "Retirer la couleur 2" }));
+      expect(screen.getByRole("status").outerHTML).toBe(
+        '<p class="warning" role="status">2 jours notés avec une couleur retirée seront effacés.</p>',
+      );
+      await userEvent.click(screen.getByRole("button", { name: "Retirer la couleur 1" }));
+      expect(screen.getByRole("status").textContent).toBe("3 jours notés avec une couleur retirée seront effacés.");
+      await userEvent.type(screen.getByLabelText("Nom de la couleur 1"), "x");
+      await userEvent.type(screen.getByLabelText("Nom de la couleur 2"), "y");
+      await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+      expect(onSave).toHaveBeenCalledOnce();
+    });
+
+    it("au singulier pour un seul jour", async () => {
+      edit(mood, { humeur: { "2026-12-01": { value: "bien" } } });
+      await userEvent.click(screen.getByRole("button", { name: "Ajouter une couleur" }));
+      await userEvent.click(screen.getByRole("button", { name: "Retirer la couleur 1" }));
+      expect(screen.getByRole("status").textContent).toBe("1 jour noté avec une couleur retirée sera effacé.");
+    });
+
+    it("supprime après confirmation", async () => {
+      const { onDelete } = edit();
+      await userEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+      expect(onDelete).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
+      expect(onDelete).toHaveBeenCalledOnce();
+    });
   });
 });

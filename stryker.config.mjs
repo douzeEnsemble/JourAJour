@@ -18,6 +18,7 @@ export const targets = {
   'src/hooks/useFocusTrap.ts': ['src/hooks/useFocusTrap.test.tsx'],
   'src/hooks/useHashRoute.ts': ['src/hooks/useHashRoute.test.tsx'],
   'src/hooks/useViewHeading.ts': ['src/hooks/useViewHeading.test.tsx'],
+  'src/components/ArmedButton.tsx': ['src/components/ArmedButton.test.tsx'],
   'src/components/CalendarCard.tsx': ['src/components/CalendarCard.test.tsx'],
   'src/components/DayEditor.tsx': ['src/components/DayEditor.test.tsx'],
   'src/components/HuePicker.tsx': ['src/components/HuePicker.test.tsx'],

@@ -6,7 +6,7 @@ Backlog priorisé. Une ligne par piste ; la retirer quand elle est faite. Le dé
 |---|---|---|---|
 | Groupe de préférences d'affichage (thème, accessibilité, A11Y-11) | moyen | faible | |
 | Vue année, bilan, autres types de valeur (oui/non, échelle, texte, compteur) | fort | moyen | selon les réponses aux questions ouvertes |
-| Modifier, réordonner, archiver et supprimer un calendrier | fort | faible | la création seule existe |
+| Archiver un calendrier | moyen | faible | modifier, réordonner et supprimer existent |
 | Export et import JSON | moyen | faible | |
 | Synchro entre appareils (`worker/`, fusion par case) | fort | élevé | job « Worker de synchronisation » à ajouter à la CI |
 | Domaine `jourajour.douzeensemble.app` (CD-08) | faible | faible | à confirmer |

@@ -49,6 +49,19 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await violations(page)).toEqual([])
     })
 
+    test('axe : modification, suppression armée et réordonnancement', async ({ page }) => {
+      await withCalendars(page)
+      await page.getByRole('button', { name: 'Réordonner' }).click()
+      expect(await violations(page)).toEqual([])
+      await page.goto('/')
+      await page.getByRole('link', { name: 'Humeur', exact: true }).click()
+      await page.getByRole('link', { name: 'Modifier' }).click()
+      await page.getByRole('button', { name: 'Retirer la couleur 2' }).click()
+      await expect(page.getByRole('status')).toBeVisible()
+      await page.getByRole('button', { name: 'Supprimer' }).click()
+      expect(await violations(page)).toEqual([])
+    })
+
     test('axe : création (chiffre et couleurs)', async ({ page }) => {
       await gotoFresh(page)
       await page.getByRole('link', { name: 'Créer un calendrier' }).click()

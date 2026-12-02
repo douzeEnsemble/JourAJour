@@ -53,3 +53,8 @@ export function sanitizeEntries(raw: unknown, calendars: Calendar[]): Entries {
   }
   return result;
 }
+
+/** Nombre de jours d'un calendrier dont la valeur n'est pas dans `kept` (couleurs retirées de la légende). */
+export function countDaysOutside(entries: Entries, calendarId: string, kept: readonly unknown[]): number {
+  return Object.values(entries[calendarId] ?? {}).filter((entry) => !kept.includes(entry.value)).length;
+}

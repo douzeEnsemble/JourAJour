@@ -5,20 +5,34 @@ import { useViewHeading } from "../hooks/useViewHeading";
 import type { Calendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
+import { hueOf } from "../lib/hues";
 
 interface Props {
   calendars: Calendar[];
   entries: Entries;
   today: string;
   onEntriesChange: (entries: Entries) => void;
+  /** Déplace un calendrier de `delta` places dans la liste (−1 : vers le haut). */
+  onMove: (id: string, delta: number) => void;
 }
 
 /** Écran d'ouverture : tous les calendriers, saisie du jour choisi dans la semaine. */
-export function TodayView({ calendars, entries, today, onEntriesChange }: Props) {
+export function TodayView({ calendars, entries, today, onEntriesChange, onMove }: Props) {
   const heading = useViewHeading("Aujourd'hui");
   const [day, setDay] = useState(today);
   const [editing, setEditing] = useState<Calendar | null>(null);
+  const [ordering, setOrdering] = useState(false);
+  const [announce, setAnnounce] = useState("");
   const week = weekOf(day);
+
+  // Les boutons restent focalisables aux extrémités (aria-disabled) : un bouton
+  // désactivé perdrait le focus juste après le déplacement.
+  const move = (calendar: Calendar, index: number, delta: number) => {
+    const to = index + delta;
+    if (to < 0 || to >= calendars.length) return;
+    onMove(calendar.id, delta);
+    setAnnounce(`${calendar.name} : position ${to + 1} sur ${calendars.length}`);
+  };
 
   const save = (calendar: Calendar, entry: Entry | null) =>
     onEntriesChange(entry ? setEntry(entries, calendar.id, day, entry) : clearEntry(entries, calendar.id, day));
@@ -63,21 +77,58 @@ export function TodayView({ calendars, entries, today, onEntriesChange }: Props)
         </div>
       ) : (
         <>
-          <ul className="cards">
-            {calendars.map((calendar) => (
-              <li key={calendar.id} className="card">
-                <CalendarCard
-                  calendar={calendar}
-                  entry={getEntry(entries, calendar.id, day)}
-                  onSave={(entry) => save(calendar, entry)}
-                  onEdit={() => setEditing(calendar)}
-                />
-              </li>
-            ))}
-          </ul>
-          <a className="button primary" href="#nouveau">
-            Nouveau calendrier
-          </a>
+          {ordering ? (
+            <ol className="order-list" aria-label="Ordre des calendriers">
+              {calendars.map((calendar, i) => (
+                <li key={calendar.id}>
+                  <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />
+                  <span className="order-name">{calendar.name}</span>
+                  <button
+                    type="button"
+                    aria-label={`Monter ${calendar.name}`}
+                    aria-disabled={i === 0}
+                    onClick={() => move(calendar, i, -1)}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Descendre ${calendar.name}`}
+                    aria-disabled={i === calendars.length - 1}
+                    onClick={() => move(calendar, i, 1)}
+                  >
+                    ↓
+                  </button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ul className="cards">
+              {calendars.map((calendar) => (
+                <li key={calendar.id} className="card">
+                  <CalendarCard
+                    calendar={calendar}
+                    entry={getEntry(entries, calendar.id, day)}
+                    onSave={(entry) => save(calendar, entry)}
+                    onEdit={() => setEditing(calendar)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="sr-only" aria-live="polite">
+            {announce}
+          </p>
+          <div className="actions">
+            <a className="button primary" href="#nouveau">
+              Nouveau calendrier
+            </a>
+            {calendars.length > 1 && (
+              <button type="button" aria-pressed={ordering} onClick={() => setOrdering(!ordering)}>
+                Réordonner
+              </button>
+            )}
+          </div>
         </>
       )}
       {editing && (
