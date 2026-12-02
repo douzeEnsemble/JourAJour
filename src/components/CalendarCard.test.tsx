@@ -14,23 +14,36 @@ function setup(props: Partial<Parameters<typeof CalendarCard>[0]> = {}) {
 describe("CalendarCard — chiffre", () => {
   it("sans saisie : tiret, objectif, retrait impossible", () => {
     const { container } = setup();
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<h2 class="card-title"><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span><a href="#calendrier/eau">Eau</a></h2><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount">—<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : 8</p><button type="button" class="link" aria-label="Saisir Eau">Saisir</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount">—<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 0%;"></span></div><p class="goal">Objectif : 8</p>"`);
   });
 
   it("objectif atteint, avec note", () => {
     const { container } = setup({ entry: { value: 8, note: "chaud" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<h2 class="card-title"><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span><a href="#calendrier/eau">Eau</a></h2><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : 8 · atteint</p><button type="button" class="link" aria-label="Saisir Eau">Saisir</button><p class="note">chaud</p>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 100%;"></span></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p>"`);
   });
 
   it("sans unité ni objectif, avec décimales", () => {
     const { container } = setup({ calendar: sleep, entry: { value: 7.5 } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<h2 class="card-title"><span class="dot" style="background: rgb(123, 63, 191);" aria-hidden="true"></span><a href="#calendrier/sommeil">Sommeil</a></h2><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div>"`);
   });
 
   it("un objectif de 0 n'est atteint qu'une fois le jour saisi", () => {
     const zero = { ...water, goal: 0 };
     setup({ calendar: zero });
     expect(document.querySelector(".goal")!.textContent).toBe("Objectif : 0");
+  });
+
+  it("barre de progression vers l'objectif, plafonnée à 100 %", () => {
+    const bar = () => (document.querySelector(".progress > span") as HTMLElement).style.width;
+    const first = setup({ entry: { value: 2 } });
+    expect(bar()).toBe("25%");
+    first.rerender(<CalendarCard calendar={water} entry={{ value: 12 }} onSave={first.onSave} onEdit={first.onEdit} />);
+    expect(bar()).toBe("100%");
+    const zero = { ...water, goal: 0 };
+    first.rerender(<CalendarCard calendar={zero} entry={undefined} onSave={first.onSave} onEdit={first.onEdit} />);
+    expect(bar()).toBe("0%");
+    first.rerender(<CalendarCard calendar={zero} entry={{ value: 0 }} onSave={first.onSave} onEdit={first.onEdit} />);
+    expect(bar()).toBe("100%");
   });
 
   it("objectif non atteint", () => {
@@ -66,7 +79,7 @@ describe("CalendarCard — chiffre", () => {
 describe("CalendarCard — couleurs", () => {
   it("affiche la légende, la couleur du jour enfoncée", () => {
     const { container } = setup({ calendar: mood, entry: { value: "bof" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<h2 class="card-title"><span class="dot" style="background: rgb(242, 194, 48);" aria-hidden="true"></span><a href="#calendrier/humeur">Humeur</a></h2><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="true"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button></div><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="true" style="background: rgb(240, 138, 62); color: rgb(23, 26, 43);"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div>"`);
   });
 
   it("choisit une couleur en gardant la note, et rappuyer l'efface", async () => {

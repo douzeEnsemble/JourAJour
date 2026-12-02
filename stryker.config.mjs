@@ -8,6 +8,7 @@
 export const targets = {
   'src/App.tsx': ['src/App.test.tsx'],
   'src/lib/amount.ts': ['src/lib/amount.test.ts'],
+  'src/lib/bento.ts': ['src/lib/bento.test.ts'],
   'src/lib/calendars.ts': ['src/lib/calendars.test.ts'],
   'src/lib/dates.ts': ['src/lib/dates.test.ts'],
   'src/lib/entries.ts': ['src/lib/entries.test.ts'],
