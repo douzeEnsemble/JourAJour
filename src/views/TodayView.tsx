@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { CalendarCard } from "../components/CalendarCard";
 import { DayEditor } from "../components/DayEditor";
 import { useViewHeading } from "../hooks/useViewHeading";
+import { wideCards } from "../lib/bento";
 import type { Calendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
@@ -24,6 +25,7 @@ export function TodayView({ calendars, entries, today, onEntriesChange, onMove }
   const [ordering, setOrdering] = useState(false);
   const [announce, setAnnounce] = useState("");
   const week = weekOf(day);
+  const wide = wideCards(calendars.map((calendar) => calendar.kind));
 
   // Les boutons restent focalisables aux extrémités (aria-disabled) : un bouton
   // désactivé perdrait le focus juste après le déplacement.
@@ -104,8 +106,12 @@ export function TodayView({ calendars, entries, today, onEntriesChange, onMove }
             </ol>
           ) : (
             <ul className="cards">
-              {calendars.map((calendar) => (
-                <li key={calendar.id} className="card">
+              {calendars.map((calendar, i) => (
+                <li
+                  key={calendar.id}
+                  className={wide[i] ? "card wide" : "card"}
+                  style={{ "--hue": hueOf(calendar.hue).color } as CSSProperties}
+                >
                   <CalendarCard
                     calendar={calendar}
                     entry={getEntry(entries, calendar.id, day)}

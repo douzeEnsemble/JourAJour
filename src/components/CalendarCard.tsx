@@ -15,31 +15,38 @@ interface Props {
 export function CalendarCard({ calendar, entry, onSave, onEdit }: Props) {
   return (
     <>
-      <h2 className="card-title">
-        <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />
-        <a href={`#calendrier/${calendar.id}`}>{calendar.name}</a>
-      </h2>
+      <div className="card-head">
+        <h2 className="card-title">
+          <a href={`#calendrier/${calendar.id}`}>{calendar.name}</a>
+        </h2>
+        <button type="button" className="link" aria-label={`Saisir ${calendar.name}`} onClick={onEdit}>
+          Saisir
+        </button>
+      </div>
       {calendar.kind === "number" ? (
         <NumberInput calendar={calendar} entry={entry} onSave={onSave} />
       ) : (
         <div className="chips" role="group" aria-label={`Couleur du jour pour ${calendar.name}`}>
-          {calendar.options.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className="chip"
-              aria-pressed={entry?.value === option.id}
-              onClick={() => onSave(entry?.value === option.id ? null : { ...entry, value: option.id })}
-            >
-              <span className="swatch" style={{ background: hueOf(option.hue).color }} aria-hidden="true" />
-              {option.label}
-            </button>
-          ))}
+          {calendar.options.map((option) => {
+            const pressed = entry?.value === option.id;
+            const hue = hueOf(option.hue);
+            return (
+              <button
+                key={option.id}
+                type="button"
+                className="chip"
+                aria-pressed={pressed}
+                // Couleur choisie : la pastille entière prend la teinte (encre contrastée garantie par hues.ts).
+                style={pressed ? { background: hue.color, color: hue.ink } : undefined}
+                onClick={() => onSave(pressed ? null : { ...entry, value: option.id })}
+              >
+                <span className="swatch" style={{ background: hue.color }} aria-hidden="true" />
+                {option.label}
+              </button>
+            );
+          })}
         </div>
       )}
-      <button type="button" className="link" aria-label={`Saisir ${calendar.name}`} onClick={onEdit}>
-        Saisir
-      </button>
       {entry?.note && <p className="note">{entry.note}</p>}
     </>
   );
@@ -81,11 +88,21 @@ function NumberInput({
         </button>
       </div>
       {calendar.goal !== null && (
-        <p className="goal">
-          Objectif : {formatAmount(calendar.goal, calendar.decimals)}
-          {entry !== undefined && value >= calendar.goal && " · atteint"}
-        </p>
+        <>
+          <div className="progress" aria-hidden="true">
+            <span style={{ width: `${progress(value, calendar.goal, entry !== undefined) * 100}%` }} />
+          </div>
+          <p className="goal">
+            Objectif : {formatAmount(calendar.goal, calendar.decimals)}
+            {entry !== undefined && value >= calendar.goal && " · atteint"}
+          </p>
+        </>
       )}
     </>
   );
+}
+
+/** Part de l'objectif atteinte, entre 0 et 1 ; un objectif de 0 n'est atteint qu'une fois le jour saisi. */
+function progress(value: number, goal: number, filled: boolean): number {
+  return goal === 0 ? Number(filled) : Math.min(value / goal, 1);
 }
