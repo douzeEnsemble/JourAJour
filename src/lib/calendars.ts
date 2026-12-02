@@ -1,7 +1,7 @@
 import type { Decimals } from "./amount";
 import { parseAmount } from "./amount";
 import { isHueId } from "./hues";
-import { PALETTES, type LegendEntry } from "./palettes";
+import type { LegendEntry } from "./palettes";
 
 export const MAX_NAME_LENGTH = 40;
 export const MAX_UNIT_LENGTH = 15;
@@ -57,7 +57,12 @@ export const DEFAULT_DRAFT: CalendarDraft = {
   unit: "",
   decimals: 0,
   goal: "",
-  options: [...PALETTES[0].options],
+  options: [
+    { label: "Super", hue: "vert" },
+    { label: "Bien", hue: "vert-clair" },
+    { label: "Bof", hue: "orange" },
+    { label: "Mauvais", hue: "rouge" },
+  ],
 };
 
 /** Premier problème du brouillon, ou `null` s'il peut devenir un calendrier. */

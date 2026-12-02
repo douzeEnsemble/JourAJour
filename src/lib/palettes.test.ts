@@ -1,47 +1,78 @@
 import { describe, expect, it } from "vitest";
-import { MAX_OPTIONS, MIN_OPTIONS } from "./calendars";
+import { DEFAULT_DRAFT } from "./calendars";
 import { isHueId } from "./hues";
-import { PALETTES, paletteOf, unusedHue } from "./palettes";
+import { PALETTES, applyPalette, paletteHues, unusedHue, usesPalette } from "./palettes";
+
+const byId = (id: string) => PALETTES.find((p) => p.id === id)!;
+const legend = (...hues: string[]) => hues.map((hue, i) => ({ label: `L${i}`, hue }));
 
 describe("PALETTES", () => {
-  it("propose des légendes nommées", () => {
-    expect(PALETTES.map((p) => `${p.id}:${p.name}:${p.options.map((o) => `${o.label}/${o.hue}`).join(",")}`)).toEqual([
-      "humeur:Humeur:Super/vert,Bien/vert-clair,Bof/orange,Mauvais/rouge",
-      "feu:Feu tricolore:Bien/vert,Moyen/jaune,Mal/rouge",
-      "echelle:Échelle de 5:Très bien/vert,Bien/vert-clair,Moyen/jaune,Mauvais/orange,Très mauvais/rouge",
-      "oui-non:Oui / non:Oui/vert,Non/rouge",
-      "intensite:Intensité:Faible/bleu-ciel,Moyenne/bleu,Forte/indigo",
-      "pastel:Pastel:Rose/rose,Sable/sable,Menthe/menthe,Ciel/bleu-ciel,Lavande/lavande",
-      "arc-en-ciel:Arc-en-ciel:Rouge/rouge,Orange/orange,Jaune/jaune,Vert/vert,Bleu/bleu,Violet/violet",
+  it("propose des jeux de teintes nommés", () => {
+    expect(PALETTES.map((p) => `${p.id}:${p.name}:${p.hues.join(",")}`)).toEqual([
+      "vert-rouge:Du vert au rouge:vert,vert-clair,jaune,orange,rouge",
+      "feu:Feu tricolore:vert,jaune,rouge",
+      "bleus:Bleus:bleu-ciel,bleu,indigo",
+      "chaud:Chaud:jaune,ambre,orange,corail,rouge,framboise",
+      "froid:Froid:menthe,turquoise,bleu-ciel,bleu,indigo,violet",
+      "pastel:Pastel:rose,sable,menthe,bleu-ciel,lavande",
+      "terre:Terre:sable,olive,marron,ardoise",
+      "arc-en-ciel:Arc-en-ciel:rouge,orange,jaune,vert,bleu,violet",
     ]);
   });
 
-  it.each(PALETTES.map((p) => [p.name, p] as const))("%s respecte les limites d'une légende", (_, palette) => {
-    expect(palette.options.length).toBeGreaterThanOrEqual(MIN_OPTIONS);
-    expect(palette.options.length).toBeLessThanOrEqual(MAX_OPTIONS);
-    expect(palette.options.every((o) => isHueId(o.hue))).toBe(true);
-    expect(new Set(palette.options.map((o) => o.hue)).size).toBe(palette.options.length);
+  it.each(PALETTES.map((p) => [p.name, p] as const))("%s : teintes connues et distinctes", (_, palette) => {
+    expect(palette.hues.every(isHueId)).toBe(true);
+    expect(new Set(palette.hues).size).toBe(palette.hues.length);
   });
 });
 
-describe("paletteOf", () => {
-  it("reconnaît une palette à ses teintes, noms changés ou non", () => {
-    expect(paletteOf(PALETTES[1].options)).toBe(PALETTES[1]);
-    expect(paletteOf([{ label: "A", hue: "vert" }, { label: "B", hue: "rouge" }])).toBe(PALETTES[3]);
+describe("paletteHues", () => {
+  it("répartit les teintes de la première à la dernière", () => {
+    const vertRouge = byId("vert-rouge");
+    expect(paletteHues(vertRouge, 2)).toEqual(["vert", "rouge"]);
+    expect(paletteHues(vertRouge, 3)).toEqual(["vert", "jaune", "rouge"]);
+    expect(paletteHues(vertRouge, 4)).toEqual(["vert", "vert-clair", "orange", "rouge"]);
+    expect(paletteHues(vertRouge, 5)).toEqual(["vert", "vert-clair", "jaune", "orange", "rouge"]);
   });
-  it("ne reconnaît rien si l'ordre, le nombre ou une teinte diffère", () => {
-    expect(paletteOf([{ label: "Non", hue: "rouge" }, { label: "Oui", hue: "vert" }])).toBeUndefined();
-    expect(paletteOf([{ label: "Oui", hue: "vert" }])).toBeUndefined();
-    expect(paletteOf([{ label: "Oui", hue: "vert" }, { label: "Non", hue: "rouge" }, { label: "?", hue: "bleu" }])).toBeUndefined();
-    expect(paletteOf([{ label: "Oui", hue: "vert" }, { label: "Non", hue: "rose" }])).toBeUndefined();
-    expect(paletteOf([{ label: "Oui", hue: "vert,rouge" }])).toBeUndefined();
+  it("reprend les teintes en boucle pour une légende plus longue", () => {
+    expect(paletteHues(byId("feu"), 4)).toEqual(["vert", "jaune", "rouge", "vert"]);
+    expect(paletteHues(byId("bleus"), 7)).toEqual(["bleu-ciel", "bleu", "indigo", "bleu-ciel", "bleu", "indigo", "bleu-ciel"]);
+  });
+});
+
+describe("applyPalette", () => {
+  it("ne change que les teintes, ni les noms ni leur nombre", () => {
+    const before = [
+      { label: "Oui", hue: "gris" },
+      { label: "Non", hue: "gris" },
+    ];
+    expect(applyPalette(before, byId("feu"))).toEqual([
+      { label: "Oui", hue: "vert" },
+      { label: "Non", hue: "rouge" },
+    ]);
+    expect(before[0].hue).toBe("gris");
+  });
+});
+
+describe("usesPalette", () => {
+  it("reconnaît les teintes d'une palette, quel que soit le nombre de couleurs", () => {
+    expect(usesPalette(DEFAULT_DRAFT.options, byId("vert-rouge"))).toBe(true);
+    expect(usesPalette(legend("vert", "jaune", "rouge"), byId("vert-rouge"))).toBe(true);
+    expect(usesPalette(legend("vert", "jaune", "rouge"), byId("feu"))).toBe(true);
+    expect(usesPalette(legend("bleu-ciel", "indigo"), byId("bleus"))).toBe(true);
+    expect(usesPalette(legend("vert", "jaune", "rouge", "vert"), byId("feu"))).toBe(true);
+  });
+  it("refuse si une teinte ou l'ordre diffère", () => {
+    expect(usesPalette(legend("rouge", "vert"), byId("feu"))).toBe(false);
+    expect(usesPalette(legend("vert", "jaune", "bleu"), byId("vert-rouge"))).toBe(false);
+    expect(usesPalette(DEFAULT_DRAFT.options, byId("feu"))).toBe(false);
   });
 });
 
 describe("unusedHue", () => {
   it("donne la première teinte libre", () => {
     expect(unusedHue([])).toBe("rouge");
-    expect(unusedHue(PALETTES[0].options)).toBe("framboise");
-    expect(unusedHue([{ label: "", hue: "rouge" }, { label: "", hue: "framboise" }])).toBe("rose");
+    expect(unusedHue(DEFAULT_DRAFT.options)).toBe("framboise");
+    expect(unusedHue(legend("rouge", "framboise"))).toBe("rose");
   });
 });
