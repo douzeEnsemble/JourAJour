@@ -30,10 +30,10 @@ Dépendances : lockfile écrit avec npm 11 (`npx --yes npm@11 install …`, vér
   - `dates.ts` : jours en chaînes ISO locales (`YYYY-MM-DD`), jamais de `Date` stockée ; semaines du lundi au dimanche ; formats français.
   - `calendars.ts` : types `Calendar` (`number` : unité, décimales, objectif ; `palette` : légende de 2 à 8 couleurs), `draftError`/`buildCalendar` pour le formulaire, `sanitizeCalendar` pour toute donnée relue.
   - `entries.ts` : une valeur (et une note facultative) par calendrier et par jour, opérations immuables, `sanitizeEntries`.
-  - `hues.ts` : 8 teintes contrastées prédéfinies (fond + encre), pas de couleur libre. `amount.ts` : saisie (virgule ou point) et affichage des nombres. `stats.ts` : bilans de la vue mois. `storage.ts` : `localStorage` (`jourajour.v1`), lecture défensive qui revalide tout.
+  - `hues.ts` : 22 teintes prédéfinies (fond + encre, contraste ≥ 4,5:1 vérifié par les tests), pas de couleur libre ; un identifiant de teinte ne change jamais (il est enregistré). `palettes.ts` : légendes prêtes à l'emploi (`PALETTES`, `paletteOf`, `unusedHue`). `amount.ts` : saisie (virgule ou point) et affichage des nombres. `stats.ts` : bilans de la vue mois. `storage.ts` : `localStorage` (`jourajour.v1`), lecture défensive qui revalide tout.
   - `updatePrompt.ts` (mise à jour PWA, dépendances injectées), `appVersion.ts` (constante `__APP_VERSION__`).
 - `src/views/` : `TodayView` (bande de la semaine, une carte par calendrier), `MonthView` (grille du mois, bilan), `CalendarForm` (création). Chaque vue appelle `useViewHeading` (titre du document, focus sur le `h1`).
-- `src/components/` : `CalendarCard` (saisie rapide : pas à pas ou pastilles), `DayEditor` (saisie détaillée en dialogue, `useFocusTrap`, Échap), `PwaBanners`.
+- `src/components/` : `HuePicker`/`HueGrid` (choix d'une teinte avec aperçu ; le panneau ne se referme qu'au pointeur ou à Échap, pour qu'on puisse parcourir les teintes au clavier), `CalendarCard` (saisie rapide : pas à pas ou pastilles), `DayEditor` (saisie détaillée en dialogue, `useFocusTrap`, Échap), `PwaBanners`.
 - Jours futurs non saisissables ; jours passés librement modifiables.
 - À venir (voir le cadrage) : vue année, autres types, préférences d'affichage, export, `worker/` (projet npm séparé, synchro par fusion case par case).
 

@@ -2,7 +2,9 @@ import { useState, type FormEvent } from "react";
 import { useViewHeading } from "../hooks/useViewHeading";
 import type { Decimals } from "../lib/amount";
 import { DEFAULT_DRAFT, MAX_LABEL_LENGTH, MAX_NAME_LENGTH, MAX_OPTIONS, MAX_UNIT_LENGTH, MIN_OPTIONS, draftError, type CalendarDraft } from "../lib/calendars";
-import { HUES, hueOf } from "../lib/hues";
+import { HueGrid, HuePicker } from "../components/HuePicker";
+import { PALETTES, paletteOf, unusedHue } from "../lib/palettes";
+import { hueOf } from "../lib/hues";
 
 interface Props {
   onCreate: (draft: CalendarDraft) => void;
@@ -55,15 +57,7 @@ export function CalendarForm({ onCreate }: Props) {
         </fieldset>
         <fieldset>
           <legend>Couleur du calendrier</legend>
-          <div className="hues">
-            {HUES.map((hue) => (
-              <label key={hue.id} className="choice">
-                <input type="radio" name="hue" checked={draft.hue === hue.id} onChange={() => patch({ hue: hue.id })} />
-                <span className="swatch" style={{ background: hue.color }} aria-hidden="true" />
-                {hue.label}
-              </label>
-            ))}
-          </div>
+          <HueGrid name="hue" value={draft.hue} onChange={(hue) => patch({ hue })} />
         </fieldset>
         {draft.kind === "number" ? (
           <>
@@ -95,47 +89,67 @@ export function CalendarForm({ onCreate }: Props) {
             />
           </>
         ) : (
-          <fieldset>
-            <legend>Légende</legend>
-            <ol className="options">
-              {draft.options.map((option, i) => (
-                <li key={i}>
-                  <span className="swatch" style={{ background: hueOf(option.hue).color }} aria-hidden="true" />
-                  <label htmlFor={`option-label-${i}`} className="sr-only">{`Nom de la couleur ${i + 1}`}</label>
-                  <input
-                    id={`option-label-${i}`}
-                    autoComplete="off"
-                    maxLength={MAX_LABEL_LENGTH}
-                    value={option.label}
-                    onChange={(event) => setOption(i, { label: event.target.value })}
-                  />
-                  <label htmlFor={`option-hue-${i}`} className="sr-only">{`Teinte de la couleur ${i + 1}`}</label>
-                  <select id={`option-hue-${i}`} value={option.hue} onChange={(event) => setOption(i, { hue: event.target.value })}>
-                    {HUES.map((hue) => (
-                      <option key={hue.id} value={hue.id}>
-                        {hue.label}
-                      </option>
-                    ))}
-                  </select>
+          <>
+            <fieldset>
+              <legend>Partir d'une palette</legend>
+              <div className="palettes">
+                {PALETTES.map((palette) => (
                   <button
+                    key={palette.id}
                     type="button"
-                    aria-label={`Retirer la couleur ${i + 1}`}
-                    disabled={draft.options.length <= MIN_OPTIONS}
-                    onClick={() => patch({ options: draft.options.filter((_, j) => j !== i) })}
+                    className="palette"
+                    aria-pressed={paletteOf(draft.options) === palette}
+                    onClick={() => patch({ options: [...palette.options] })}
                   >
-                    ✕
+                    <span className="palette-swatches" aria-hidden="true">
+                      {palette.options.map((option) => (
+                        <span key={option.hue} className="swatch" style={{ background: hueOf(option.hue).color }} />
+                      ))}
+                    </span>
+                    {palette.name}
                   </button>
-                </li>
-              ))}
-            </ol>
-            <button
-              type="button"
-              disabled={draft.options.length >= MAX_OPTIONS}
-              onClick={() => patch({ options: [...draft.options, { label: "", hue: HUES[draft.options.length].id }] })}
-            >
-              Ajouter une couleur
-            </button>
-          </fieldset>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Légende</legend>
+              <ol className="options">
+                {draft.options.map((option, i) => (
+                  <li key={i}>
+                    <label htmlFor={`option-label-${i}`} className="sr-only">{`Nom de la couleur ${i + 1}`}</label>
+                    <input
+                      id={`option-label-${i}`}
+                      autoComplete="off"
+                      maxLength={MAX_LABEL_LENGTH}
+                      value={option.label}
+                      onChange={(event) => setOption(i, { label: event.target.value })}
+                    />
+                    <HuePicker
+                      label={`Teinte de la couleur ${i + 1}`}
+                      name={`option-hue-${i}`}
+                      value={option.hue}
+                      onChange={(hue) => setOption(i, { hue })}
+                    />
+                    <button
+                      type="button"
+                      aria-label={`Retirer la couleur ${i + 1}`}
+                      disabled={draft.options.length <= MIN_OPTIONS}
+                      onClick={() => patch({ options: draft.options.filter((_, j) => j !== i) })}
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                disabled={draft.options.length >= MAX_OPTIONS}
+                onClick={() => patch({ options: [...draft.options, { label: "", hue: unusedHue(draft.options) }] })}
+              >
+                Ajouter une couleur
+              </button>
+            </fieldset>
+          </>
         )}
         {error !== null && (
           <p className="error" role="alert">

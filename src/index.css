@@ -494,8 +494,69 @@ legend {
 
 .hues {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
   gap: 0.25rem 0.75rem;
+}
+
+.hue-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.hue-choice .swatch,
+.hue-toggle .swatch {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.options .hue-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.5rem;
+}
+
+.hue-panel {
+  order: 1;
+  flex-basis: 100%;
+  margin: 0 0 0.4rem;
+}
+
+.palettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.palette[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.palette-swatches {
+  display: inline-flex;
+}
+
+.palette-swatches .swatch {
+  width: 0.8rem;
+  height: 1.1rem;
+  border-radius: 0;
+}
+
+.palette-swatches .swatch:first-child {
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+
+.palette-swatches .swatch:last-child {
+  border-radius: 0 0.3rem 0.3rem 0;
 }
 
 .options {
@@ -508,16 +569,13 @@ legend {
 
 .options li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
 }
 
-.options input {
+.options > li > input {
   flex: 1 1 6rem;
-}
-
-.options select {
-  flex: 0 1 8rem;
 }
 
 .options button {

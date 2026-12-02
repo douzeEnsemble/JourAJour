@@ -112,7 +112,7 @@ describe("sanitizeCalendar", () => {
     ["id trop long", { ...number, id: "x".repeat(65) }],
     ["nom vide", { ...number, name: "" }],
     ["nom trop long", { ...number, name: "x".repeat(41) }],
-    ["teinte inconnue", { ...number, hue: "rose" }],
+    ["teinte inconnue", { ...number, hue: "fuchsia" }],
     ["date absente", { ...number, createdAt: 1 }],
     ["unité trop longue", { ...number, unit: "x".repeat(16) }],
     ["décimales invalides", { ...number, decimals: 3 }],
@@ -124,7 +124,7 @@ describe("sanitizeCalendar", () => {
     ["option invalide", { ...palette, options: [palette.options[0], null] }],
     ["option sans id", { ...palette, options: [palette.options[0], { label: "x", hue: "vert" }] }],
     ["libellé trop long", { ...palette, options: [palette.options[0], { id: "o", label: "x".repeat(21), hue: "vert" }] }],
-    ["teinte d'option inconnue", { ...palette, options: [palette.options[0], { id: "o", label: "x", hue: "rose" }] }],
+    ["teinte d'option inconnue", { ...palette, options: [palette.options[0], { id: "o", label: "x", hue: "fuchsia" }] }],
   ])("refuse : %s", (_, raw) => {
     expect(sanitizeCalendar(raw)).toBeNull();
   });
