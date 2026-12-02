@@ -25,10 +25,17 @@ Dépendances : lockfile écrit avec npm 11 (`npx --yes npm@11 install …`, vér
 ## Architecture
 
 - `src/main.tsx` : point d'entrée (exclu de la couverture et de la mutation), monte `App` et `PwaBanners`.
-- `src/App.tsx` : accueil (provisoire au stade du squelette).
-- `src/lib/` : logique pure (aucun import de l'interface, vérifié par dependency-cruiser). `updatePrompt.ts` (mise à jour PWA, dépendances injectées), `appVersion.ts` (constante `__APP_VERSION__`).
-- `src/components/` : `PwaBanners` (bandeaux « nouvelle version » et « hors ligne »).
-- À venir (voir le cadrage) : `src/lib/dates.ts`, `calendars.ts`, `entries.ts`, `stats.ts`, `storage.ts` ; `src/views/` ; `worker/` (projet npm séparé, synchro par fusion case par case).
+- `src/App.tsx` : seul propriétaire de l'état (`{ calendars, entries }`), chaque changement passe par `update` qui enregistre (`saveState`) et met à jour l'affichage ensemble. Routage par le hash (`useHashRoute`, repris de Quine) : `#nouveau` → `CalendarForm`, `#calendrier/<id>` → `MonthView`, sinon `TodayView`. Le jour courant est figé à l'ouverture (`useState`), jamais `new Date()` pendant le rendu (règle de pureté d'oxlint).
+- `src/lib/` : logique pure (aucun import de l'interface, vérifié par dependency-cruiser).
+  - `dates.ts` : jours en chaînes ISO locales (`YYYY-MM-DD`), jamais de `Date` stockée ; semaines du lundi au dimanche ; formats français.
+  - `calendars.ts` : types `Calendar` (`number` : unité, décimales, objectif ; `palette` : légende de 2 à 8 couleurs), `draftError`/`buildCalendar` pour le formulaire, `sanitizeCalendar` pour toute donnée relue.
+  - `entries.ts` : une valeur (et une note facultative) par calendrier et par jour, opérations immuables, `sanitizeEntries`.
+  - `hues.ts` : 8 teintes contrastées prédéfinies (fond + encre), pas de couleur libre. `amount.ts` : saisie (virgule ou point) et affichage des nombres. `stats.ts` : bilans de la vue mois. `storage.ts` : `localStorage` (`jourajour.v1`), lecture défensive qui revalide tout.
+  - `updatePrompt.ts` (mise à jour PWA, dépendances injectées), `appVersion.ts` (constante `__APP_VERSION__`).
+- `src/views/` : `TodayView` (bande de la semaine, une carte par calendrier), `MonthView` (grille du mois, bilan), `CalendarForm` (création). Chaque vue appelle `useViewHeading` (titre du document, focus sur le `h1`).
+- `src/components/` : `CalendarCard` (saisie rapide : pas à pas ou pastilles), `DayEditor` (saisie détaillée en dialogue, `useFocusTrap`, Échap), `PwaBanners`.
+- Jours futurs non saisissables ; jours passés librement modifiables.
+- À venir (voir le cadrage) : vue année, autres types, préférences d'affichage, export, `worker/` (projet npm séparé, synchro par fusion case par case).
 
 ## Architecture exécutable
 

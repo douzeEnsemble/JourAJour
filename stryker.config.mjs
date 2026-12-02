@@ -7,6 +7,21 @@
 // couverture). Un nouveau module s'ajoute ici avec ses tests (MUT-*).
 export const targets = {
   'src/App.tsx': ['src/App.test.tsx'],
+  'src/lib/amount.ts': ['src/lib/amount.test.ts'],
+  'src/lib/calendars.ts': ['src/lib/calendars.test.ts'],
+  'src/lib/dates.ts': ['src/lib/dates.test.ts'],
+  'src/lib/entries.ts': ['src/lib/entries.test.ts'],
+  'src/lib/hues.ts': ['src/lib/hues.test.ts'],
+  'src/lib/stats.ts': ['src/lib/stats.test.ts'],
+  'src/lib/storage.ts': ['src/lib/storage.test.ts'],
+  'src/hooks/useFocusTrap.ts': ['src/hooks/useFocusTrap.test.tsx'],
+  'src/hooks/useHashRoute.ts': ['src/hooks/useHashRoute.test.tsx'],
+  'src/hooks/useViewHeading.ts': ['src/hooks/useViewHeading.test.tsx'],
+  'src/components/CalendarCard.tsx': ['src/components/CalendarCard.test.tsx'],
+  'src/components/DayEditor.tsx': ['src/components/DayEditor.test.tsx'],
+  'src/views/CalendarForm.tsx': ['src/views/CalendarForm.test.tsx'],
+  'src/views/MonthView.tsx': ['src/views/MonthView.test.tsx'],
+  'src/views/TodayView.tsx': ['src/views/TodayView.test.tsx'],
   'src/lib/updatePrompt.ts': ['src/lib/updatePrompt.test.ts'],
   'src/components/PwaBanners.tsx': ['src/components/PwaBanners.test.tsx'],
 };

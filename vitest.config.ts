@@ -10,7 +10,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: true,
-    exclude: ['node_modules/**', 'e2e/**', 'dist/**'],
+    exclude: ['node_modules/**', 'e2e/**', 'dist/**', '.stryker-tmp/**'],
     // Le défaut (5 s) est parfois trop court sous couverture v8 en CI (même réglage que Quine).
     testTimeout: 20000,
     coverage: {
