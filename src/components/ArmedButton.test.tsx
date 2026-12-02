@@ -19,6 +19,8 @@ describe("ArmedButton", () => {
   it("s'arme au premier clic et confirme au second", () => {
     const { onConfirm, container } = setup();
     expect(container.innerHTML).toBe('<button type="button" class="danger">Supprimer</button>');
+    // Au repos, aucun minuteur ne tourne.
+    expect(vi.getTimerCount()).toBe(0);
     fireEvent.click(screen.getByRole("button"));
     expect(container.innerHTML).toBe('<button type="button" class="danger armed">Confirmer</button>');
     expect(onConfirm).not.toHaveBeenCalled();
