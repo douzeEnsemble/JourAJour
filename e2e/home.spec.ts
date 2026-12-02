@@ -47,13 +47,16 @@ test('un calendrier en couleurs se crée avec sa légende', async ({ page }) => 
   await expect(chips.getByRole('button', { name: 'Bien' })).toHaveAttribute('aria-pressed', 'false')
 })
 
-test('la légende part d\'une palette et chaque teinte se choisit sur son aperçu', async ({ page }) => {
+test('une palette recolore la légende et chaque teinte se choisit sur son aperçu', async ({ page }) => {
   await gotoFresh(page)
   await page.getByRole('link', { name: 'Créer un calendrier' }).click()
   await page.getByLabel('Nom', { exact: true }).fill('Sport')
   await page.getByRole('radio', { name: /Couleurs/ }).check()
-  await page.getByRole('button', { name: 'Oui / non' }).click()
-  await expect(page.getByRole('button', { name: 'Oui / non' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Retirer la couleur 4' }).click()
+  await page.getByRole('button', { name: 'Retirer la couleur 3' }).click()
+  await page.getByRole('button', { name: 'Feu tricolore' }).click()
+  await expect(page.getByRole('button', { name: 'Feu tricolore' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Nom de la couleur 1')).toHaveValue('Super')
   const toggle = page.getByRole('button', { name: 'Teinte de la couleur 2 : Rouge' })
   await toggle.click()
   const panel = page.getByRole('group', { name: 'Teinte de la couleur 2' })
@@ -62,7 +65,8 @@ test('la légende part d\'une palette et chaque teinte se choisit sur son aperç
   await expect(page.getByRole('button', { name: 'Teinte de la couleur 2 : Ardoise' })).toBeFocused()
   await page.getByRole('button', { name: 'Créer' }).click()
   const chips = page.getByRole('group', { name: 'Couleur du jour pour Sport' })
-  await expect(chips.getByRole('button', { name: 'Non' }).locator('.swatch')).toHaveCSS('background-color', 'rgb(55, 71, 79)')
+  await expect(chips.getByRole('button', { name: 'Super' }).locator('.swatch')).toHaveCSS('background-color', 'rgb(46, 125, 50)')
+  await expect(chips.getByRole('button', { name: 'Bien' }).locator('.swatch')).toHaveCSS('background-color', 'rgb(55, 71, 79)')
 })
 
 test('au clavier, le choix de teinte se parcourt aux flèches et se ferme par Échap', async ({ page }) => {

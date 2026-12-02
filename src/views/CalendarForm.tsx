@@ -3,7 +3,7 @@ import { useViewHeading } from "../hooks/useViewHeading";
 import type { Decimals } from "../lib/amount";
 import { DEFAULT_DRAFT, MAX_LABEL_LENGTH, MAX_NAME_LENGTH, MAX_OPTIONS, MAX_UNIT_LENGTH, MIN_OPTIONS, draftError, type CalendarDraft } from "../lib/calendars";
 import { HueGrid, HuePicker } from "../components/HuePicker";
-import { PALETTES, paletteOf, unusedHue } from "../lib/palettes";
+import { PALETTES, applyPalette, unusedHue, usesPalette } from "../lib/palettes";
 import { hueOf } from "../lib/hues";
 
 interface Props {
@@ -91,19 +91,19 @@ export function CalendarForm({ onCreate }: Props) {
         ) : (
           <>
             <fieldset>
-              <legend>Partir d'une palette</legend>
+              <legend>Palette</legend>
               <div className="palettes">
                 {PALETTES.map((palette) => (
                   <button
                     key={palette.id}
                     type="button"
                     className="palette"
-                    aria-pressed={paletteOf(draft.options) === palette}
-                    onClick={() => patch({ options: [...palette.options] })}
+                    aria-pressed={usesPalette(draft.options, palette)}
+                    onClick={() => patch({ options: applyPalette(draft.options, palette) })}
                   >
                     <span className="palette-swatches" aria-hidden="true">
-                      {palette.options.map((option) => (
-                        <span key={option.hue} className="swatch" style={{ background: hueOf(option.hue).color }} />
+                      {palette.hues.map((hue) => (
+                        <span key={hue} className="swatch" style={{ background: hueOf(hue).color }} />
                       ))}
                     </span>
                     {palette.name}
