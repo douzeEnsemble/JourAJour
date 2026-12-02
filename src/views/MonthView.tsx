@@ -1,9 +1,23 @@
 import { useState } from "react";
 import { DayEditor } from "../components/DayEditor";
+import { YearOverview } from "../components/YearOverview";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { formatAmount } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
-import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthDays, monthGrid, monthOf, shiftMonth } from "../lib/dates";
+import {
+  WEEKDAY_INITIALS,
+  dayNumber,
+  formatDayLong,
+  formatMonth,
+  monthDays,
+  monthGrid,
+  monthIndex,
+  monthOf,
+  shiftMonth,
+  yearMonths,
+  type YearMonth,
+} from "../lib/dates";
+import { entryText } from "../lib/entryText";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
 import { numberStats, paletteCounts } from "../lib/stats";
@@ -18,24 +32,29 @@ interface Props {
 /** Ce qu'une case affiche et ce qu'elle annonce, selon le type du calendrier. */
 function describe(calendar: Calendar, entry: Entry | undefined) {
   if (!entry) return { short: "", spoken: "non saisi", style: undefined };
-  if (calendar.kind === "number") {
-    const amount = formatAmount(entry.value as number, calendar.decimals);
-    return { short: amount, spoken: calendar.unit === "" ? amount : `${amount} ${calendar.unit}`, style: undefined };
-  }
-  const option = calendar.options.find((o) => o.id === entry.value)!;
-  const hue = hueOf(option.hue);
-  return { short: "", spoken: option.label, style: { background: hue.color, color: hue.ink } };
+  const { short, spoken, hue } = entryText(calendar, entry);
+  return { short, spoken, style: hue && { background: hue.color, color: hue.ink } };
 }
 
-/** Un calendrier, mois par mois : une case par jour, et le bilan du mois. */
+/**
+ * Un calendrier, mois par mois (une case par jour) ou année par année (douze petits mois),
+ * avec le bilan de la période affichée.
+ */
 export function MonthView({ calendar, entries, today, onEntriesChange }: Props) {
   const heading = useViewHeading(calendar.name);
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
+  const [yearly, setYearly] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const grid = monthGrid(month);
-  const days = monthDays(month);
-  const isCurrent = month.year === current.year && month.month === current.month;
+  const days = yearly ? yearMonths(month.year).flatMap(monthDays) : monthDays(month);
+  const isLast = yearly ? month.year === current.year : monthIndex(month) === monthIndex(current);
+  const span = yearly ? 12 : 1;
+  // Avancer d'un an ne dépasse jamais le mois courant.
+  const step = (delta: number) => {
+    const next = shiftMonth(month, delta);
+    // Stryker disable next-line EqualityOperator: à égalité, next et current sont le même mois
+    setMonth(monthIndex(next) > monthIndex(current) ? current : next);
+  };
 
   return (
     <main className="page">
@@ -49,44 +68,37 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
         <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />
         {calendar.name}
       </h1>
+      <div className="segmented" role="group" aria-label="Affichage">
+        <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>
+          Mois
+        </button>
+        <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>
+          Année
+        </button>
+      </div>
       <div className="month-nav">
-        <button type="button" aria-label="Mois précédent" onClick={() => setMonth(shiftMonth(month, -1))}>
+        <button type="button" aria-label={yearly ? "Année précédente" : "Mois précédent"} onClick={() => step(-span)}>
           ‹
         </button>
-        <h2 aria-live="polite">{formatMonth(month)}</h2>
-        <button type="button" aria-label="Mois suivant" disabled={isCurrent} onClick={() => setMonth(shiftMonth(month, 1))}>
+        <h2 aria-live="polite">{yearly ? month.year : formatMonth(month)}</h2>
+        <button type="button" aria-label={yearly ? "Année suivante" : "Mois suivant"} disabled={isLast} onClick={() => step(span)}>
           ›
         </button>
       </div>
-      <div className="month-head" aria-hidden="true">
-        {WEEKDAY_INITIALS.map((initial, i) => (
-          <span key={i}>{initial}</span>
-        ))}
-      </div>
-      <ol className="month-grid">
-        {grid.map((day, i) => {
-          // Clé par position : la grille est positionnelle, cases vides comprises.
-          if (day === null) return <li key={i} aria-hidden="true" />;
-          const entry = getEntry(entries, calendar.id, day);
-          const { short, spoken, style } = describe(calendar, entry);
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                className={entry ? "cell filled" : "cell"}
-                style={style}
-                disabled={day > today}
-                aria-current={day === today ? "date" : undefined}
-                onClick={() => setEditing(day)}
-              >
-                <span aria-hidden="true">{dayNumber(day)}</span>
-                <b aria-hidden="true">{short}</b>
-                <span className="sr-only">{`${formatDayLong(day)} : ${spoken}`}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      {yearly ? (
+        <YearOverview
+          calendar={calendar}
+          entries={entries}
+          today={today}
+          year={month.year}
+          onOpenMonth={(picked) => {
+            setMonth(picked);
+            setYearly(false);
+          }}
+        />
+      ) : (
+        <MonthGrid calendar={calendar} entries={entries} today={today} month={month} onPick={setEditing} />
+      )}
       {calendar.kind === "number" ? (
         <NumberSummary calendar={calendar} entries={entries} days={days} />
       ) : (
@@ -112,6 +124,54 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
         />
       )}
     </main>
+  );
+}
+
+function MonthGrid({
+  calendar,
+  entries,
+  today,
+  month,
+  onPick,
+}: {
+  calendar: Calendar;
+  entries: Entries;
+  today: string;
+  month: YearMonth;
+  onPick: (day: string) => void;
+}) {
+  return (
+    <>
+      <div className="month-head" aria-hidden="true">
+        {WEEKDAY_INITIALS.map((initial, i) => (
+          <span key={i}>{initial}</span>
+        ))}
+      </div>
+      <ol className="month-grid">
+        {monthGrid(month).map((day, i) => {
+          // Clé par position : la grille est positionnelle, cases vides comprises.
+          if (day === null) return <li key={i} aria-hidden="true" />;
+          const entry = getEntry(entries, calendar.id, day);
+          const { short, spoken, style } = describe(calendar, entry);
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                className={entry ? "cell filled" : "cell"}
+                style={style}
+                disabled={day > today}
+                aria-current={day === today ? "date" : undefined}
+                onClick={() => onPick(day)}
+              >
+                <span aria-hidden="true">{dayNumber(day)}</span>
+                <b aria-hidden="true">{short}</b>
+                <span className="sr-only">{`${formatDayLong(day)} : ${spoken}`}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 

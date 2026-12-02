@@ -12,15 +12,17 @@ interface Props {
   calendars: Calendar[];
   entries: Entries;
   today: string;
+  /** Jour affiché à l'ouverture (`#jour/<jour>`), aujourd'hui par défaut. */
+  initialDay?: string;
   onEntriesChange: (entries: Entries) => void;
   /** Déplace un calendrier de `delta` places dans la liste (−1 : vers le haut). */
   onMove: (id: string, delta: number) => void;
 }
 
 /** Écran d'ouverture : tous les calendriers, saisie du jour choisi dans la semaine. */
-export function TodayView({ calendars, entries, today, onEntriesChange, onMove }: Props) {
+export function TodayView({ calendars, entries, today, initialDay = today, onEntriesChange, onMove }: Props) {
   const heading = useViewHeading("Aujourd'hui");
-  const [day, setDay] = useState(today);
+  const [day, setDay] = useState(initialDay);
   const [editing, setEditing] = useState<Calendar | null>(null);
   const [ordering, setOrdering] = useState(false);
   const [announce, setAnnounce] = useState("");
@@ -128,6 +130,9 @@ export function TodayView({ calendars, entries, today, onEntriesChange, onMove }
           <div className="actions">
             <a className="button primary" href="#nouveau">
               Nouveau calendrier
+            </a>
+            <a className="button" href="#ensemble">
+              Tous les calendriers
             </a>
             {calendars.length > 1 && (
               <button type="button" aria-pressed={ordering} onClick={() => setOrdering(!ordering)}>

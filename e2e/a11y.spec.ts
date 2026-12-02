@@ -49,6 +49,21 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await violations(page)).toEqual([])
     })
 
+    test('axe : vues année et tous les calendriers', async ({ page }) => {
+      await withCalendars(page)
+      for (const name of ['Eau', 'Humeur']) {
+        await page.goto('/')
+        await page.getByRole('link', { name, exact: true }).click()
+        await page.getByRole('button', { name: 'Année', exact: true }).click()
+        await expect(page.getByRole('button', { name: /^décembre \d{4} : / })).toBeVisible()
+        expect(await violations(page)).toEqual([])
+      }
+      await page.goto('/')
+      await page.getByRole('link', { name: 'Tous les calendriers' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Tous les calendriers' })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
     test('axe : modification, suppression armée et réordonnancement', async ({ page }) => {
       await withCalendars(page)
       await page.getByRole('button', { name: 'Réordonner' }).click()
@@ -84,6 +99,12 @@ test('reflow à 320 px avec le texte à 125 %', async ({ page }) => {
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   expect(await overflow()).toBeLessThanOrEqual(0)
   await page.getByRole('link', { name: 'Eau', exact: true }).click()
+  expect(await overflow()).toBeLessThanOrEqual(0)
+  await page.getByRole('button', { name: 'Année', exact: true }).click()
+  expect(await overflow()).toBeLessThanOrEqual(0)
+  await page.goto('/#ensemble')
+  await page.addStyleTag({ content: 'html { font-size: 125%; }' })
+  await expect(page.getByRole('heading', { level: 1, name: 'Tous les calendriers' })).toBeVisible()
   expect(await overflow()).toBeLessThanOrEqual(0)
   await page.goto('/#nouveau')
   await page.addStyleTag({ content: 'html { font-size: 125%; }' })

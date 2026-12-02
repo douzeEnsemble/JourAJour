@@ -5,7 +5,7 @@ Backlog priorisé. Une ligne par piste ; la retirer quand elle est faite. Le dé
 | Piste | Impact | Effort | Remarque |
 |---|---|---|---|
 | Groupe de préférences d'affichage (thème, accessibilité, A11Y-11) | moyen | faible | |
-| Vue année, bilan, autres types de valeur (oui/non, échelle, texte, compteur) | fort | moyen | selon les réponses aux questions ouvertes |
+| Autres types de valeur (oui/non, échelle, texte, compteur) | fort | moyen | selon les réponses aux questions ouvertes |
 | Archiver un calendrier | moyen | faible | modifier, réordonner et supprimer existent |
 | Export et import JSON | moyen | faible | |
 | Synchro entre appareils (`worker/`, fusion par case) | fort | élevé | job « Worker de synchronisation » à ajouter à la CI |

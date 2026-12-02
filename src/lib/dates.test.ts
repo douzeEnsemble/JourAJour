@@ -6,10 +6,13 @@ import {
   formatDayLong,
   formatDayTitle,
   formatMonth,
+  formatMonthName,
   isValidIsoDay,
   monthGrid,
+  monthIndex,
   monthOf,
   shiftMonth,
+  yearMonths,
   toIsoDay,
   weekOf,
 } from "./dates";
@@ -80,5 +83,19 @@ describe("formats", () => {
     expect(formatMonth({ year: 2026, month: 11 })).toBe("novembre 2026");
     expect(dayNumber("2026-11-04")).toBe(4);
     expect(WEEKDAY_INITIALS).toEqual(["L", "M", "M", "J", "V", "S", "D"]);
+  });
+
+  it("monthIndex range les mois dans l'ordre, d'une année à l'autre", () => {
+    expect(monthIndex({ year: 2026, month: 12 })).toBe(2026 * 12 + 12);
+    expect(monthIndex({ year: 2026, month: 12 }) < monthIndex({ year: 2027, month: 1 })).toBe(true);
+  });
+
+  it("yearMonths donne les douze mois", () => {
+    expect(yearMonths(2027)).toEqual(Array.from({ length: 12 }, (_, i) => ({ year: 2027, month: i + 1 })));
+  });
+
+  it("formatMonthName donne le nom du mois seul", () => {
+    expect(formatMonthName({ year: 2026, month: 3 })).toBe("mars");
+    expect(formatMonthName({ year: 2026, month: 12 })).toBe("décembre");
   });
 });
