@@ -20,7 +20,7 @@ const dayButton = (name: string) => within(screen.getByRole("navigation")).getBy
 describe("TodayView", () => {
   it("sans calendrier : semaine et invitation à en créer un", () => {
     const { container } = setup([]);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page"><h1 tabindex="-1">Aujourd'hui</h1><nav class="week" aria-label="Choisir le jour"><button type="button" class="week-nav" aria-label="Semaine précédente">‹</button><ol><li><button type="button" aria-pressed="false"><span class="sr-only">lundi 30 novembre</span><span aria-hidden="true">L</span><b aria-hidden="true">30</b></button></li><li><button type="button" aria-pressed="false"><span class="sr-only">mardi 1 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">1</b></button></li><li><button type="button" aria-pressed="true"><span class="sr-only">mercredi 2 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">2</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">jeudi 3 décembre</span><span aria-hidden="true">J</span><b aria-hidden="true">3</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">vendredi 4 décembre</span><span aria-hidden="true">V</span><b aria-hidden="true">4</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">samedi 5 décembre</span><span aria-hidden="true">S</span><b aria-hidden="true">5</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">dimanche 6 décembre</span><span aria-hidden="true">D</span><b aria-hidden="true">6</b></button></li></ol><button type="button" class="week-nav" aria-label="Semaine suivante" disabled="">›</button></nav><div class="empty"><p>Aucun calendrier pour l'instant.</p><a class="button primary" href="#nouveau">Créer un calendrier</a></div></main>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page"><div class="day-head"><h1 tabindex="-1">Aujourd'hui</h1></div><nav class="week" aria-label="Choisir le jour"><button type="button" class="week-nav" aria-label="Semaine précédente">‹</button><ol><li><button type="button" aria-pressed="false"><span class="sr-only">lundi 30 novembre</span><span aria-hidden="true">L</span><b aria-hidden="true">30</b></button></li><li><button type="button" aria-pressed="false"><span class="sr-only">mardi 1 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">1</b></button></li><li><button type="button" aria-pressed="true"><span class="sr-only">mercredi 2 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">2</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">jeudi 3 décembre</span><span aria-hidden="true">J</span><b aria-hidden="true">3</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">vendredi 4 décembre</span><span aria-hidden="true">V</span><b aria-hidden="true">4</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">samedi 5 décembre</span><span aria-hidden="true">S</span><b aria-hidden="true">5</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">dimanche 6 décembre</span><span aria-hidden="true">D</span><b aria-hidden="true">6</b></button></li></ol><button type="button" class="week-nav" aria-label="Semaine suivante" disabled="">›</button></nav><div class="empty"><p>Aucun calendrier pour l'instant.</p><a class="button primary" href="#nouveau">Créer un calendrier</a></div></main>"`);
     expect(document.title).toBe("Aujourd'hui · JourAJour");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
@@ -71,6 +71,24 @@ describe("TodayView", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mercredi 25 novembre");
     await userEvent.click(next);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+  });
+
+  it("le bouton Aujourd'hui ramène au jour actuel, rend le focus au titre et vide l'adresse", async () => {
+    window.location.hash = "#jour/2026-11-20";
+    setup();
+    expect(screen.queryByRole("button", { name: "Aujourd'hui" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Semaine précédente" }));
+    await userEvent.click(screen.getByRole("button", { name: "Semaine précédente" }));
+    const back = screen.getByRole("button", { name: "Aujourd'hui" });
+    expect(back.outerHTML).toBe('<button type="button" class="primary">Aujourd\'hui</button>');
+    expect(back.parentElement!.className).toBe("day-head");
+    await userEvent.click(back);
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.textContent).toBe("Aujourd'hui");
+    expect(document.activeElement).toBe(title);
+    expect(dayButton("mercredi 2 décembre").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: "Aujourd'hui" })).toBeNull();
+    expect(window.location.hash).toBe("");
   });
 
   it("un dimanche, la semaine suivante est déjà dans le futur", () => {

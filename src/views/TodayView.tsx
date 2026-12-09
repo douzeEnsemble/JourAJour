@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { CalendarCard } from "../components/CalendarCard";
 import { DayEditor } from "../components/DayEditor";
+import { navigate } from "../hooks/useHashRoute";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { wideCards } from "../lib/bento";
 import type { Calendar } from "../lib/calendars";
@@ -43,9 +44,26 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
 
   return (
     <main className="page">
-      <h1 ref={heading} tabIndex={-1}>
-        {day === today ? "Aujourd'hui" : formatDayTitle(day)}
-      </h1>
+      <div className="day-head">
+        <h1 ref={heading} tabIndex={-1}>
+          {day === today ? "Aujourd'hui" : formatDayTitle(day)}
+        </h1>
+        {day !== today && (
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setDay(today);
+              // Ouvert par #jour/<jour> : l'adresse revient aussi à aujourd'hui.
+              navigate("");
+              // Le bouton disparaît : le focus va au titre, qui annonce le jour.
+              heading.current!.focus();
+            }}
+          >
+            Aujourd'hui
+          </button>
+        )}
+      </div>
       <nav className="week" aria-label="Choisir le jour">
         <button type="button" className="week-nav" aria-label="Semaine précédente" onClick={() => setDay(addDays(day, -7))}>
           ‹

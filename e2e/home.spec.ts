@@ -188,6 +188,21 @@ test('tous les calendriers sur un mois, et un jour ouvre sa saisie', async ({ pa
   await expect(page.locator('.amount').first()).toContainText('1')
 })
 
+test("le bouton Aujourd'hui ramène au jour actuel depuis un jour passé", async ({ page }) => {
+  await gotoFresh(page)
+  await createNumberCalendar(page, { name: 'Eau' })
+  await expect(page.getByRole('button', { name: "Aujourd'hui", exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Semaine précédente' }).click()
+  await page.getByRole('button', { name: "Aujourd'hui", exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeFocused()
+  await page.goto('/#ensemble')
+  await page.getByRole('button', { name: 'Mois précédent' }).click()
+  await page.locator('a.overview-cell').first().click()
+  await page.getByRole('button', { name: "Aujourd'hui", exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1, name: "Aujourd'hui" })).toBeVisible()
+  expect(new URL(page.url()).hash).toBe('')
+})
+
 test('la saisie détaillée se ferme au clavier et rend le focus', async ({ page }) => {
   await gotoFresh(page)
   await createNumberCalendar(page, { name: 'Eau' })

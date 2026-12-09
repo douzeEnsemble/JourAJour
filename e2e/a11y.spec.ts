@@ -33,6 +33,10 @@ for (const scheme of ['light', 'dark'] as const) {
     test('axe : accueil avec calendriers et saisie détaillée', async ({ page }) => {
       await withCalendars(page)
       expect(await violations(page)).toEqual([])
+      await page.getByRole('button', { name: 'Semaine précédente' }).click()
+      await expect(page.getByRole('button', { name: "Aujourd'hui", exact: true })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+      await page.getByRole('button', { name: "Aujourd'hui", exact: true }).click()
       await page.getByRole('button', { name: 'Saisir Humeur' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await violations(page)).toEqual([])
