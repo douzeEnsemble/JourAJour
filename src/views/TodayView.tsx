@@ -1,13 +1,15 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { CalendarCard } from "../components/CalendarCard";
+import { hueVars } from "../components/hueVars";
 import { DayEditor } from "../components/DayEditor";
 import { navigate } from "../hooks/useHashRoute";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { wideCards } from "../lib/bento";
 import type { Calendar } from "../lib/calendars";
-import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, weekOf } from "../lib/dates";
+import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, monthOf, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
+import { yearReference } from "../lib/stats";
 
 interface Props {
   calendars: Calendar[];
@@ -130,11 +132,12 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
                 <li
                   key={calendar.id}
                   className={wide[i] ? "card wide" : "card"}
-                  style={{ "--hue": hueOf(calendar.hue).color } as CSSProperties}
+                  style={hueVars(calendar.hue)}
                 >
                   <CalendarCard
                     calendar={calendar}
                     entry={getEntry(entries, calendar.id, day)}
+                    reference={yearReference(calendar, entries, monthOf(day).year)}
                     onSave={(entry) => save(calendar, entry)}
                     onEdit={() => setEditing(calendar)}
                   />

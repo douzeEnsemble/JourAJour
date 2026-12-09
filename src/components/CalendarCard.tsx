@@ -2,17 +2,20 @@ import { formatAmount } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
+import { numberLevel } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
   entry: Entry | undefined;
+  /** Référence des intensités d'un chiffre (`yearReference`), pour colorer la valeur. */
+  reference: number;
   /** Nouvelle saisie du jour, ou `null` pour l'effacer. */
   onSave: (entry: Entry | null) => void;
   onEdit: () => void;
 }
 
 /** Un calendrier dans la vue « Aujourd'hui » : saisie en un geste pour le jour choisi. */
-export function CalendarCard({ calendar, entry, onSave, onEdit }: Props) {
+export function CalendarCard({ calendar, entry, reference, onSave, onEdit }: Props) {
   return (
     <>
       <div className="card-head">
@@ -24,7 +27,7 @@ export function CalendarCard({ calendar, entry, onSave, onEdit }: Props) {
         </button>
       </div>
       {calendar.kind === "number" ? (
-        <NumberInput calendar={calendar} entry={entry} onSave={onSave} />
+        <NumberInput calendar={calendar} entry={entry} reference={reference} onSave={onSave} />
       ) : (
         <div className="chips" role="group" aria-label={`Couleur du jour pour ${calendar.name}`}>
           {calendar.options.map((option) => {
@@ -55,10 +58,12 @@ export function CalendarCard({ calendar, entry, onSave, onEdit }: Props) {
 function NumberInput({
   calendar,
   entry,
+  reference,
   onSave,
 }: {
   calendar: Extract<Calendar, { kind: "number" }>;
   entry: Entry | undefined;
+  reference: number;
   onSave: (entry: Entry) => void;
 }) {
   const value = entry ? (entry.value as number) : 0;
@@ -74,7 +79,7 @@ function NumberInput({
         >
           −
         </button>
-        <span className="amount">
+        <span className={entry ? `amount tone-${numberLevel(value, reference)}` : "amount"}>
           {entry ? formatAmount(value, calendar.decimals) : "—"}
           {calendar.unit !== "" && <span className="unit"> {calendar.unit}</span>}
         </span>

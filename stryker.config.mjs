@@ -23,6 +23,7 @@ export const targets = {
   'src/components/ArmedButton.tsx': ['src/components/ArmedButton.test.tsx'],
   'src/components/CalendarCard.tsx': ['src/components/CalendarCard.test.tsx'],
   'src/components/DayEditor.tsx': ['src/components/DayEditor.test.tsx'],
+  'src/components/hueVars.ts': ['src/components/hueVars.test.ts'],
   'src/components/HuePicker.tsx': ['src/components/HuePicker.test.tsx'],
   'src/views/CalendarForm.tsx': ['src/views/CalendarForm.test.tsx'],
   'src/views/MonthView.tsx': ['src/views/MonthView.test.tsx'],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NumberCalendar, PaletteCalendar } from "./calendars";
-import { filledCount, levelReference, numberLevel, numberStats, paletteCounts } from "./stats";
+import { filledCount, levelReference, yearReference, numberLevel, numberStats, paletteCounts } from "./stats";
 
 const steps: NumberCalendar = { id: "pas", name: "Pas", hue: "rouge", createdAt: "", kind: "number", unit: "pas", decimals: 0, goal: 8000 };
 const days = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
@@ -68,5 +68,13 @@ describe("filledCount", () => {
   it("compte les jours saisis parmi ceux donnés", () => {
     expect(filledCount("pas", { pas: { "2026-11-01": { value: 0 }, "2026-11-04": { value: 1 }, "2026-12-01": { value: 1 } } }, days)).toBe(2);
     expect(filledCount("pas", {}, days)).toBe(0);
+  });
+});
+
+describe("yearReference", () => {
+  it("le plus grand chiffre de l'année civile, sans déborder sur les autres", () => {
+    const entries = { pas: { "2025-12-31": { value: 50 }, "2026-01-01": { value: 7 }, "2026-12-31": { value: 9 }, "2027-01-01": { value: 40 } } };
+    expect(yearReference({ ...steps, goal: null }, entries, 2026)).toBe(9);
+    expect(yearReference(steps, entries, 2026)).toBe(8000);
   });
 });

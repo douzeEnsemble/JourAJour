@@ -7,7 +7,7 @@ import { CalendarCard } from "./CalendarCard";
 function setup(props: Partial<Parameters<typeof CalendarCard>[0]> = {}) {
   const onSave = vi.fn();
   const onEdit = vi.fn();
-  const view = render(<CalendarCard calendar={water} entry={undefined} onSave={onSave} onEdit={onEdit} {...props} />);
+  const view = render(<CalendarCard calendar={water} entry={undefined} reference={8} onSave={onSave} onEdit={onEdit} {...props} />);
   return { onSave, onEdit, ...view };
 }
 
@@ -19,12 +19,12 @@ describe("CalendarCard — chiffre", () => {
 
   it("objectif atteint, avec note", () => {
     const { container } = setup({ entry: { value: 8, note: "chaud" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 100%;"></span></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-4">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 100%;"></span></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p>"`);
   });
 
   it("sans unité ni objectif, avec décimales", () => {
     const { container } = setup({ calendar: sleep, entry: { value: 7.5 } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount tone-4">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div>"`);
   });
 
   it("un objectif de 0 n'est atteint qu'une fois le jour saisi", () => {
@@ -37,12 +37,12 @@ describe("CalendarCard — chiffre", () => {
     const bar = () => (document.querySelector(".progress > span") as HTMLElement).style.width;
     const first = setup({ entry: { value: 2 } });
     expect(bar()).toBe("25%");
-    first.rerender(<CalendarCard calendar={water} entry={{ value: 12 }} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={water} entry={{ value: 12 }} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("100%");
     const zero = { ...water, goal: 0 };
-    first.rerender(<CalendarCard calendar={zero} entry={undefined} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={zero} entry={undefined} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("0%");
-    first.rerender(<CalendarCard calendar={zero} entry={{ value: 0 }} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={zero} entry={{ value: 0 }} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("100%");
   });
 
