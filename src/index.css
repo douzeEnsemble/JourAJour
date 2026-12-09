@@ -476,6 +476,20 @@ textarea:focus-visible {
   gap: 0.5rem;
 }
 
+/* Titre du jour et retour à aujourd'hui sur une même ligne. */
+.day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.day-head h1 {
+  margin: 0.67em 0 0;
+}
+
 .month-nav {
   display: flex;
   align-items: center;
