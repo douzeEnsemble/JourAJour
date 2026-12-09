@@ -4,7 +4,7 @@ import { formatMonth, formatMonthName, monthDays, monthGrid, monthIndex, monthOf
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText } from "../lib/entryText";
 import { hueOf } from "../lib/hues";
-import { filledCount, levelReference, numberLevel } from "../lib/stats";
+import { filledCount, numberLevel, yearReference } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
@@ -22,7 +22,7 @@ interface Props {
  */
 export function YearOverview({ calendar, entries, today, year, onOpenMonth }: Props) {
   const months = yearMonths(year);
-  const reference = levelReference(calendar, entries, months.flatMap(monthDays));
+  const reference = yearReference(calendar, entries, year);
   const current = monthIndex(monthOf(today));
 
   /** Classes et couleur de la case d'un jour. */

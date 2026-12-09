@@ -1,4 +1,5 @@
 import type { Calendar, NumberCalendar, PaletteCalendar } from "./calendars";
+import { monthDays, yearMonths } from "./dates";
 import type { Entries } from "./entries";
 
 export interface NumberStats {
@@ -47,6 +48,11 @@ export function numberLevel(value: number, reference: number): number {
 export function levelReference(calendar: Calendar, entries: Entries, days: string[]): number {
   if (calendar.kind === "palette") return 0;
   return calendar.goal ?? Math.max(0, ...days.map((day) => (entries[calendar.id]?.[day]?.value as number | undefined) ?? 0));
+}
+
+/** Référence des intensités sur toute une année : la même pour la vue mois, la vue année et « Aujourd'hui ». */
+export function yearReference(calendar: Calendar, entries: Entries, year: number): number {
+  return levelReference(calendar, entries, yearMonths(year).flatMap(monthDays));
 }
 
 /** Nombre de jours saisis parmi `days`. */

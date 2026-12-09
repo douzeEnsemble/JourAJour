@@ -715,8 +715,39 @@ textarea:focus-visible {
   text-overflow: ellipsis;
 }
 
-.mark.number {
-  background: color-mix(in srgb, var(--hue) 22%, var(--bg));
+
+/* Couleur d'un chiffre (tone-1 à tone-4, voir numberLevel) : la teinte du calendrier, de plus en
+   plus soutenue vers la référence. Les trois premiers paliers restent assez clairs pour l'encre
+   normale (contraste ≥ 5:1 sur les 22 teintes, deux thèmes) ; le dernier prend la teinte pleine
+   et son encre (--hue-ink). L'unité, grisée ailleurs, prend l'encre du palier. */
+.tone-1 {
+  background: color-mix(in srgb, var(--hue) 15%, var(--bg));
+}
+
+.tone-2 {
+  background: color-mix(in srgb, var(--hue) 28%, var(--bg));
+}
+
+.tone-3 {
+  background: color-mix(in srgb, var(--hue) 45%, var(--bg));
+}
+
+.tone-4 {
+  background: var(--hue);
+  color: var(--hue-ink);
+}
+
+.tone-1 .unit,
+.tone-2 .unit,
+.tone-3 .unit,
+.tone-4 .unit {
+  color: inherit;
+}
+
+.amount[class*="tone-"] {
+  justify-self: center;
+  padding: 0.1rem 0.75rem;
+  border-radius: 0.75rem;
 }
 
 /* Formulaires */

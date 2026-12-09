@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DayEditor } from "../components/DayEditor";
+import { hueVars } from "../components/hueVars";
 import { YearOverview } from "../components/YearOverview";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { formatAmount } from "../lib/amount";
@@ -20,7 +21,7 @@ import {
 import { entryText } from "../lib/entryText";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
-import { numberStats, paletteCounts } from "../lib/stats";
+import { numberLevel, numberStats, paletteCounts, yearReference } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
@@ -30,10 +31,13 @@ interface Props {
 }
 
 /** Ce qu'une case affiche et ce qu'elle annonce, selon le type du calendrier. */
-function describe(calendar: Calendar, entry: Entry | undefined) {
-  if (!entry) return { short: "", spoken: "non saisi", style: undefined };
+function describe(calendar: Calendar, entry: Entry | undefined, reference: number) {
+  if (!entry) return { short: "", spoken: "non saisi", className: "cell", style: undefined };
   const { short, spoken, hue } = entryText(calendar, entry);
-  return { short, spoken, style: hue && { background: hue.color, color: hue.ink } };
+  if (hue) return { short, spoken, className: "cell filled", style: { background: hue.color, color: hue.ink } };
+  // Un chiffre : la teinte du calendrier, plus soutenue à mesure qu'on approche de la référence.
+  const tone = numberLevel(entry.value as number, reference);
+  return { short, spoken, className: `cell filled tone-${tone}`, style: hueVars(calendar.hue) };
 }
 
 /**
@@ -140,6 +144,7 @@ function MonthGrid({
   month: YearMonth;
   onPick: (day: string) => void;
 }) {
+  const reference = yearReference(calendar, entries, month.year);
   return (
     <>
       <div className="month-head" aria-hidden="true">
@@ -152,12 +157,12 @@ function MonthGrid({
           // Clé par position : la grille est positionnelle, cases vides comprises.
           if (day === null) return <li key={i} aria-hidden="true" />;
           const entry = getEntry(entries, calendar.id, day);
-          const { short, spoken, style } = describe(calendar, entry);
+          const { short, spoken, className, style } = describe(calendar, entry, reference);
           return (
             <li key={i}>
               <button
                 type="button"
-                className={entry ? "cell filled" : "cell"}
+                className={className}
                 style={style}
                 disabled={day > today}
                 aria-current={day === today ? "date" : undefined}
