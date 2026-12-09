@@ -3,7 +3,8 @@ import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
 import type { LevelScale } from "../lib/stats";
-import { meetsGoal, numberLevel } from "../lib/stats";
+import { meetsGoal, numberLook } from "../lib/stats";
+import { hueVars } from "./hueVars";
 
 interface Props {
   calendar: Calendar;
@@ -69,6 +70,8 @@ function NumberInput({
 }) {
   const value = entry ? (entry.value as number) : 0;
   const { goal, atMost } = calendar;
+  // La teinte est reposée sur la valeur : une échelle de palette remplace celle de la carte.
+  const look = entry && numberLook(calendar, value, reference);
   return (
     <>
       <div className="stepper">
@@ -81,7 +84,7 @@ function NumberInput({
         >
           −
         </button>
-        <span className={entry ? `amount tone-${numberLevel(value, reference)}` : "amount"}>
+        <span className={look ? `amount tone-${look.level}` : "amount"} style={look && hueVars(look.hue)}>
           {entry ? formatAmount(value, calendar.decimals) : "—"}
           {calendar.unit !== "" && <span className="unit"> {calendar.unit}</span>}
         </span>

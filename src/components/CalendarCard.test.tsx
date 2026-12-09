@@ -19,12 +19,12 @@ describe("CalendarCard — chiffre", () => {
 
   it("objectif atteint, avec note", () => {
     const { container } = setup({ entry: { value: 8, note: "chaud" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-4">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 100%;"></span></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-4" style="--hue: #1e63c6; --hue-ink: #ffffff;">8<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 100%;"></span></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p>"`);
   });
 
   it("sans unité ni objectif, avec décimales", () => {
     const { container } = setup({ calendar: sleep, entry: { value: 7.5 } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount tone-4">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="link" aria-label="Saisir Sommeil">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount tone-4" style="--hue: #7b3fbf; --hue-ink: #ffffff;">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div>"`);
   });
 
   it("un objectif de 0 n'est atteint qu'une fois le jour saisi", () => {
@@ -54,10 +54,17 @@ describe("CalendarCard — chiffre", () => {
     expect(document.querySelector(".progress")).toBeNull();
     expect(goal()).toBe("Objectif : au plus 0");
     first.rerender(<CalendarCard calendar={cigarettes} entry={{ value: 0 }} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
-    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1">0</span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : au plus 0 · atteint</p>"`);
+    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1" style="--hue: #1e63c6; --hue-ink: #ffffff;">0</span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : au plus 0 · atteint</p>"`);
     first.rerender(<CalendarCard calendar={cigarettes} entry={{ value: 3 }} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(goal()).toBe("Objectif : au plus 0 · dépassé");
     expect(document.querySelector(".amount")!.className).toBe("amount tone-4");
+  });
+
+  it("sur une échelle de palette, le chiffre prend la teinte pleine de sa tranche", () => {
+    setup({ calendar: { ...water, scale: { palette: "feu", min: 0, max: 9 } }, entry: { value: 0 } });
+    expect(document.querySelector(".amount")!.outerHTML).toBe(
+      '<span class="amount tone-4" style="--hue: #2e7d32; --hue-ink: #ffffff;">0<span class="unit"> verres</span></span>',
+    );
   });
 
   it("objectif non atteint", () => {

@@ -43,18 +43,27 @@ describe("YearOverview", () => {
       "<span></span>",
       "<span></span>",
       "<span></span>",
-      '<span class="mini-day level-4"></span>',
-      '<span class="mini-day level-2"></span>',
+      '<span class="mini-day level-4" style="--hue: #1e63c6; --hue-ink: #ffffff;"></span>',
+      '<span class="mini-day level-2" style="--hue: #1e63c6; --hue-ink: #ffffff;"></span>',
       '<span class="mini-day today"></span>',
       '<span class="mini-day future"></span>',
     ]);
     expect(days(container, 10)[3]).toBe('<span class="mini-day"></span>');
-    expect(days(container, 10)[7]).toBe('<span class="mini-day level-1"></span>');
+    expect(days(container, 10)[7]).toBe('<span class="mini-day level-1" style="--hue: #1e63c6; --hue-ink: #ffffff;"></span>');
   });
 
   it("sans objectif, l'intensité se mesure au plus grand chiffre de l'année", () => {
     const { container } = setup(sleep, { sommeil: { "2026-01-01": { value: 8 }, "2026-01-02": { value: 4 }, "2025-12-31": { value: 80 } } });
-    expect(days(container, 1).slice(3, 5)).toEqual(['<span class="mini-day level-4"></span>', '<span class="mini-day level-2"></span>']);
+    expect(days(container, 1).slice(3, 5)).toEqual(['<span class="mini-day level-4" style="--hue: #7b3fbf; --hue-ink: #ffffff;"></span>', '<span class="mini-day level-2" style="--hue: #7b3fbf; --hue-ink: #ffffff;"></span>']);
+  });
+
+  it("sur une échelle de palette, un chiffre prend la teinte pleine de sa tranche", () => {
+    const scaled = { ...water, scale: { palette: "feu", min: 0, max: 9 } };
+    const { container } = setup(scaled, { eau: { "2026-11-01": { value: 1 }, "2026-11-02": { value: 9 } } });
+    expect(days(container, 11).slice(6, 8)).toEqual([
+      '<span class="mini-day level-4" style="--hue: #2e7d32; --hue-ink: #ffffff;"></span>',
+      '<span class="mini-day level-4" style="--hue: #c62828; --hue-ink: #ffffff;"></span>',
+    ]);
   });
 
   it("un jour en couleurs prend la teinte choisie", () => {

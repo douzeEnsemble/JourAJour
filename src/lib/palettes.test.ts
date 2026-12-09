@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DRAFT } from "./calendars";
 import { isHueId } from "./hues";
-import { PALETTES, applyPalette, paletteHues, unusedHue, usesPalette } from "./palettes";
+import { PALETTES, applyPalette, paletteHues, paletteOf, scaleHue, unusedHue, usesPalette } from "./palettes";
 
 const byId = (id: string) => PALETTES.find((p) => p.id === id)!;
 const legend = (...hues: string[]) => hues.map((hue, i) => ({ label: `L${i}`, hue }));
@@ -74,5 +74,21 @@ describe("unusedHue", () => {
     expect(unusedHue([])).toBe("rouge");
     expect(unusedHue(DEFAULT_DRAFT.options)).toBe("framboise");
     expect(unusedHue(legend("rouge", "framboise"))).toBe("rose");
+  });
+});
+
+describe("paletteOf", () => {
+  it("trouve une palette par son identifiant, rien sinon", () => {
+    expect(paletteOf("feu")).toBe(PALETTES[1]);
+    expect(paletteOf("inconnue")).toBeUndefined();
+    expect(paletteOf(undefined)).toBeUndefined();
+  });
+});
+
+describe("scaleHue", () => {
+  it("partage l'écart en tranches égales, une par teinte, et garde la teinte du bout au-delà", () => {
+    const scale = { palette: "feu", min: 0, max: 9 };
+    expect([-5, 0, 2.9, 3, 5.9, 6, 9, 20].map((v) => scaleHue(scale, v))).toEqual(["vert", "vert", "vert", "jaune", "jaune", "rouge", "rouge", "rouge"]);
+    expect([4, 5, 6, 7, 8].map((v) => scaleHue({ palette: "vert-rouge", min: 4, max: 8 }, v))).toEqual(["vert", "vert-clair", "jaune", "orange", "rouge"]);
   });
 });

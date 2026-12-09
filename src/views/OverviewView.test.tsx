@@ -47,6 +47,14 @@ describe("OverviewView", () => {
     expect(screen.getByRole("button", { name: "Mois suivant" })).toBeEnabled();
   });
 
+  it("un chiffre sur une échelle de palette prend la teinte de sa tranche", () => {
+    const scaled = { ...water, scale: { palette: "feu", min: 0, max: 9 } };
+    const { container } = setup([scaled], { eau: { "2026-11-01": { value: 9 } } });
+    expect(container.querySelector(".overview-grid > li:nth-child(7) .marks")!.innerHTML).toBe(
+      '<i class="mark tone-4" style="--hue: #c62828; --hue-ink: #ffffff;">9</i>',
+    );
+  });
+
   it("sans calendrier, les jours sont vides", () => {
     const { container } = setup([]);
     expect(item(container, 7)).toMatchInlineSnapshot(`"<li><a class="cell overview-cell" href="#jour/2026-11-01"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"></span><span class="sr-only">dimanche 1 novembre : rien de saisi</span></a></li>"`);

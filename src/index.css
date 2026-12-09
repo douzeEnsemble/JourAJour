@@ -845,6 +845,17 @@ legend {
   gap: 0.4rem;
 }
 
+/* Minimum et maximum d'une échelle de couleurs, sous ses palettes. */
+.scale-range {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.scale-range label {
+  font-weight: 600;
+}
+
 .palette {
   display: inline-flex;
   align-items: center;

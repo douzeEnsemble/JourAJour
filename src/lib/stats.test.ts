@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { NumberCalendar, PaletteCalendar } from "./calendars";
-import { filledCount, levelReference, meetsGoal, yearReference, numberLevel, numberStats, paletteCounts } from "./stats";
+import { filledCount, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
 
-const steps: NumberCalendar = { id: "pas", name: "Pas", hue: "rouge", createdAt: "", kind: "number", unit: "pas", decimals: 0, goal: 8000, atMost: false };
+const steps: NumberCalendar = { id: "pas", name: "Pas", hue: "rouge", createdAt: "", kind: "number", unit: "pas", decimals: 0, goal: 8000, atMost: false, scale: null };
 const days = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
 
 describe("numberStats", () => {
@@ -16,7 +16,7 @@ describe("numberStats", () => {
   });
   it("objectif « au plus » : jours sous l'objectif, objectif pile compris", () => {
     const entries = { pas: { "2026-11-01": { value: 0 }, "2026-11-02": { value: 2 }, "2026-11-03": { value: 3 } } };
-    expect(numberStats({ ...steps, goal: 2, atMost: true }, entries, days).goalDays).toBe(2);
+    expect(numberStats({ ...steps, goal: 2, atMost: true, scale: null }, entries, days).goalDays).toBe(2);
   });
 });
 
@@ -64,6 +64,14 @@ describe("numberLevel", () => {
   });
 });
 
+describe("numberLook", () => {
+  it("la teinte du calendrier à l'intensité de numberLevel, ou la teinte pleine de l'échelle", () => {
+    const scale = { limit: null, top: 8000 };
+    expect(numberLook(steps, 4000, scale)).toEqual({ level: 2, hue: "rouge" });
+    expect(numberLook({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } }, 4000, scale)).toEqual({ level: 4, hue: "jaune" });
+  });
+});
+
 describe("levelReference", () => {
   const entries = { pas: { "2026-11-01": { value: 6000 }, "2026-11-03": { value: 12000 }, "2026-12-01": { value: 99999 } } };
   it("l'objectif s'il existe", () => {
@@ -76,8 +84,8 @@ describe("levelReference", () => {
     expect(levelReference({ ...steps, goal: null }, { pas: { "2026-11-02": { value: 3 } } }, days)).toEqual({ limit: null, top: 3 });
   });
   it("objectif « au plus » : il devient la limite, le plus grand chiffre l'intensité pleine", () => {
-    expect(levelReference({ ...steps, goal: 0, atMost: true }, entries, days)).toEqual({ limit: 0, top: 12000 });
-    expect(levelReference({ ...steps, goal: null, atMost: true }, entries, days)).toEqual({ limit: null, top: 12000 });
+    expect(levelReference({ ...steps, goal: 0, atMost: true, scale: null }, entries, days)).toEqual({ limit: 0, top: 12000 });
+    expect(levelReference({ ...steps, goal: null, atMost: true, scale: null }, entries, days)).toEqual({ limit: null, top: 12000 });
   });
   it("0 pour un calendrier en couleurs", () => {
     const palette: PaletteCalendar = { id: "pas", name: "", hue: "rouge", createdAt: "", kind: "palette", options: [] };
