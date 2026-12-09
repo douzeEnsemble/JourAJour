@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { STORAGE_KEY, loadState, saveState } from "./storage";
 
-const water = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, goal: null };
+const water = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, goal: null, atMost: false };
 
 beforeEach(() => localStorage.clear());
 

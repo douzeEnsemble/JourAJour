@@ -42,7 +42,7 @@ describe("App", () => {
     expect(window.location.hash).toBe("");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
     expect(stored()).toEqual({
-      calendars: [{ id: "0000-id", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "", decimals: 0, goal: null }],
+      calendars: [{ id: "0000-id", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "", decimals: 0, goal: null, atMost: false }],
       entries: {},
     });
     await userEvent.click(screen.getByRole("button", { name: "Ajouter 1 à Eau" }));

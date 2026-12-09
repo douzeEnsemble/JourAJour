@@ -7,7 +7,7 @@ import { CalendarCard } from "./CalendarCard";
 function setup(props: Partial<Parameters<typeof CalendarCard>[0]> = {}) {
   const onSave = vi.fn();
   const onEdit = vi.fn();
-  const view = render(<CalendarCard calendar={water} entry={undefined} reference={8} onSave={onSave} onEdit={onEdit} {...props} />);
+  const view = render(<CalendarCard calendar={water} entry={undefined} reference={{ limit: null, top: 8 }} onSave={onSave} onEdit={onEdit} {...props} />);
   return { onSave, onEdit, ...view };
 }
 
@@ -37,13 +37,27 @@ describe("CalendarCard — chiffre", () => {
     const bar = () => (document.querySelector(".progress > span") as HTMLElement).style.width;
     const first = setup({ entry: { value: 2 } });
     expect(bar()).toBe("25%");
-    first.rerender(<CalendarCard calendar={water} entry={{ value: 12 }} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={water} entry={{ value: 12 }} reference={{ limit: null, top: 8 }} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("100%");
     const zero = { ...water, goal: 0 };
-    first.rerender(<CalendarCard calendar={zero} entry={undefined} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={zero} entry={undefined} reference={{ limit: null, top: 8 }} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("0%");
-    first.rerender(<CalendarCard calendar={zero} entry={{ value: 0 }} reference={8} onSave={first.onSave} onEdit={first.onEdit} />);
+    first.rerender(<CalendarCard calendar={zero} entry={{ value: 0 }} reference={{ limit: null, top: 8 }} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(bar()).toBe("100%");
+  });
+
+  it("objectif « au plus » : pas de barre, atteint jusqu'à l'objectif, dépassé au-delà", () => {
+    const cigarettes = { ...water, unit: "", goal: 0, atMost: true };
+    const scale = { limit: 0, top: 4 };
+    const goal = () => document.querySelector(".goal")!.textContent;
+    const first = setup({ calendar: cigarettes, reference: scale });
+    expect(document.querySelector(".progress")).toBeNull();
+    expect(goal()).toBe("Objectif : au plus 0");
+    first.rerender(<CalendarCard calendar={cigarettes} entry={{ value: 0 }} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
+    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1">0</span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><p class="goal">Objectif : au plus 0 · atteint</p>"`);
+    first.rerender(<CalendarCard calendar={cigarettes} entry={{ value: 3 }} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
+    expect(goal()).toBe("Objectif : au plus 0 · dépassé");
+    expect(document.querySelector(".amount")!.className).toBe("amount tone-4");
   });
 
   it("objectif non atteint", () => {

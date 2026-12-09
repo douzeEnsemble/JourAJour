@@ -27,6 +27,7 @@ describe("DEFAULT_DRAFT", () => {
       unit: "",
       decimals: 0,
       goal: "",
+      atMost: false,
       options: [
         { label: "Super", hue: "vert" },
         { label: "Bien", hue: "vert-clair" },
@@ -65,8 +66,10 @@ describe("buildCalendar", () => {
       unit: "verres",
       decimals: 1,
       goal: 7.5,
+      atMost: false,
     });
     expect(buildCalendar(draft({}), ids(), "2026-12-02")).toMatchObject({ goal: null });
+    expect(buildCalendar(draft({ goal: "0", atMost: true }), ids(), "2026-12-02")).toMatchObject({ goal: 0, atMost: true });
   });
   it("construit une légende avec un identifiant par couleur", () => {
     expect(
@@ -90,7 +93,7 @@ describe("buildCalendar", () => {
 });
 
 describe("modification", () => {
-  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5 };
+  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5, atMost: false };
   const mood: Calendar = {
     id: "humeur",
     name: "Humeur",
@@ -109,6 +112,7 @@ describe("modification", () => {
     expect(draftOf(water)).toEqual({ ...DEFAULT_DRAFT, name: "Eau", hue: "bleu", kind: "number", unit: "verres", decimals: 1, goal: "7,5" });
     expect(draftOf({ ...water, goal: null }).goal).toBe("");
     expect(draftOf({ ...water, goal: 8 }).goal).toBe("8");
+    expect(draftOf({ ...water, atMost: true }).atMost).toBe(true);
   });
 
   it("draftOf préremplit la légende, sans la partager avec le calendrier", () => {
@@ -152,7 +156,7 @@ describe("modification", () => {
 });
 
 describe("sanitizeCalendar", () => {
-  const number = { id: "c1", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, goal: 8 };
+  const number = { id: "c1", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, goal: 8, atMost: true };
   const palette = {
     id: "c2",
     name: "Humeur",
@@ -175,6 +179,12 @@ describe("sanitizeCalendar", () => {
     expect(sanitizeCalendar({ ...number, goal: Infinity })).toMatchObject({ goal: null });
     expect(sanitizeCalendar({ ...number, goal: "8" })).toMatchObject({ goal: null });
     expect(sanitizeCalendar({ ...number, goal: 0 })).toMatchObject({ goal: 0 });
+  });
+
+  it("objectif « au moins » si le sens manque ou est invalide (données d'avant ce réglage)", () => {
+    const { atMost: _, ...old } = number;
+    expect(sanitizeCalendar(old)).toMatchObject({ atMost: false });
+    expect(sanitizeCalendar({ ...number, atMost: "oui" })).toMatchObject({ atMost: false });
   });
 
   it.each([

@@ -22,6 +22,7 @@ import { entryText } from "../lib/entryText";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
 import { numberLevel, numberStats, paletteCounts, yearReference } from "../lib/stats";
+import type { LevelScale } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
@@ -31,7 +32,7 @@ interface Props {
 }
 
 /** Ce qu'une case affiche et ce qu'elle annonce, selon le type du calendrier. */
-function describe(calendar: Calendar, entry: Entry | undefined, reference: number) {
+function describe(calendar: Calendar, entry: Entry | undefined, reference: LevelScale) {
   if (!entry) return { short: "", spoken: "non saisi", className: "cell", style: undefined };
   const { short, spoken, hue } = entryText(calendar, entry);
   if (hue) return { short, spoken, className: "cell filled", style: { background: hue.color, color: hue.ink } };

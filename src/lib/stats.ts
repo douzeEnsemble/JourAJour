@@ -23,7 +23,7 @@ export function numberStats(calendar: NumberCalendar, entries: Entries, days: st
     count: values.length,
     total,
     average: values.length > 0 ? total / values.length : null,
-    goalDays: goal === null ? null : values.filter((value) => value >= goal).length,
+    goalDays: goal === null ? null : values.filter((value) => meetsGoal(goal, calendar.atMost, value)).length,
   };
 }
 
@@ -32,26 +32,43 @@ export function paletteCounts(calendar: PaletteCalendar, entries: Entries, days:
   return calendar.options.map((option) => days.filter((day) => entries[calendar.id]?.[day]?.value === option.id).length);
 }
 
-/**
- * Intensité (1 à 4) d'un chiffre dans les vues d'ensemble, par rapport à une référence :
- * 4 dès la référence atteinte, 1 pour un jour saisi à 0.
- */
-export function numberLevel(value: number, reference: number): number {
-  // value < reference ici, donc reference > 0 : pas de division par zéro.
-  return value >= reference ? 4 : Math.max(1, Math.ceil((value / reference) * 4));
+/** Le chiffre `value` respecte-t-il l'objectif : au moins l'objectif, ou au plus pour un objectif « au plus » ? */
+export function meetsGoal(goal: number, atMost: boolean, value: number): boolean {
+  return atMost ? value <= goal : value >= goal;
 }
 
 /**
- * Référence des intensités : l'objectif s'il y en a un, sinon le plus grand chiffre saisi sur ces jours
- * (0 pour un calendrier en couleurs, qui n'a pas d'intensité).
+ * Échelle des intensités d'un calendrier : `top` donne l'intensité pleine. Avec `limit` (objectif
+ * « au plus »), un jour sous la limite reste au plus clair et la couleur fonce à mesure qu'on la dépasse.
  */
-export function levelReference(calendar: Calendar, entries: Entries, days: string[]): number {
-  if (calendar.kind === "palette") return 0;
-  return calendar.goal ?? Math.max(0, ...days.map((day) => (entries[calendar.id]?.[day]?.value as number | undefined) ?? 0));
+export interface LevelScale {
+  limit: number | null;
+  top: number;
+}
+
+/**
+ * Intensité (1 à 4) d'un chiffre dans les vues d'ensemble : sans limite, 4 dès `top` atteint et 1 pour
+ * un jour saisi à 0 ; avec une limite, 1 jusqu'à la limite, puis de 2 à 4 jusqu'à `top`.
+ */
+export function numberLevel(value: number, { limit, top }: LevelScale): number {
+  // Sans limite, value < top ici, donc top > 0 ; au-delà d'une limite, top >= value > limit :
+  // jamais de division par zéro.
+  if (limit === null) return value >= top ? 4 : Math.max(1, Math.ceil((value / top) * 4));
+  return value <= limit ? 1 : 1 + Math.ceil(((value - limit) / (top - limit)) * 3);
+}
+
+/**
+ * Échelle des intensités : l'objectif s'il y en a un (« au moins »), sinon le plus grand chiffre saisi sur
+ * ces jours ; un objectif « au plus » devient la limite. Sans intensité pour un calendrier en couleurs.
+ */
+export function levelReference(calendar: Calendar, entries: Entries, days: string[]): LevelScale {
+  if (calendar.kind === "palette") return { limit: null, top: 0 };
+  const max = Math.max(0, ...days.map((day) => (entries[calendar.id]?.[day]?.value as number | undefined) ?? 0));
+  return calendar.atMost ? { limit: calendar.goal, top: max } : { limit: null, top: calendar.goal ?? max };
 }
 
 /** Référence des intensités sur toute une année : la même pour la vue mois, la vue année et « Aujourd'hui ». */
-export function yearReference(calendar: Calendar, entries: Entries, year: number): number {
+export function yearReference(calendar: Calendar, entries: Entries, year: number): LevelScale {
   return levelReference(calendar, entries, yearMonths(year).flatMap(monthDays));
 }
 

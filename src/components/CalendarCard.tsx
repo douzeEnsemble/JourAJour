@@ -2,13 +2,14 @@ import { formatAmount } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
-import { numberLevel } from "../lib/stats";
+import type { LevelScale } from "../lib/stats";
+import { meetsGoal, numberLevel } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
   entry: Entry | undefined;
-  /** Référence des intensités d'un chiffre (`yearReference`), pour colorer la valeur. */
-  reference: number;
+  /** Échelle des intensités d'un chiffre (`yearReference`), pour colorer la valeur. */
+  reference: LevelScale;
   /** Nouvelle saisie du jour, ou `null` pour l'effacer. */
   onSave: (entry: Entry | null) => void;
   onEdit: () => void;
@@ -63,10 +64,11 @@ function NumberInput({
 }: {
   calendar: Extract<Calendar, { kind: "number" }>;
   entry: Entry | undefined;
-  reference: number;
+  reference: LevelScale;
   onSave: (entry: Entry) => void;
 }) {
   const value = entry ? (entry.value as number) : 0;
+  const { goal, atMost } = calendar;
   return (
     <>
       <div className="stepper">
@@ -92,16 +94,17 @@ function NumberInput({
           +
         </button>
       </div>
-      {calendar.goal !== null && (
-        <>
-          <div className="progress" aria-hidden="true">
-            <span style={{ width: `${progress(value, calendar.goal, entry !== undefined) * 100}%` }} />
-          </div>
-          <p className="goal">
-            Objectif : {formatAmount(calendar.goal, calendar.decimals)}
-            {entry !== undefined && value >= calendar.goal && " · atteint"}
-          </p>
-        </>
+      {goal !== null && !atMost && (
+        <div className="progress" aria-hidden="true">
+          <span style={{ width: `${progress(value, goal, entry !== undefined) * 100}%` }} />
+        </div>
+      )}
+      {goal !== null && (
+        <p className="goal">
+          Objectif : {atMost && "au plus "}
+          {formatAmount(goal, calendar.decimals)}
+          {entry !== undefined && (meetsGoal(goal, atMost, value) ? " · atteint" : atMost && " · dépassé")}
+        </p>
       )}
     </>
   );

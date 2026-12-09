@@ -27,8 +27,10 @@ export interface NumberCalendar extends CalendarBase {
   kind: "number";
   unit: string;
   decimals: Decimals;
-  /** Objectif quotidien à atteindre, ou `null`. */
+  /** Objectif quotidien, ou `null`. */
   goal: number | null;
+  /** Objectif « au plus » (moins, c'est mieux : cigarettes, cafés…) plutôt que « au moins ». */
+  atMost: boolean;
 }
 
 /** Une couleur par jour, prise dans la légende du calendrier (humeur…). */
@@ -47,6 +49,7 @@ export interface CalendarDraft {
   unit: string;
   decimals: Decimals;
   goal: string;
+  atMost: boolean;
   options: LegendEntry[];
 }
 
@@ -57,6 +60,7 @@ export const DEFAULT_DRAFT: CalendarDraft = {
   unit: "",
   decimals: 0,
   goal: "",
+  atMost: false,
   options: [
     { label: "Super", hue: "vert" },
     { label: "Bien", hue: "vert-clair" },
@@ -81,7 +85,7 @@ export function draftOf(calendar: Calendar): CalendarDraft {
   const base = { ...DEFAULT_DRAFT, name: calendar.name, hue: calendar.hue, kind: calendar.kind };
   if (calendar.kind === "number") {
     const goal = calendar.goal === null ? "" : String(calendar.goal).replace(".", ",");
-    return { ...base, unit: calendar.unit, decimals: calendar.decimals, goal };
+    return { ...base, unit: calendar.unit, decimals: calendar.decimals, goal, atMost: calendar.atMost };
   }
   return { ...base, options: calendar.options.map((option) => ({ ...option })) };
 }
@@ -100,6 +104,7 @@ export function buildCalendar(draft: CalendarDraft, newId: () => string, created
       unit: draft.unit.trim(),
       decimals: draft.decimals,
       goal: parseAmount(draft.goal, draft.decimals),
+      atMost: draft.atMost,
     };
   }
   return {
@@ -143,7 +148,8 @@ export function sanitizeCalendar(raw: unknown): Calendar | null {
   if (raw.kind === "number") {
     if (!isText(raw.unit, MAX_UNIT_LENGTH) || ![0, 1, 2].includes(raw.decimals as number)) return null;
     const goal = Number.isFinite(raw.goal) && (raw.goal as number) >= 0 ? (raw.goal as number) : null;
-    return { ...base, kind: "number", unit: raw.unit, decimals: raw.decimals as Decimals, goal };
+    // Absent des données d'avant ce réglage : objectif « au moins ».
+    return { ...base, kind: "number", unit: raw.unit, decimals: raw.decimals as Decimals, goal, atMost: raw.atMost === true };
   }
   if (raw.kind !== "palette" || !Array.isArray(raw.options)) return null;
   const options = raw.options.map(sanitizeOption);
