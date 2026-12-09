@@ -10,6 +10,7 @@ export const water: NumberCalendar = {
   decimals: 0,
   goal: 8,
   atMost: false,
+  scale: null,
 };
 
 export const sleep: NumberCalendar = {
@@ -22,6 +23,7 @@ export const sleep: NumberCalendar = {
   decimals: 1,
   goal: null,
   atMost: false,
+  scale: null,
 };
 
 export const mood: PaletteCalendar = {

@@ -21,6 +21,14 @@ describe("MonthView — chiffre", () => {
     expect(document.title).toBe("Eau · JourAJour");
   });
 
+  it("sur une échelle de palette, chaque case prend la teinte de sa tranche", () => {
+    const scaled = { ...water, scale: { palette: "feu", min: 0, max: 9 } };
+    const { container } = setup(scaled, { eau: { "2026-11-01": { value: 4 } } });
+    expect(container.querySelector(".month-grid li:nth-child(7) button")!.outerHTML.slice(0, 93)).toBe(
+      '<button type="button" class="cell filled tone-4" style="--hue: #f2c230; --hue-ink: #171a2b;">',
+    );
+  });
+
   it("sans unité ni objectif, et sans saisie", () => {
     const { container } = setup(sleep, { sommeil: { "2026-11-02": { value: 7.5 } } });
     expect(container.querySelector(".month-grid li:nth-child(8)")!.innerHTML).toMatchInlineSnapshot(`"<button type="button" class="cell filled tone-4" style="--hue: #7b3fbf; --hue-ink: #ffffff;"><span aria-hidden="true">2</span><b aria-hidden="true">7,5</b><span class="sr-only">lundi 2 novembre : 7,5</span></button>"`);

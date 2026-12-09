@@ -16,7 +16,7 @@ import {
 import { ArmedButton } from "../components/ArmedButton";
 import { countDaysOutside, type Entries } from "../lib/entries";
 import { HueGrid, HuePicker } from "../components/HuePicker";
-import { PALETTES, applyPalette, unusedHue, usesPalette } from "../lib/palettes";
+import { PALETTES, applyPalette, unusedHue, usesPalette, type Palette } from "../lib/palettes";
 import { hueOf } from "../lib/hues";
 
 /** Ce qu'il faut pour modifier un calendrier existant plutôt qu'en créer un. */
@@ -137,6 +137,41 @@ export function CalendarForm({ editing, onSave }: Props) {
               <input type="checkbox" checked={draft.atMost} onChange={(event) => patch({ atMost: event.target.checked })} />
               <span>Objectif à ne pas dépasser (moins, c'est mieux)</span>
             </label>
+            <fieldset>
+              <legend>Couleurs selon la valeur (facultatif)</legend>
+              <p className="hint">Sans palette, le chiffre prend la teinte du calendrier, plus soutenue vers l'objectif.</p>
+              <div className="palettes">
+                {PALETTES.map((palette) => (
+                  <PaletteButton
+                    key={palette.id}
+                    palette={palette}
+                    pressed={draft.scale === palette.id}
+                    // Un second clic sur la palette choisie revient à la teinte du calendrier.
+                    onClick={() => patch({ scale: draft.scale === palette.id ? "" : palette.id })}
+                  />
+                ))}
+              </div>
+              {draft.scale !== "" && (
+                <div className="scale-range">
+                  <label htmlFor="cal-scale-min">Minimum (première couleur)</label>
+                  <input
+                    id="cal-scale-min"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={draft.scaleMin}
+                    onChange={(event) => patch({ scaleMin: event.target.value })}
+                  />
+                  <label htmlFor="cal-scale-max">Maximum (dernière couleur)</label>
+                  <input
+                    id="cal-scale-max"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={draft.scaleMax}
+                    onChange={(event) => patch({ scaleMax: event.target.value })}
+                  />
+                </div>
+              )}
+            </fieldset>
           </>
         ) : (
           <>
@@ -144,20 +179,12 @@ export function CalendarForm({ editing, onSave }: Props) {
               <legend>Palette</legend>
               <div className="palettes">
                 {PALETTES.map((palette) => (
-                  <button
+                  <PaletteButton
                     key={palette.id}
-                    type="button"
-                    className="palette"
-                    aria-pressed={usesPalette(draft.options, palette)}
+                    palette={palette}
+                    pressed={usesPalette(draft.options, palette)}
                     onClick={() => patch({ options: applyPalette(draft.options, palette) })}
-                  >
-                    <span className="palette-swatches" aria-hidden="true">
-                      {palette.hues.map((hue) => (
-                        <span key={hue} className="swatch" style={{ background: hueOf(hue).color }} />
-                      ))}
-                    </span>
-                    {palette.name}
-                  </button>
+                  />
                 ))}
               </div>
             </fieldset>
@@ -230,5 +257,19 @@ export function CalendarForm({ editing, onSave }: Props) {
         </section>
       )}
     </main>
+  );
+}
+
+/** Une palette à choisir : ses teintes en aperçu, puis son nom. */
+function PaletteButton({ palette, pressed, onClick }: { palette: Palette; pressed: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="palette" aria-pressed={pressed} onClick={onClick}>
+      <span className="palette-swatches" aria-hidden="true">
+        {palette.hues.map((hue) => (
+          <span key={hue} className="swatch" style={{ background: hueOf(hue).color }} />
+        ))}
+      </span>
+      {palette.name}
+    </button>
   );
 }

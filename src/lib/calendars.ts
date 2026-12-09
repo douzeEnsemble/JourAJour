@@ -1,7 +1,7 @@
 import type { Decimals } from "./amount";
 import { parseAmount } from "./amount";
 import { isHueId } from "./hues";
-import type { LegendEntry } from "./palettes";
+import { paletteOf, type ColorScale, type LegendEntry } from "./palettes";
 
 export const MAX_NAME_LENGTH = 40;
 export const MAX_UNIT_LENGTH = 15;
@@ -31,6 +31,8 @@ export interface NumberCalendar extends CalendarBase {
   goal: number | null;
   /** Objectif « au plus » (moins, c'est mieux : cigarettes, cafés…) plutôt que « au moins ». */
   atMost: boolean;
+  /** Couleurs selon la valeur, d'après une palette, ou `null` : la teinte du calendrier, plus ou moins soutenue. */
+  scale: ColorScale | null;
 }
 
 /** Une couleur par jour, prise dans la légende du calendrier (humeur…). */
@@ -50,6 +52,10 @@ export interface CalendarDraft {
   decimals: Decimals;
   goal: string;
   atMost: boolean;
+  /** Palette des couleurs selon la valeur, ou `""` pour aucune. */
+  scale: string;
+  scaleMin: string;
+  scaleMax: string;
   options: LegendEntry[];
 }
 
@@ -61,6 +67,9 @@ export const DEFAULT_DRAFT: CalendarDraft = {
   decimals: 0,
   goal: "",
   atMost: false,
+  scale: "",
+  scaleMin: "",
+  scaleMax: "",
   options: [
     { label: "Super", hue: "vert" },
     { label: "Bien", hue: "vert-clair" },
@@ -73,19 +82,32 @@ export const DEFAULT_DRAFT: CalendarDraft = {
 export function draftError(draft: CalendarDraft): string | null {
   if (draft.name.trim() === "") return "Donnez un nom au calendrier.";
   if (draft.kind === "number") {
-    return draft.goal.trim() !== "" && parseAmount(draft.goal, draft.decimals) === null
-      ? "L'objectif doit être un nombre positif."
-      : null;
+    if (draft.goal.trim() !== "" && parseAmount(draft.goal, draft.decimals) === null) return "L'objectif doit être un nombre positif.";
+    if (draft.scale === "") return null;
+    const min = parseAmount(draft.scaleMin, draft.decimals);
+    const max = parseAmount(draft.scaleMax, draft.decimals);
+    if (min === null || max === null) return "Donnez un minimum et un maximum aux couleurs (nombres positifs).";
+    return max > min ? null : "Le maximum des couleurs doit dépasser le minimum.";
   }
   return draft.options.some((option) => option.label.trim() === "") ? "Chaque couleur a besoin d'un nom." : null;
 }
+
+/** Un nombre tel qu'on le retape dans le formulaire (virgule décimale). */
+const amountText = (value: number) => String(value).replace(".", ",");
 
 /** Le brouillon qui remplit le formulaire de modification d'un calendrier. */
 export function draftOf(calendar: Calendar): CalendarDraft {
   const base = { ...DEFAULT_DRAFT, name: calendar.name, hue: calendar.hue, kind: calendar.kind };
   if (calendar.kind === "number") {
-    const goal = calendar.goal === null ? "" : String(calendar.goal).replace(".", ",");
-    return { ...base, unit: calendar.unit, decimals: calendar.decimals, goal, atMost: calendar.atMost };
+    const { goal, scale } = calendar;
+    return {
+      ...base,
+      unit: calendar.unit,
+      decimals: calendar.decimals,
+      goal: goal === null ? "" : amountText(goal),
+      atMost: calendar.atMost,
+      ...(scale && { scale: scale.palette, scaleMin: amountText(scale.min), scaleMax: amountText(scale.max) }),
+    };
   }
   return { ...base, options: calendar.options.map((option) => ({ ...option })) };
 }
@@ -105,6 +127,10 @@ export function buildCalendar(draft: CalendarDraft, newId: () => string, created
       decimals: draft.decimals,
       goal: parseAmount(draft.goal, draft.decimals),
       atMost: draft.atMost,
+      scale:
+        draft.scale === ""
+          ? null
+          : { palette: draft.scale, min: parseAmount(draft.scaleMin, draft.decimals)!, max: parseAmount(draft.scaleMax, draft.decimals)! },
     };
   }
   return {
@@ -131,6 +157,12 @@ export function updateCalendar(calendar: Calendar, draft: CalendarDraft, newId: 
 
 const isText = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
 const isRecord = (value: unknown): value is Record<string, unknown> => value instanceof Object;
+const isAmount = (value: unknown): value is number => Number.isFinite(value) && (value as number) >= 0;
+
+function sanitizeScale(raw: unknown): ColorScale | null {
+  if (!isRecord(raw) || !paletteOf(raw.palette) || !isAmount(raw.min) || !isAmount(raw.max) || raw.max <= raw.min) return null;
+  return { palette: raw.palette as string, min: raw.min, max: raw.max };
+}
 
 function sanitizeOption(raw: unknown): PaletteOption | null {
   if (!isRecord(raw) || !isText(raw.id, 64) || !isText(raw.label, MAX_LABEL_LENGTH) || !isHueId(raw.hue)) return null;
@@ -147,9 +179,17 @@ export function sanitizeCalendar(raw: unknown): Calendar | null {
   const base = { id: raw.id, name: raw.name, hue: raw.hue, createdAt: raw.createdAt };
   if (raw.kind === "number") {
     if (!isText(raw.unit, MAX_UNIT_LENGTH) || ![0, 1, 2].includes(raw.decimals as number)) return null;
-    const goal = Number.isFinite(raw.goal) && (raw.goal as number) >= 0 ? (raw.goal as number) : null;
-    // Absent des données d'avant ce réglage : objectif « au moins ».
-    return { ...base, kind: "number", unit: raw.unit, decimals: raw.decimals as Decimals, goal, atMost: raw.atMost === true };
+    const goal = isAmount(raw.goal) ? raw.goal : null;
+    // Absents des données d'avant ces réglages : objectif « au moins », teinte du calendrier.
+    return {
+      ...base,
+      kind: "number",
+      unit: raw.unit,
+      decimals: raw.decimals as Decimals,
+      goal,
+      atMost: raw.atMost === true,
+      scale: sanitizeScale(raw.scale),
+    };
   }
   if (raw.kind !== "palette" || !Array.isArray(raw.options)) return null;
   const options = raw.options.map(sanitizeOption);

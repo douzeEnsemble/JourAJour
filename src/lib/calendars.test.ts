@@ -28,6 +28,9 @@ describe("DEFAULT_DRAFT", () => {
       decimals: 0,
       goal: "",
       atMost: false,
+      scale: "",
+      scaleMin: "",
+      scaleMax: "",
       options: [
         { label: "Super", hue: "vert" },
         { label: "Bien", hue: "vert-clair" },
@@ -46,6 +49,17 @@ describe("draftError", () => {
     expect(draftError(draft({ goal: " " }))).toBeNull();
     expect(draftError(draft({ goal: "8" }))).toBeNull();
     expect(draftError(draft({ goal: "huit" }))).toBe("L'objectif doit être un nombre positif.");
+  });
+  it("une palette de couleurs exige un minimum et un maximum, le maximum au-dessus", () => {
+    const scaled = (scaleMin: string, scaleMax: string) => draftError(draft({ scale: "feu", scaleMin, scaleMax }));
+    expect(scaled("0", "10")).toBeNull();
+    expect(draftError(draft({ decimals: 1, scale: "feu", scaleMin: "0,5", scaleMax: "0,6" }))).toBeNull();
+    expect(scaled("", "10")).toBe("Donnez un minimum et un maximum aux couleurs (nombres positifs).");
+    expect(scaled("0", "dix")).toBe("Donnez un minimum et un maximum aux couleurs (nombres positifs).");
+    expect(scaled("5", "5")).toBe("Le maximum des couleurs doit dépasser le minimum.");
+    expect(scaled("6", "5")).toBe("Le maximum des couleurs doit dépasser le minimum.");
+    expect(draftError(draft({ scaleMin: "x", scaleMax: "y" }))).toBeNull();
+    expect(draftError(draft({ goal: "x", scale: "feu" }))).toBe("L'objectif doit être un nombre positif.");
   });
   it("exige un nom pour chaque couleur", () => {
     expect(draftError(draft({ kind: "palette" }))).toBeNull();
@@ -67,9 +81,13 @@ describe("buildCalendar", () => {
       decimals: 1,
       goal: 7.5,
       atMost: false,
+      scale: null,
     });
     expect(buildCalendar(draft({}), ids(), "2026-12-02")).toMatchObject({ goal: null });
     expect(buildCalendar(draft({ goal: "0", atMost: true }), ids(), "2026-12-02")).toMatchObject({ goal: 0, atMost: true });
+    expect(buildCalendar(draft({ decimals: 1, scale: "feu", scaleMin: "4,5", scaleMax: "9" }), ids(), "2026-12-02")).toMatchObject({
+      scale: { palette: "feu", min: 4.5, max: 9 },
+    });
   });
   it("construit une légende avec un identifiant par couleur", () => {
     expect(
@@ -93,7 +111,7 @@ describe("buildCalendar", () => {
 });
 
 describe("modification", () => {
-  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5, atMost: false };
+  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5, atMost: false, scale: null };
   const mood: Calendar = {
     id: "humeur",
     name: "Humeur",
@@ -110,9 +128,10 @@ describe("modification", () => {
 
   it("draftOf préremplit le formulaire d'un calendrier chiffré", () => {
     expect(draftOf(water)).toEqual({ ...DEFAULT_DRAFT, name: "Eau", hue: "bleu", kind: "number", unit: "verres", decimals: 1, goal: "7,5" });
+    expect(draftOf({ ...water, scale: { palette: "bleus", min: 0.5, max: 12 } })).toMatchObject({ scale: "bleus", scaleMin: "0,5", scaleMax: "12" });
     expect(draftOf({ ...water, goal: null }).goal).toBe("");
     expect(draftOf({ ...water, goal: 8 }).goal).toBe("8");
-    expect(draftOf({ ...water, atMost: true }).atMost).toBe(true);
+    expect(draftOf({ ...water, atMost: true, scale: null }).atMost).toBe(true);
   });
 
   it("draftOf préremplit la légende, sans la partager avec le calendrier", () => {
@@ -156,7 +175,7 @@ describe("modification", () => {
 });
 
 describe("sanitizeCalendar", () => {
-  const number = { id: "c1", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, goal: 8, atMost: true };
+  const number = { id: "c1", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, goal: 8, atMost: true, scale: null };
   const palette = {
     id: "c2",
     name: "Humeur",
@@ -168,6 +187,15 @@ describe("sanitizeCalendar", () => {
       { id: "o2", label: "Bof", hue: "rouge" },
     ],
   };
+
+  it("garde une échelle de couleurs valide, écarte les autres", () => {
+    const scale = { palette: "feu", min: 0, max: 10 };
+    expect(sanitizeCalendar({ ...number, scale })).toMatchObject({ scale });
+    expect(sanitizeCalendar({ ...number, scale: { ...scale, extra: 1 } })).toMatchObject({ scale });
+    for (const bad of [undefined, "feu", { ...scale, palette: "inconnue" }, { ...scale, min: -1 }, { ...scale, max: Infinity }, { ...scale, max: "10" }, { ...scale, max: 0 }, { ...scale, min: "0" }]) {
+      expect(sanitizeCalendar({ ...number, scale: bad })).toMatchObject({ scale: null });
+    }
+  });
 
   it("garde un calendrier valide tel quel, sans champ en trop", () => {
     expect(sanitizeCalendar({ ...number, extra: 1 })).toEqual(number);
@@ -183,8 +211,8 @@ describe("sanitizeCalendar", () => {
 
   it("objectif « au moins » si le sens manque ou est invalide (données d'avant ce réglage)", () => {
     const { atMost: _, ...old } = number;
-    expect(sanitizeCalendar(old)).toMatchObject({ atMost: false });
-    expect(sanitizeCalendar({ ...number, atMost: "oui" })).toMatchObject({ atMost: false });
+    expect(sanitizeCalendar(old)).toMatchObject({ atMost: false, scale: null });
+    expect(sanitizeCalendar({ ...number, atMost: "oui" })).toMatchObject({ atMost: false, scale: null });
   });
 
   it.each([

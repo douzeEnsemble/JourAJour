@@ -25,6 +25,28 @@ export const PALETTES: readonly Palette[] = [
   { id: "arc-en-ciel", name: "Arc-en-ciel", hues: ["rouge", "orange", "jaune", "vert", "bleu", "violet"] },
 ];
 
+/** Couleurs d'un calendrier chiffré suivant une palette : `min` prend la première teinte, `max` la dernière. */
+export interface ColorScale {
+  palette: string;
+  min: number;
+  max: number;
+}
+
+/** Palette d'identifiant `id`, ou `undefined` (identifiant relu d'une donnée non fiable). */
+export function paletteOf(id: unknown): Palette | undefined {
+  return PALETTES.find((palette) => palette.id === id);
+}
+
+/**
+ * Teinte d'un chiffre sur une échelle : l'écart de `min` à `max` est partagé en autant de tranches
+ * égales que la palette a de teintes ; en dessous de `min` ou au-dessus de `max`, la teinte du bout.
+ */
+export function scaleHue({ palette, min, max }: ColorScale, value: number): string {
+  const hues = paletteOf(palette)!.hues;
+  const slice = Math.floor(((value - min) / (max - min)) * hues.length);
+  return hues[Math.min(Math.max(slice, 0), hues.length - 1)];
+}
+
 /**
  * Les teintes d'une palette pour une légende de `count` couleurs : réparties
  * de la première à la dernière quand la palette en a assez (une légende de 3

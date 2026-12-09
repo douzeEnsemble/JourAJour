@@ -4,7 +4,7 @@ import { hueVars } from "../components/hueVars";
 import { YearOverview } from "../components/YearOverview";
 import { useViewHeading } from "../hooks/useViewHeading";
 import { formatAmount } from "../lib/amount";
-import type { Calendar } from "../lib/calendars";
+import type { Calendar, NumberCalendar } from "../lib/calendars";
 import {
   WEEKDAY_INITIALS,
   dayNumber,
@@ -21,7 +21,7 @@ import {
 import { entryText } from "../lib/entryText";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
-import { numberLevel, numberStats, paletteCounts, yearReference } from "../lib/stats";
+import { numberLook, numberStats, paletteCounts, yearReference } from "../lib/stats";
 import type { LevelScale } from "../lib/stats";
 
 interface Props {
@@ -36,9 +36,9 @@ function describe(calendar: Calendar, entry: Entry | undefined, reference: Level
   if (!entry) return { short: "", spoken: "non saisi", className: "cell", style: undefined };
   const { short, spoken, hue } = entryText(calendar, entry);
   if (hue) return { short, spoken, className: "cell filled", style: { background: hue.color, color: hue.ink } };
-  // Un chiffre : la teinte du calendrier, plus soutenue à mesure qu'on approche de la référence.
-  const tone = numberLevel(entry.value as number, reference);
-  return { short, spoken, className: `cell filled tone-${tone}`, style: hueVars(calendar.hue) };
+  // Un chiffre : la teinte de son échelle, ou celle du calendrier plus soutenue vers la référence.
+  const look = numberLook(calendar as NumberCalendar, entry.value as number, reference);
+  return { short, spoken, className: `cell filled tone-${look.level}`, style: hueVars(look.hue) };
 }
 
 /**

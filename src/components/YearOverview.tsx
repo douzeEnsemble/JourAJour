@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import type { Calendar } from "../lib/calendars";
+import { hueVars } from "./hueVars";
 import { formatMonth, formatMonthName, monthDays, monthGrid, monthIndex, monthOf, yearMonths, type YearMonth } from "../lib/dates";
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText } from "../lib/entryText";
 import { hueOf } from "../lib/hues";
-import { filledCount, numberLevel, yearReference } from "../lib/stats";
+import { filledCount, numberLook, yearReference } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
@@ -29,10 +30,10 @@ export function YearOverview({ calendar, entries, today, year, onOpenMonth }: Pr
   const dayLook = (day: string) => {
     const entry = getEntry(entries, calendar.id, day);
     const hue = entry && entryText(calendar, entry).hue;
-    const level = entry && calendar.kind === "number" && `level-${numberLevel(entry.value as number, reference)}`;
+    const look = entry && calendar.kind === "number" ? numberLook(calendar, entry.value as number, reference) : undefined;
     return {
-      className: ["mini-day", day > today && "future", day === today && "today", level].filter(Boolean).join(" "),
-      style: hue && { background: hue.color },
+      className: ["mini-day", day > today && "future", day === today && "today", look && `level-${look.level}`].filter(Boolean).join(" "),
+      style: hue ? { background: hue.color } : look && hueVars(look.hue),
     };
   };
 

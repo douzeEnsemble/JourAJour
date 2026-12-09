@@ -1,5 +1,6 @@
 import type { Calendar, NumberCalendar, PaletteCalendar } from "./calendars";
 import { monthDays, yearMonths } from "./dates";
+import { scaleHue } from "./palettes";
 import type { Entries } from "./entries";
 
 export interface NumberStats {
@@ -55,6 +56,15 @@ export function numberLevel(value: number, { limit, top }: LevelScale): number {
   // jamais de division par zéro.
   if (limit === null) return value >= top ? 4 : Math.max(1, Math.ceil((value / top) * 4));
   return value <= limit ? 1 : 1 + Math.ceil(((value - limit) / (top - limit)) * 3);
+}
+
+/**
+ * Couleur d'un chiffre : sur une échelle de palette, la teinte de sa tranche, pleine (palier 4) ;
+ * sinon la teinte du calendrier, à l'intensité donnée par `numberLevel`.
+ */
+export function numberLook(calendar: NumberCalendar, value: number, reference: LevelScale): { level: number; hue: string } {
+  if (calendar.scale) return { level: 4, hue: scaleHue(calendar.scale, value) };
+  return { level: numberLevel(value, reference), hue: calendar.hue };
 }
 
 /**

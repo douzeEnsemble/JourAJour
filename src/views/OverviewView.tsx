@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { hueVars } from "../components/hueVars";
 import { useViewHeading } from "../hooks/useViewHeading";
-import type { Calendar } from "../lib/calendars";
+import type { Calendar, NumberCalendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthGrid, monthIndex, monthOf, shiftMonth } from "../lib/dates";
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText } from "../lib/entryText";
 import { hueOf } from "../lib/hues";
-import { numberLevel, yearReference } from "../lib/stats";
+import { numberLook, yearReference } from "../lib/stats";
 
 interface Props {
   calendars: Calendar[];
@@ -73,9 +73,10 @@ export function OverviewView({ calendars, entries, today }: Props) {
                   const text = texts[c];
                   if (!text) return <i key={calendar.id} className="mark" />;
                   if (text.hue) return <i key={calendar.id} className="mark filled" style={{ background: text.hue.color }} />;
-                  const tone = numberLevel(getEntry(entries, calendar.id, day)!.value as number, references[c]);
+                  const value = getEntry(entries, calendar.id, day)!.value as number;
+                  const look = numberLook(calendar as NumberCalendar, value, references[c]);
                   return (
-                    <i key={calendar.id} className={`mark tone-${tone}`} style={hueVars(calendar.hue)}>
+                    <i key={calendar.id} className={`mark tone-${look.level}`} style={hueVars(look.hue)}>
                       {text.short}
                     </i>
                   );
