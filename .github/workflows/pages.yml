@@ -21,7 +21,7 @@ concurrency:
 
 # Deux jobs, comme Quine : quand l'envoi de l'artefact et le déploiement se suivaient
 # dans le même job, deploy-pages ne trouvait parfois pas encore l'artefact
-# (« No artifacts named github-pages », 3 déploiements sur 9). Séparés, le déploiement
+# (« No artifacts named github-pages », 3 déploiements automatiques sur 13). Séparés, le déploiement
 # part une fois l'artefact enregistré, et « Re-run failed jobs » ne relance que lui,
 # sans dupliquer l'artefact.
 jobs:
