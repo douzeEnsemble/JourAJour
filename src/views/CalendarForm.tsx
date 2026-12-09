@@ -133,6 +133,10 @@ export function CalendarForm({ editing, onSave }: Props) {
               value={draft.goal}
               onChange={(event) => patch({ goal: event.target.value })}
             />
+            <label className="choice">
+              <input type="checkbox" checked={draft.atMost} onChange={(event) => patch({ atMost: event.target.checked })} />
+              <span>Objectif à ne pas dépasser (moins, c'est mieux)</span>
+            </label>
           </>
         ) : (
           <>
