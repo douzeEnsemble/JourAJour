@@ -4,7 +4,7 @@ import { APP_VERSION } from "./lib/appVersion";
 import { buildCalendar, moveCalendar, updateCalendar, type Calendar } from "./lib/calendars";
 import { isValidIsoDay, toIsoDay } from "./lib/dates";
 import { sanitizeEntries, type Entries } from "./lib/entries";
-import { loadState, saveState, type AppState } from "./lib/storage";
+import { loadPrefs, loadState, savePrefs, saveState, type AppState, type Prefs } from "./lib/storage";
 import { CalendarForm } from "./views/CalendarForm";
 import { MonthView } from "./views/MonthView";
 import { OverviewView } from "./views/OverviewView";
@@ -24,6 +24,11 @@ const newId = () => crypto.randomUUID();
 export default function App() {
   const route = useHashRoute();
   const [state, setState] = useState(() => loadState(localStorage));
+  const [prefs, setPrefs] = useState(() => loadPrefs(localStorage));
+  const changePrefs = (next: Prefs) => {
+    savePrefs(localStorage, next);
+    setPrefs(next);
+  };
   // Jour figé à l'ouverture : une app restée ouverte après minuit garde la veille jusqu'au rechargement.
   const [today] = useState(() => toIsoDay(new Date()));
 
@@ -68,7 +73,15 @@ export default function App() {
       />
     );
   } else if (route.name === "ensemble") {
-    view = <OverviewView calendars={state.calendars} entries={state.entries} today={today} />;
+    view = (
+      <OverviewView
+        calendars={state.calendars}
+        entries={state.entries}
+        today={today}
+        showValues={prefs.showValues}
+        onShowValuesChange={(showValues) => changePrefs({ ...prefs, showValues })}
+      />
+    );
   } else if (calendar) {
     view = <MonthView key={calendar.id} calendar={calendar} entries={state.entries} today={today} onEntriesChange={setEntries} />;
   } else {

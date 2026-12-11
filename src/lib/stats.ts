@@ -1,7 +1,8 @@
 import type { Calendar, NumberCalendar, PaletteCalendar } from "./calendars";
 import { monthDays, yearMonths } from "./dates";
+import { NEUTRAL_HUE } from "./hues";
 import { scaleHue } from "./palettes";
-import type { Entries } from "./entries";
+import type { Entries, Entry } from "./entries";
 
 export interface NumberStats {
   /** Jours saisis. */
@@ -39,6 +40,16 @@ export function meetsGoal(goal: number, atMost: boolean, value: number): boolean
 }
 
 /**
+ * Teinte et intensité (0 à 4) d'une carte : celles de la valeur du jour (un chiffre selon `numberLook`, la
+ * couleur choisie dans la légende au palier plein), `NEUTRAL_HUE` au palier 0 tant que rien n'est saisi.
+ */
+export function valueLook(calendar: Calendar, entry: Entry | undefined, reference: LevelScale): { level: number; hue: string } {
+  if (!entry) return { level: 0, hue: NEUTRAL_HUE };
+  if (calendar.kind === "number") return numberLook(calendar, entry.value as number, reference);
+  return { level: 4, hue: calendar.options.find((option) => option.id === entry.value)!.hue };
+}
+
+/**
  * Échelle des intensités d'un calendrier : `top` donne l'intensité pleine. Avec `limit` (objectif
  * « au plus »), un jour sous la limite reste au plus clair et la couleur fonce à mesure qu'on la dépasse.
  */
@@ -58,13 +69,18 @@ export function numberLevel(value: number, { limit, top }: LevelScale): number {
   return value <= limit ? 1 : 1 + Math.ceil(((value - limit) / (top - limit)) * 3);
 }
 
+/** Le chiffre `value` atteint-il l'objectif du calendrier ? Toujours faux sans objectif. */
+export function goalReached(calendar: NumberCalendar, value: number): boolean {
+  return calendar.goal !== null && meetsGoal(calendar.goal, calendar.atMost, value);
+}
+
 /**
  * Couleur d'un chiffre : sur une échelle de palette, la teinte de sa tranche, pleine (palier 4) ;
  * sinon la teinte du calendrier, à l'intensité donnée par `numberLevel`.
  */
 export function numberLook(calendar: NumberCalendar, value: number, reference: LevelScale): { level: number; hue: string } {
   if (calendar.scale) return { level: 4, hue: scaleHue(calendar.scale, value) };
-  return { level: numberLevel(value, reference), hue: calendar.hue };
+  return { level: numberLevel(value, reference), hue: NEUTRAL_HUE };
 }
 
 /**

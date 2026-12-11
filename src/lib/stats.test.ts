@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { NumberCalendar, PaletteCalendar } from "./calendars";
-import { filledCount, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
+import { valueLook, filledCount, goalReached, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
 
-const steps: NumberCalendar = { id: "pas", name: "Pas", hue: "rouge", createdAt: "", kind: "number", unit: "pas", decimals: 0, goal: 8000, atMost: false, scale: null };
+const steps: NumberCalendar = { id: "pas", name: "Pas", createdAt: "", kind: "number", unit: "pas", decimals: 0, step: 1, goal: 8000, atMost: false, scale: null };
 const days = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
 
 describe("numberStats", () => {
@@ -32,7 +32,6 @@ describe("paletteCounts", () => {
     const mood: PaletteCalendar = {
       id: "humeur",
       name: "Humeur",
-      hue: "jaune",
       createdAt: "",
       kind: "palette",
       options: [
@@ -67,8 +66,39 @@ describe("numberLevel", () => {
 describe("numberLook", () => {
   it("la teinte du calendrier à l'intensité de numberLevel, ou la teinte pleine de l'échelle", () => {
     const scale = { limit: null, top: 8000 };
-    expect(numberLook(steps, 4000, scale)).toEqual({ level: 2, hue: "rouge" });
+    expect(numberLook(steps, 4000, scale)).toEqual({ level: 2, hue: "ardoise" });
     expect(numberLook({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } }, 4000, scale)).toEqual({ level: 4, hue: "jaune" });
+  });
+});
+
+describe("valueLook", () => {
+  const scale = { limit: null, top: 8000 };
+  const mood: PaletteCalendar = { id: "humeur", name: "Humeur", createdAt: "", kind: "palette", options: [{ id: "a", label: "A", hue: "vert" }, { id: "b", label: "B", hue: "rouge" }] };
+  it("neutre tant que rien n'est saisi", () => {
+    expect(valueLook(steps, undefined, scale)).toEqual({ level: 0, hue: "ardoise" });
+    expect(valueLook(mood, undefined, scale)).toEqual({ level: 0, hue: "ardoise" });
+  });
+  it("un chiffre : l'ardoise sans palette, la teinte de sa tranche avec une palette", () => {
+    expect(valueLook(steps, { value: 4000 }, scale)).toEqual({ level: 2, hue: "ardoise" });
+    expect(valueLook(steps, { value: 8000 }, scale)).toEqual({ level: 4, hue: "ardoise" });
+    expect(valueLook({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } }, { value: 4000 }, scale)).toEqual({ level: 4, hue: "jaune" });
+  });
+  it("des couleurs : celle du jour", () => {
+    expect(valueLook(mood, { value: "b" }, scale)).toEqual({ level: 4, hue: "rouge" });
+  });
+});
+
+describe("goalReached", () => {
+  it("« au moins » : atteint dès l'objectif, pile compris", () => {
+    expect(goalReached(steps, 7999)).toBe(false);
+    expect(goalReached(steps, 8000)).toBe(true);
+  });
+  it("« au plus » : atteint tant qu'on reste sous la limite", () => {
+    expect(goalReached({ ...steps, goal: 2, atMost: true }, 2)).toBe(true);
+    expect(goalReached({ ...steps, goal: 2, atMost: true }, 3)).toBe(false);
+  });
+  it("jamais sans objectif", () => {
+    expect(goalReached({ ...steps, goal: null }, 9000)).toBe(false);
   });
 });
 
@@ -88,7 +118,7 @@ describe("levelReference", () => {
     expect(levelReference({ ...steps, goal: null, atMost: true, scale: null }, entries, days)).toEqual({ limit: null, top: 12000 });
   });
   it("0 pour un calendrier en couleurs", () => {
-    const palette: PaletteCalendar = { id: "pas", name: "", hue: "rouge", createdAt: "", kind: "palette", options: [] };
+    const palette: PaletteCalendar = { id: "pas", name: "", createdAt: "", kind: "palette", options: [] };
     expect(levelReference(palette, { pas: { "2026-11-01": { value: "x" } } }, days)).toEqual({ limit: null, top: 0 });
   });
 });

@@ -3,7 +3,7 @@ import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
 import type { LevelScale } from "../lib/stats";
-import { meetsGoal, numberLook } from "../lib/stats";
+import { goalReached, meetsGoal, numberLook } from "../lib/stats";
 import { hueVars } from "./hueVars";
 
 interface Props {
@@ -69,8 +69,12 @@ function NumberInput({
   onSave: (entry: Entry) => void;
 }) {
   const value = entry ? (entry.value as number) : 0;
-  const { goal, atMost } = calendar;
+  const { goal, atMost, step, decimals } = calendar;
+  // Arrondi au centième (précision maximale d'une saisie) : 0,1 + 0,2 ne doit pas donner 0,30000000000000004.
+  const shift = (delta: number) => Math.max(0, Math.round((value + delta) * 100) / 100);
+  const stepText = formatAmount(step, Number.isInteger(step) ? 0 : decimals);
   // La teinte est reposée sur la valeur : une échelle de palette remplace celle de la carte.
+  const reached = entry !== undefined && goalReached(calendar, value);
   const look = entry && numberLook(calendar, value, reference);
   return (
     <>
@@ -78,21 +82,27 @@ function NumberInput({
         <button
           type="button"
           className="step"
-          aria-label={`Retirer 1 à ${calendar.name}`}
+          aria-label={`Retirer ${stepText} à ${calendar.name}`}
           disabled={value === 0}
-          onClick={() => onSave({ ...entry, value: Math.max(0, value - 1) })}
+          onClick={() => onSave({ ...entry, value: shift(-step) })}
         >
           −
         </button>
         <span className={look ? `amount tone-${look.level}` : "amount"} style={look && hueVars(look.hue)}>
           {entry ? formatAmount(value, calendar.decimals) : "—"}
           {calendar.unit !== "" && <span className="unit"> {calendar.unit}</span>}
+          {reached && (
+            <span className="amount-check" aria-hidden="true">
+              {" "}
+              ✓
+            </span>
+          )}
         </span>
         <button
           type="button"
           className="step"
-          aria-label={`Ajouter 1 à ${calendar.name}`}
-          onClick={() => onSave({ ...entry, value: value + 1 })}
+          aria-label={`Ajouter ${stepText} à ${calendar.name}`}
+          onClick={() => onSave({ ...entry, value: shift(step) })}
         >
           +
         </button>

@@ -8,8 +8,7 @@ import { wideCards } from "../lib/bento";
 import type { Calendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, monthOf, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
-import { hueOf } from "../lib/hues";
-import { yearReference } from "../lib/stats";
+import { valueLook, yearReference } from "../lib/stats";
 
 interface Props {
   calendars: Calendar[];
@@ -105,7 +104,6 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
             <ol className="order-list" aria-label="Ordre des calendriers">
               {calendars.map((calendar, i) => (
                 <li key={calendar.id}>
-                  <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />
                   <span className="order-name">{calendar.name}</span>
                   <button
                     type="button"
@@ -128,21 +126,24 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
             </ol>
           ) : (
             <ul className="cards">
-              {calendars.map((calendar, i) => (
-                <li
-                  key={calendar.id}
-                  className={wide[i] ? "card wide" : "card"}
-                  style={hueVars(calendar.hue)}
-                >
-                  <CalendarCard
-                    calendar={calendar}
-                    entry={getEntry(entries, calendar.id, day)}
-                    reference={yearReference(calendar, entries, monthOf(day).year)}
-                    onSave={(entry) => save(calendar, entry)}
-                    onEdit={() => setEditing(calendar)}
-                  />
-                </li>
-              ))}
+              {calendars.map((calendar, i) => {
+                const entry = getEntry(entries, calendar.id, day);
+                const reference = yearReference(calendar, entries, monthOf(day).year);
+                const look = valueLook(calendar, entry, reference);
+                return (
+                  // La carte prend la couleur de la valeur du jour, au fond plus soutenu quand elle monte (`tint-0` à `tint-4`) ;
+                  // neutre et légère tant que rien n'est saisi.
+                  <li key={calendar.id} className={`card tint-${look.level}${wide[i] ? " wide" : ""}`} style={hueVars(look.hue)}>
+                    <CalendarCard
+                      calendar={calendar}
+                      entry={entry}
+                      reference={reference}
+                      onSave={(next) => save(calendar, next)}
+                      onEdit={() => setEditing(calendar)}
+                    />
+                  </li>
+                );
+              })}
             </ul>
           )}
           <p className="sr-only" aria-live="polite">

@@ -25,9 +25,21 @@ describe("TodayView", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 
+  it("chaque carte prend la couleur de la valeur du jour, neutre sans saisie", () => {
+    const scaled = { ...water, scale: { palette: "feu", min: 0, max: 9 } };
+    const { container } = setup([scaled, mood, sleep], { eau: { "2026-12-02": { value: 8 } }, humeur: { "2026-12-02": { value: "bof" } } });
+    const styles = [...container.querySelectorAll(".card")].map((card) => card.getAttribute("style"));
+    expect([...container.querySelectorAll(".card")].map((card) => card.className)).toEqual(["card tint-4 wide", "card tint-4 wide", "card tint-0 wide"]);
+    expect(styles).toEqual([
+      "--hue: #c62828; --hue-ink: #ffffff;",
+      "--hue: #f08a3e; --hue-ink: #171a2b;",
+      "--hue: #37474f; --hue-ink: #ffffff;",
+    ]);
+  });
+
   it("liste les calendriers avec la saisie du jour", () => {
     const { container } = setup([water, mood], { eau: { "2026-12-02": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
-    expect(container.querySelector(".cards")!.outerHTML).toMatchInlineSnapshot(`"<ul class="cards"><li class="card wide" style="--hue: #1e63c6; --hue-ink: #ffffff;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-3" style="--hue: #1e63c6; --hue-ink: #ffffff;">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 75%;"></span></div><p class="goal">Objectif : 8</p></li><li class="card wide" style="--hue: #f2c230; --hue-ink: #171a2b;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button></div><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div></li></ul>"`);
+    expect(container.querySelector(".cards")!.outerHTML).toMatchInlineSnapshot(`"<ul class="cards"><li class="card tint-3 wide" style="--hue: #37474f; --hue-ink: #ffffff;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="link" aria-label="Saisir Eau">Saisir</button></div><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-3" style="--hue: #37474f; --hue-ink: #ffffff;">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div><div class="progress" aria-hidden="true"><span style="width: 75%;"></span></div><p class="goal">Objectif : 8</p></li><li class="card tint-0 wide" style="--hue: #37474f; --hue-ink: #ffffff;"><div class="card-head"><h2 class="card-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="link" aria-label="Saisir Humeur">Saisir</button></div><div class="chips" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span>Bien</button><button type="button" class="chip" aria-pressed="false"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span>Bof</button></div></li></ul>"`);
     expect(container.querySelector(".cards ~ .actions")!.outerHTML).toBe(
       '<div class="actions"><a class="button primary" href="#nouveau">Nouveau calendrier</a><a class="button" href="#ensemble">Tous les calendriers</a><button type="button" aria-pressed="false">Réordonner</button></div>',
     );
@@ -36,7 +48,7 @@ describe("TodayView", () => {
 
   it("mosaïque : deux chiffres côte à côte, le troisième seul en large", () => {
     const { container } = setup([water, sleep, { ...water, id: "eau2" }]);
-    expect([...container.querySelectorAll(".cards > li")].map((li) => li.className)).toEqual(["card", "card", "card wide"]);
+    expect([...container.querySelectorAll(".cards > li")].map((li) => li.className)).toEqual(["card tint-0", "card tint-0", "card tint-0 wide"]);
   });
 
   it("s'ouvre sur un jour passé demandé", () => {
@@ -143,7 +155,7 @@ describe("TodayView", () => {
     await userEvent.click(toggle);
     expect(toggle.getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("button", { name: "Saisir Eau" })).toBeNull();
-    expect(container.querySelector(".order-list")!.outerHTML).toMatchInlineSnapshot(`"<ol class="order-list" aria-label="Ordre des calendriers"><li><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span><span class="order-name">Eau</span><button type="button" aria-label="Monter Eau" aria-disabled="true">↑</button><button type="button" aria-label="Descendre Eau" aria-disabled="false">↓</button></li><li><span class="dot" style="background: rgb(242, 194, 48);" aria-hidden="true"></span><span class="order-name">Humeur</span><button type="button" aria-label="Monter Humeur" aria-disabled="false">↑</button><button type="button" aria-label="Descendre Humeur" aria-disabled="true">↓</button></li></ol>"`);
+    expect(container.querySelector(".order-list")!.outerHTML).toMatchInlineSnapshot(`"<ol class="order-list" aria-label="Ordre des calendriers"><li><span class="order-name">Eau</span><button type="button" aria-label="Monter Eau" aria-disabled="true">↑</button><button type="button" aria-label="Descendre Eau" aria-disabled="false">↓</button></li><li><span class="order-name">Humeur</span><button type="button" aria-label="Monter Humeur" aria-disabled="false">↑</button><button type="button" aria-label="Descendre Humeur" aria-disabled="true">↓</button></li></ol>"`);
     await userEvent.click(screen.getByRole("button", { name: "Monter Eau" }));
     await userEvent.click(screen.getByRole("button", { name: "Descendre Humeur" }));
     expect(onMove).not.toHaveBeenCalled();

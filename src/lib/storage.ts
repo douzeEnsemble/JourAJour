@@ -32,3 +32,31 @@ export function saveState(storage: Storage, state: AppState): boolean {
     return false;
   }
 }
+
+export const PREFS_KEY = "jourajour.prefs.v1";
+
+/** Préférences d'affichage, propres à l'appareil (jamais synchronisées avec les calendriers). */
+export interface Prefs {
+  /** Vue « Tous les calendriers » : écrire la valeur dans chaque repère. */
+  showValues: boolean;
+}
+
+/** Relit les préférences ; tout ce qui manque ou n'est pas valide retombe sur la valeur par défaut. */
+export function loadPrefs(storage: Storage): Prefs {
+  try {
+    const raw = JSON.parse(storage.getItem(PREFS_KEY) ?? "{}") as { showValues?: unknown };
+    return { showValues: raw.showValues === true };
+  } catch {
+    return { showValues: false };
+  }
+}
+
+/** Enregistre les préférences ; un stockage plein ou interdit n'empêche pas de continuer. */
+export function savePrefs(storage: Storage, prefs: Prefs): boolean {
+  try {
+    storage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    return true;
+  } catch {
+    return false;
+  }
+}

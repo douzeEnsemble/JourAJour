@@ -37,6 +37,9 @@ export const HUES: readonly Hue[] = [
   { id: "ardoise", label: "Ardoise", color: "#37474f", ink: LIGHT_INK },
 ];
 
+/** La teinte des chiffres sans palette : les calendriers n'ont pas de couleur à eux, la couleur vient de la palette ou de la légende. */
+export const NEUTRAL_HUE = "ardoise";
+
 /** Teinte d'un identifiant, ou la première si l'identifiant est inconnu (donnée importée). */
 export function hueOf(id: string): Hue {
   return HUES.find((hue) => hue.id === id) ?? HUES[0];

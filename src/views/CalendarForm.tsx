@@ -15,7 +15,7 @@ import {
 } from "../lib/calendars";
 import { ArmedButton } from "../components/ArmedButton";
 import { countDaysOutside, type Entries } from "../lib/entries";
-import { HueGrid, HuePicker } from "../components/HuePicker";
+import { HuePicker } from "../components/HuePicker";
 import { PALETTES, applyPalette, unusedHue, usesPalette, type Palette } from "../lib/palettes";
 import { hueOf } from "../lib/hues";
 
@@ -101,10 +101,6 @@ export function CalendarForm({ editing, onSave }: Props) {
             </span>
           </label>
         </fieldset>
-        <fieldset>
-          <legend>Couleur du calendrier</legend>
-          <HueGrid name="hue" value={draft.hue} onChange={(hue) => patch({ hue })} />
-        </fieldset>
         {draft.kind === "number" ? (
           <>
             <label htmlFor="cal-unit">Unité (facultative)</label>
@@ -125,6 +121,14 @@ export function CalendarForm({ editing, onSave }: Props) {
               <option value="1">1 décimale</option>
               <option value="2">2 décimales</option>
             </select>
+            <label htmlFor="cal-step">Pas des boutons + et −</label>
+            <input
+              id="cal-step"
+              inputMode="decimal"
+              autoComplete="off"
+              value={draft.step}
+              onChange={(event) => patch({ step: event.target.value })}
+            />
             <label htmlFor="cal-goal">Objectif quotidien (facultatif)</label>
             <input
               id="cal-goal"

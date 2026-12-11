@@ -1,11 +1,9 @@
-import type { CSSProperties } from "react";
 import type { Calendar } from "../lib/calendars";
 import { hueVars } from "./hueVars";
 import { formatMonth, formatMonthName, monthDays, monthGrid, monthIndex, monthOf, yearMonths, type YearMonth } from "../lib/dates";
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText } from "../lib/entryText";
-import { hueOf } from "../lib/hues";
-import { filledCount, numberLook, yearReference } from "../lib/stats";
+import { filledCount, goalReached, numberLook, yearReference } from "../lib/stats";
 
 interface Props {
   calendar: Calendar;
@@ -30,15 +28,17 @@ export function YearOverview({ calendar, entries, today, year, onOpenMonth }: Pr
   const dayLook = (day: string) => {
     const entry = getEntry(entries, calendar.id, day);
     const hue = entry && entryText(calendar, entry).hue;
-    const look = entry && calendar.kind === "number" ? numberLook(calendar, entry.value as number, reference) : undefined;
+    const number = entry && calendar.kind === "number" ? { calendar, value: entry.value as number } : undefined;
+    const look = number && numberLook(number.calendar, number.value, reference);
+    const reached = number && goalReached(number.calendar, number.value);
     return {
-      className: ["mini-day", day > today && "future", day === today && "today", look && `level-${look.level}`].filter(Boolean).join(" "),
+      className: ["mini-day", day > today && "future", day === today && "today", reached && "reached", look && `level-${look.level}`].filter(Boolean).join(" "),
       style: hue ? { background: hue.color } : look && hueVars(look.hue),
     };
   };
 
   return (
-    <ol className="year-grid" style={{ "--hue": hueOf(calendar.hue).color } as CSSProperties}>
+    <ol className="year-grid">
       {months.map((month) => (
         <li key={month.month}>
           <button
