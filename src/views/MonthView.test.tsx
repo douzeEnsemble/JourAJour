@@ -127,6 +127,27 @@ describe("MonthView — année", () => {
     expect(container.querySelector(".year-grid")).toBeNull();
   });
 
+  it("la clé des petites cases explique le point, le cadre et le pointillé ; sans objectif, pas de point ; absente du mois", async () => {
+    const { container } = setup(water);
+    expect(container.querySelector(".year-key")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Année" }));
+    expect(container.querySelector(".year-key")!.outerHTML).toBe(
+      '<ul class="legend year-key" aria-label="Repères des petites cases"><li><span class="mini-day reached key-mini" aria-hidden="true"></span>objectif atteint</li><li><span class="mini-day today key-mini" aria-hidden="true"></span>aujourd\'hui</li><li><span class="mini-day future key-mini" aria-hidden="true"></span>à venir</li></ul>',
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Mois" }));
+    expect(container.querySelector(".year-key")).toBeNull();
+  });
+
+  it("sans objectif ou pour des couleurs, la clé n'a pas le point", async () => {
+    const view = setup({ ...water, goal: null });
+    await userEvent.click(screen.getByRole("button", { name: "Année" }));
+    expect(view.container.querySelector(".year-key")!.textContent).toBe("aujourd'huià venir");
+    view.unmount();
+    const colours = setup(mood);
+    await userEvent.click(screen.getByRole("button", { name: "Année" }));
+    expect(colours.container.querySelector(".year-key")!.textContent).toBe("aujourd'huià venir");
+  });
+
   it("change d'année sans dépasser le mois courant, et ouvre un mois", async () => {
     setup(mood, { humeur: { "2025-03-01": { value: "bien" } } });
     await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));

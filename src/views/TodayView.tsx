@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { CalendarRow } from "../components/CalendarRow";
 import { DayEditor } from "../components/DayEditor";
 import { navigate } from "../hooks/useHashRoute";
@@ -26,11 +26,14 @@ const UNDO_DELAY = 6000;
 /** Flèches du clavier : jour précédent ou suivant. */
 const ARROW_DAYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
-/** Ce qu'un « Annuler » rétablit : la saisie d'un calendrier un jour donné, avec le texte annoncé. */
+/** Glissement horizontal d'au moins cette distance (px), plus large que haut : jour précédent ou suivant. */
+const SWIPE_MIN = 60;
+
+/** Ce qu'un « Annuler » rétablit : la saisie d'un calendrier un jour donné (rien, s'il n'y en avait pas), avec le texte annoncé. */
 interface Undo {
   calendar: Calendar;
   day: string;
-  previous: Entry;
+  previous: Entry | undefined;
   text: string;
 }
 
@@ -41,6 +44,7 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
   const [editing, setEditing] = useState<Calendar | null>(null);
   const [announce, setAnnounce] = useState("");
   const [undo, setUndo] = useState<Undo | null>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const week = weekOf(day);
 
   // « Annuler » ne reste proposé que quelques secondes (sans proposition, remettre à rien ne change rien).
@@ -49,27 +53,43 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
     return () => clearTimeout(timer);
   }, [undo]);
 
-  // ← et → changent de jour (sans dépasser aujourd'hui), sauf dans un champ, dans la saisie détaillée, ou avec Alt/Ctrl/Cmd (Alt + ← revient en arrière).
+  // Jour précédent ou suivant, sans dépasser aujourd'hui (les jours ISO se trient comme du texte : le plus tôt des deux).
+  const go = (delta: number) => {
+    const next = [addDays(day, delta), today].sort()[0];
+    if (next === day) return;
+    setDay(next);
+    setAnnounce(formatDayLong(next));
+  };
+
+  // ← et → changent de jour, sauf dans un champ, dans la saisie détaillée, ou avec Alt/Ctrl/Cmd (Alt + ← revient en arrière).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const delta = ARROW_DAYS[event.key];
       if (!delta || editing || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target instanceof Element && event.target.closest("input, textarea, select")) return;
-      // Les jours ISO se trient comme du texte : le plus tôt des deux, jamais après aujourd'hui.
-      const next = [addDays(day, delta), today].sort()[0];
-      if (next === day) return;
-      setDay(next);
-      setAnnounce(formatDayLong(next));
+      go(delta);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [day, today, editing]);
+  });
 
-  const save = (calendar: Calendar, entry: Entry | null) => {
+  const onTouchEnd = (event: TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || editing) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    // Glisser vers la gauche avance d'un jour, vers la droite recule.
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dy) < Math.abs(dx) / 2) go(-Math.sign(dx));
+  };
+
+  /** `undoable` : un geste d'un seul coup (saisie détaillée, « Comme la veille »), qui n'a pas d'inverse sous la main. */
+  const save = (calendar: Calendar, entry: Entry | null, undoable = false) => {
     const previous = getEntry(entries, calendar.id, day);
-    // Effacer, ou changer une couleur, n'a pas de geste inverse : on propose d'annuler.
-    if (previous && (entry === null || (calendar.kind === "palette" && entry.value !== previous.value))) {
-      const text = `${calendar.name} : ${entry ? "remplacé" : "effacé"}`;
+    const changed = entry === null || previous?.value !== entry.value || previous.note !== entry.note;
+    // − et + s'annulent l'un l'autre ; changer ou retirer une couleur, ou un geste d'un coup, se proposent à l'annulation.
+    if (changed && (undoable || (previous !== undefined && calendar.kind === "palette"))) {
+      const text = `${calendar.name} : ${entry === null ? "effacé" : previous ? "remplacé" : "enregistré"}`;
       setUndo({ calendar, day, previous, text });
       setAnnounce(text);
     }
@@ -77,7 +97,11 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
   };
 
   return (
-    <main className="page">
+    <main
+      className="page"
+      onTouchStart={(event) => (swipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY })}
+      onTouchEnd={onTouchEnd}
+    >
       <div className="day-head">
         <h1 ref={heading} tabIndex={-1}>
           {day === today ? "Aujourd'hui" : formatDayTitle(day)}
@@ -97,22 +121,25 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
             ›
           </button>
         </div>
-        {day !== today && (
-          <button
-            type="button"
-            className="primary"
-            onClick={() => {
-              setDay(today);
-              // Ouvert par #jour/<jour> : l'adresse revient aussi à aujourd'hui.
-              navigate("");
-              // Le bouton disparaît : le focus va au titre, qui annonce le jour.
-              heading.current!.focus();
-            }}
-          >
-            Revenir à aujourd'hui
-          </button>
-        )}
-        {day === today && <p className="day-date">{formatDayLong(day)}</p>}
+        <p className="day-date">
+          {day === today ? (
+            formatDayLong(day)
+          ) : (
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setDay(today);
+                // Ouvert par #jour/<jour> : l'adresse revient aussi à aujourd'hui.
+                navigate("");
+                // Le bouton disparaît : le focus va au titre, qui annonce le jour.
+                heading.current!.focus();
+              }}
+            >
+              Revenir à aujourd'hui
+            </button>
+          )}
+        </p>
       </div>
       <nav className="week" aria-label="Choisir le jour">
         <ol>
@@ -156,24 +183,17 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
                     entry={getEntry(entries, calendar.id, day)}
                     previous={getEntry(entries, calendar.id, addDays(day, -1))}
                     reference={reference}
-                    onSave={(next) => save(calendar, next)}
+                    onSave={(next, undoable) => save(calendar, next, undoable)}
                     onEdit={() => setEditing(calendar)}
                   />
                 </li>
               );
             })}
           </ul>
-          <p className="hint">
-            « … » ouvre le détail du jour : note et valeurs récentes.<span className="kbd-hint"> ← et → changent de jour ; « + » et « - » ajustent le chiffre sous le focus.</span>
-          </p>
+          <p className="hint kbd-hint">← et → changent de jour ; « + » et « - » ajustent le chiffre sous le focus.</p>
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>
-          <div className="actions">
-            <a className="button" href="#nouveau">
-              Nouveau calendrier
-            </a>
-          </div>
         </>
       )}
       {undo && undo.day === day && (
@@ -182,7 +202,11 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
           <button
             type="button"
             onClick={() => {
-              onEntriesChange(setEntry(entries, undo.calendar.id, undo.day, undo.previous));
+              onEntriesChange(
+                undo.previous
+                  ? setEntry(entries, undo.calendar.id, undo.day, undo.previous)
+                  : clearEntry(entries, undo.calendar.id, undo.day),
+              );
               setAnnounce(`${undo.calendar.name} : rétabli`);
               setUndo(null);
             }}
@@ -198,7 +222,7 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
           entry={getEntry(entries, editing.id, day)}
           suggestions={recentValues(entries, editing.id, SUGGESTIONS)}
           onSave={(entry) => {
-            save(editing, entry);
+            save(editing, entry, true);
             setAnnounce(`${editing.name} : ${entry ? "enregistré" : "effacé"}`);
             setEditing(null);
           }}

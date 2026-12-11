@@ -20,6 +20,18 @@ interface Props {
 /** Le pas de − et +, écrit comme sur la ligne du jour : sans décimale quand il est entier. */
 const stepText = (calendar: NumberCalendar) => formatAmount(calendar.step, Number.isInteger(calendar.step) ? 0 : calendar.decimals);
 
+/** Une valeur hors de l'échelle de couleurs prend la couleur de la tranche extrême : on le dit. */
+function ScaleHint({ calendar, text }: { calendar: NumberCalendar; text: string }) {
+  const { scale } = calendar;
+  const typed = parseAmount(text, calendar.decimals);
+  if (!scale || typed === null || (typed >= scale.min && typed <= scale.max)) return null;
+  return (
+    <p className="hint">
+      Hors de l'échelle de couleurs ({formatAmount(scale.min, calendar.decimals)} à {formatAmount(scale.max, calendar.decimals)}) : la couleur est celle de la tranche la plus proche.
+    </p>
+  );
+}
+
 /** Panneau de saisie d'un jour : valeur selon le type du calendrier, et note facultative. */
 export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onClose }: Props) {
   const panel = useFocusTrap<HTMLDivElement>();
@@ -99,8 +111,10 @@ export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onCl
                   +
                 </button>
               </div>
+              <ScaleHint calendar={calendar} text={text} />
               {suggestions.length > 0 && (
                 <div className="quick" role="group" aria-label="Valeurs récentes">
+                  <span aria-hidden="true">Récentes :</span>
                   {suggestions.map((value) => (
                     <button
                       key={value}

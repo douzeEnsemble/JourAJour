@@ -1,4 +1,4 @@
-import { formatAmount } from "./amount";
+import { formatAmount, unitFor } from "./amount";
 import type { Calendar } from "./calendars";
 import type { Entry } from "./entries";
 import { hueOf, type Hue } from "./hues";
@@ -16,7 +16,7 @@ export interface EntryText {
 export function entryText(calendar: Calendar, entry: Entry): EntryText {
   if (calendar.kind === "number") {
     const amount = formatAmount(entry.value as number, calendar.decimals);
-    return { short: amount, spoken: calendar.unit === "" ? amount : `${amount} ${calendar.unit}`, hue: undefined };
+    return { short: amount, spoken: calendar.unit === "" ? amount : `${amount} ${unitFor(calendar.unit, entry.value as number)}`, hue: undefined };
   }
   const option = calendar.options.find((o) => o.id === entry.value)!;
   return { short: "", spoken: option.label, hue: hueOf(option.hue) };

@@ -132,7 +132,7 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
                   const value = values[c];
                   // Infobulle : le nom du calendrier et ce qui est saisi, la ligne n'ayant pas d'autre légende.
                   const title = `${calendar.name} : ${value ? value.said : "non saisi"}`;
-                  if (!value) return <i key={calendar.id} className="mark" title={title} />;
+                  if (!value) return <i key={calendar.id} className="mark unset" title={title} />;
                   // Le ✓ de l'objectif reste même sans les valeurs : ce n'en est pas une.
                   const shown = showValues ? (value.text.hue ? value.text.spoken : value.text.short) : "";
                   const label = [value.reached ? "✓" : "", shown].filter(Boolean).join(" ");

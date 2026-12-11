@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, parseAmount, shiftAmount } from "./amount";
+import { formatAmount, parseAmount, shiftAmount, unitFor } from "./amount";
+
+describe("unitFor", () => {
+  it("met au singulier jusqu'à 2 exclu : « 0 verre », « 1,5 verre », « 2 verres »", () => {
+    expect(unitFor("verres", 0)).toBe("verre");
+    expect(unitFor("verres", 1)).toBe("verre");
+    expect(unitFor("verres", 1.5)).toBe("verre");
+    expect(unitFor("verres", 1.99)).toBe("verre");
+    expect(unitFor("verres", 2)).toBe("verres");
+    expect(unitFor("verres", 12)).toBe("verres");
+  });
+  it("garde un mot qui ne change pas : « pas », « fois », « jus », une unité sans s, et « s »", () => {
+    for (const unit of ["pas", "fois", "jus", "km", "", "s", "x"]) expect(unitFor(unit, 1)).toBe(unit);
+    expect(unitFor("cafés", 1)).toBe("café");
+    expect(unitFor("kilos", 1)).toBe("kilo");
+    expect(unitFor("verresX", 1)).toBe("verresX");
+  });
+});
 
 describe("parseAmount", () => {
   it("accepte la virgule, le point et les espaces autour", () => {

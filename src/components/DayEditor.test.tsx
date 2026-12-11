@@ -12,6 +12,33 @@ function setup(props: Partial<Parameters<typeof DayEditor>[0]> = {}) {
 }
 
 describe("DayEditor — calendrier chiffré", () => {
+  it("dit quand la valeur sort de l'échelle de couleurs, et pas avant", async () => {
+    setup({ calendar: { ...water, scale: { palette: "feu", min: 0, max: 9 } }, entry: { value: 9 } });
+    const field = screen.getByLabelText("Valeur (verres)");
+    const hint = () => document.querySelector(".hint")?.textContent;
+    expect(hint()).toBeUndefined();
+    await userEvent.type(field, "0");
+    expect(hint()).toBe("Hors de l'échelle de couleurs (0 à 9) : la couleur est celle de la tranche la plus proche.");
+    await userEvent.clear(field);
+    await userEvent.type(field, "0");
+    expect(hint()).toBeUndefined();
+    await userEvent.clear(field);
+    expect(hint()).toBeUndefined();
+  });
+
+  it("une valeur sous le minimum de l'échelle est aussi signalée ; sans échelle, jamais", async () => {
+    const view = setup({ calendar: { ...water, scale: { palette: "feu", min: 2, max: 9 } }, entry: { value: 1 } });
+    expect(document.querySelector(".hint")!.textContent).toContain("(2 à 9)");
+    const field = screen.getByLabelText("Valeur (verres)");
+    await userEvent.clear(field);
+    expect(document.querySelector(".hint")).toBeNull();
+    await userEvent.type(field, "2");
+    expect(document.querySelector(".hint")).toBeNull();
+    view.unmount();
+    setup({ entry: { value: 100 } });
+    expect(document.querySelector(".hint")).toBeNull();
+  });
+
   it("− et + réécrivent le champ du pas du calendrier, sans descendre sous 0 ni partir d'un texte invalide", async () => {
     setup({ calendar: { ...water, decimals: 1, step: 0.5 }, entry: { value: 1 } });
     const field = screen.getByLabelText<HTMLInputElement>("Valeur (verres)");
@@ -46,7 +73,7 @@ describe("DayEditor — calendrier chiffré", () => {
   it("propose les valeurs récentes : un appui remplit le champ, la valeur courante est enfoncée", async () => {
     const { container } = setup({ suggestions: [3, 6.5], calendar: { ...water, decimals: 1 }, entry: { value: 3 } });
     expect(container.querySelector(".quick")!.outerHTML).toBe(
-      '<div class="quick" role="group" aria-label="Valeurs récentes"><button type="button" class="chip" aria-pressed="true">3,0</button><button type="button" class="chip" aria-pressed="false">6,5</button></div>',
+      '<div class="quick" role="group" aria-label="Valeurs récentes"><span aria-hidden="true">Récentes :</span><button type="button" class="chip" aria-pressed="true">3,0</button><button type="button" class="chip" aria-pressed="false">6,5</button></div>',
     );
     await userEvent.click(screen.getByRole("button", { name: "6,5" }));
     expect(screen.getByLabelText<HTMLInputElement>("Valeur (verres)").value).toBe("6,5");
