@@ -5,10 +5,14 @@ import type { Calendar, NumberCalendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthGrid, monthIndex, monthOf, shiftMonth, type YearMonth } from "../lib/dates";
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText, type EntryText } from "../lib/entryText";
-import { goalReached, numberLook, yearReference } from "../lib/stats";
+import { entryReachesGoal, numberLook, yearReference } from "../lib/stats";
 
-/** Aspect d'une valeur : sa classe (`tone-N` ou `filled`), ses variables de teinte, et l'encre d'une couleur choisie. */
-interface ValueLook {
+/** La valeur d'un calendrier un jour donné : son texte, son objectif, et son aspect (classe `tone-N` ou `filled`, variables de teinte, encre d'une couleur choisie). */
+interface DayValue {
+  text: EntryText;
+  reached: boolean;
+  /** Ce que lisent à voix haute les infobulles et les lecteurs d'écran. */
+  said: string;
   className: string;
   style: CSSProperties;
   ink?: string;
@@ -42,28 +46,26 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
   // Une référence par calendrier, sur l'année du mois affiché : les mêmes teintes que dans sa vue mois.
   const references = calendars.map((calendar) => yearReference(calendar, entries, month.year));
 
-  /** Ce que chaque calendrier a pour un jour : texte, objectif atteint, et ce qui s'en dit à voix haute. */
+  /** Ce que chaque calendrier a pour un jour (`undefined` sans saisie), et ce qui s'en dit à voix haute. */
   const describeDay = (day: string) => {
-    const texts = calendars.map((calendar) => {
+    const values = calendars.map((calendar, c): DayValue | undefined => {
       const entry = getEntry(entries, calendar.id, day);
-      return entry && entryText(calendar, entry);
+      if (!entry) return undefined;
+      const text = entryText(calendar, entry);
+      // Objectif atteint (chiffres seulement) : un ✓ devant le chiffre, et dit à voix haute.
+      const reached = entryReachesGoal(calendar, entry);
+      const said = `${text.spoken}${reached ? ", objectif atteint" : ""}`;
+      // L'aspect de la valeur, le même dans la case et dans le panneau : une couleur choisie,
+      // ou le chiffre sur la teinte du calendrier.
+      if (text.hue) return { text, reached, said, className: "filled", style: { background: text.hue.color }, ink: text.hue.ink };
+      const { level, hue } = numberLook(calendar as NumberCalendar, entry.value as number, references[c]);
+      return { text, reached, said, className: `tone-${level}`, style: hueVars(hue) };
     });
-    // Objectif atteint (chiffres seulement) : un ✓ devant le chiffre, et dit à voix haute.
-    const reached = calendars.map(
-      (calendar, c) => calendar.kind === "number" && texts[c] !== undefined && goalReached(calendar, getEntry(entries, calendar.id, day)!.value as number),
-    );
-    const spokenOf = texts.map((text, c) => (text ? `${text.spoken}${reached[c] ? ", objectif atteint" : ""}` : ""));
-    const spoken = calendars.flatMap((calendar, c) => (texts[c] ? [`${calendar.name} ${spokenOf[c]}`] : []));
-    // L'aspect de chaque valeur, le même dans la case et dans le panneau : une couleur choisie,
-    // ou le chiffre sur la teinte du calendrier.
-    const looks = calendars.map((calendar, c): ValueLook | undefined => {
-      const text = texts[c];
-      if (!text) return undefined;
-      if (text.hue) return { className: "filled", style: { background: text.hue.color }, ink: text.hue.ink };
-      const { level, hue } = numberLook(calendar as NumberCalendar, getEntry(entries, calendar.id, day)!.value as number, references[c]);
-      return { className: `tone-${level}`, style: hueVars(hue) };
+    const spoken = calendars.flatMap((calendar, c) => {
+      const value = values[c];
+      return value ? [`${calendar.name} ${value.said}`] : [];
     });
-    return { texts, reached, spokenOf, spoken, looks };
+    return { values, spoken };
   };
 
   return (
@@ -101,25 +103,24 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
         {monthGrid(month).map((day, i) => {
           // Clé par position : la grille est positionnelle, cases vides comprises.
           if (day === null) return <li key={i} aria-hidden="true" />;
-          const { texts, reached, spokenOf, spoken, looks } = describeDay(day);
+          const { values, spoken } = describeDay(day);
           const content = (
             <>
               <span aria-hidden="true">{dayNumber(day)}</span>
               <span className="marks" aria-hidden="true">
                 {calendars.map((calendar, c) => {
-                  const text = texts[c];
+                  const value = values[c];
                   // Infobulle : le nom du calendrier et ce qui est saisi, la ligne n'ayant pas d'autre légende.
-                  const title = `${calendar.name} : ${text ? spokenOf[c] : "non saisi"}`;
-                  const look = looks[c];
-                  if (!text || !look) return <i key={calendar.id} className="mark" title={title} />;
+                  const title = `${calendar.name} : ${value ? value.said : "non saisi"}`;
+                  if (!value) return <i key={calendar.id} className="mark" title={title} />;
                   // Le ✓ de l'objectif reste même sans les valeurs : ce n'en est pas une.
-                  const shown = showValues ? (text.hue ? text.spoken : text.short) : "";
-                  const label = [reached[c] ? "✓" : "", shown].filter(Boolean).join(" ");
+                  const shown = showValues ? (value.text.hue ? value.text.spoken : value.text.short) : "";
+                  const label = [value.reached ? "✓" : "", shown].filter(Boolean).join(" ");
                   return (
                     <i
                       key={calendar.id}
-                      className={`mark ${look.className}`}
-                      style={look.ink && shown ? { ...look.style, color: look.ink } : look.style}
+                      className={`mark ${value.className}`}
+                      style={value.ink && shown ? { ...value.style, color: value.ink } : value.style}
                       title={title}
                     >
                       {label}
@@ -153,7 +154,7 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
         })}
       </ol>
       <div aria-live="polite">
-        {selected && <DayPanel day={selected} calendars={calendars} describe={describeDay(selected)} onClose={() => setSelected(null)} />}
+        {selected && <DayPanel day={selected} calendars={calendars} values={describeDay(selected).values} onClose={() => setSelected(null)} />}
       </div>
     </main>
   );
@@ -163,33 +164,31 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
 function DayPanel({
   day,
   calendars,
-  describe,
+  values,
   onClose,
 }: {
   day: string;
   calendars: Calendar[];
-  describe: { texts: (EntryText | undefined)[]; reached: boolean[]; looks: (ValueLook | undefined)[] };
+  values: (DayValue | undefined)[];
   onClose: () => void;
 }) {
-  const { texts, reached, looks } = describe;
   return (
     <section className="day-panel" aria-label={`Détail du ${formatDayLong(day)}`}>
       <h3>{formatDayLong(day)}</h3>
       <ul>
         {calendars.map((calendar, c) => {
-          const text = texts[c];
-          const look = looks[c];
+          const value = values[c];
           return (
             <li key={calendar.id}>
               {`${calendar.name} : `}
-              {text && look ? (
-                <span className={`value ${look.className}`} style={look.ink ? { ...look.style, color: look.ink } : look.style}>
-                  {text.spoken}
+              {value ? (
+                <span className={`value ${value.className}`} style={value.ink ? { ...value.style, color: value.ink } : value.style}>
+                  {value.text.spoken}
                 </span>
               ) : (
                 "non saisi"
               )}
-              {reached[c] && " ✓ objectif atteint"}
+              {value?.reached && " ✓ objectif atteint"}
             </li>
           );
         })}

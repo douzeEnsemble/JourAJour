@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUES, hueOf, isHueId } from "./hues";
+import { HUES, NEUTRAL_HUE, hueOf, isHueId } from "./hues";
 
 // Contraste WCAG 2 entre deux couleurs « #rrggbb ».
 function luminance(hex: string): number {
@@ -52,5 +52,12 @@ describe("hues", () => {
     expect(isHueId("jaune")).toBe(true);
     expect(isHueId("Jaune")).toBe(false);
     expect(isHueId(3)).toBe(false);
+  });
+});
+
+describe("NEUTRAL_HUE", () => {
+  it("est l'ardoise, une teinte qui existe", () => {
+    expect(NEUTRAL_HUE).toBe("ardoise");
+    expect(isHueId(NEUTRAL_HUE)).toBe(true);
   });
 });
