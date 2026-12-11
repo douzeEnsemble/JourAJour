@@ -1,4 +1,4 @@
-import { formatAmount, shiftAmount } from "../lib/amount";
+import { formatAmount, shiftAmount, unitFor } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
@@ -14,7 +14,8 @@ interface Props {
   /** Échelle des intensités d'un chiffre (`yearReference`), pour colorer la valeur. */
   reference: LevelScale;
   /** Nouvelle saisie du jour, ou `null` pour l'effacer. */
-  onSave: (entry: Entry | null) => void;
+  /** `undoable` : un geste d'un coup, que l'écran propose d'annuler. */
+  onSave: (entry: Entry | null, undoable?: boolean) => void;
   onEdit: () => void;
 }
 
@@ -28,16 +29,21 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
             <a href={`#calendrier/${calendar.id}`}>{calendar.name}</a>
           </h2>
           <button type="button" className="more" aria-label={`Détails et note de ${calendar.name}`} title="Détails et note" onClick={onEdit}>
-            …
+            Détails
           </button>
         </div>
         {calendar.kind === "number" && <Goal calendar={calendar} entry={entry} />}
-        {calendar.kind === "palette" && <Chosen calendar={calendar} entry={entry} />}
+        {calendar.kind === "number" && entry === undefined && previous !== undefined && (
+          <button type="button" className="same" onClick={() => onSave({ value: previous.value }, true)}>
+            Comme la veille ({formatAmount(previous.value as number, calendar.decimals)}
+            {calendar.unit !== "" && ` ${unitFor(calendar.unit, previous.value as number)}`})
+          </button>
+        )}
         {entry?.note && <p className="note">{entry.note}</p>}
       </div>
       <div className="row-control">
         {calendar.kind === "number" ? (
-          <NumberInput calendar={calendar} entry={entry} previous={previous} reference={reference} onSave={onSave} />
+          <NumberInput calendar={calendar} entry={entry} reference={reference} onSave={onSave} />
         ) : (
           <div className="dots" role="group" aria-label={`Couleur du jour pour ${calendar.name}`}>
             {calendar.options.map((option) => {
@@ -52,7 +58,7 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
                   onClick={() => onSave(pressed ? null : { ...entry, value: option.id })}
                 >
                   <span className="swatch" style={{ background: hueOf(option.hue).color }} aria-hidden="true" />
-                  <span className="sr-only">{option.label}</span>
+                  <span className="dot-label">{option.label}</span>
                 </button>
               );
             })}
@@ -66,13 +72,11 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
 function NumberInput({
   calendar,
   entry,
-  previous,
   reference,
   onSave,
 }: {
   calendar: Extract<Calendar, { kind: "number" }>;
   entry: Entry | undefined;
-  previous: Entry | undefined;
   reference: LevelScale;
   onSave: (entry: Entry) => void;
 }) {
@@ -84,7 +88,6 @@ function NumberInput({
   const reached = entry !== undefined && goalReached(calendar, value);
   const look = entry && numberLook(calendar, value, reference);
   return (
-    <>
     <div
       className="stepper"
       onKeyDown={(event) => {
@@ -104,7 +107,7 @@ function NumberInput({
         </button>
         <span className={look ? `amount tone-${look.level}` : "amount"} style={look && hueVars(look.hue)}>
           {entry ? formatAmount(value, calendar.decimals) : "—"}
-          {calendar.unit !== "" && <span className="unit"> {calendar.unit}</span>}
+          {calendar.unit !== "" && <span className="unit"> {unitFor(calendar.unit, value)}</span>}
           {reached && (
             <span className="amount-check" aria-hidden="true">
               {" "}
@@ -121,13 +124,6 @@ function NumberInput({
           +
         </button>
     </div>
-    {entry === undefined && previous !== undefined && (
-      <button type="button" className="same" onClick={() => onSave({ value: previous.value })}>
-        Comme hier ({formatAmount(previous.value as number, calendar.decimals)}
-        {calendar.unit !== "" && ` ${calendar.unit}`})
-      </button>
-    )}
-    </>
   );
 }
 
@@ -142,10 +138,4 @@ function Goal({ calendar, entry }: { calendar: Extract<Calendar, { kind: "number
       {entry !== undefined && (meetsGoal(goal, atMost, entry.value as number) ? " · atteint" : atMost && " · dépassé")}
     </p>
   );
-}
-
-/** La couleur choisie du jour, nommée sous le nom du calendrier : les pastilles seules ne disent pas laquelle est laquelle. */
-function Chosen({ calendar, entry }: { calendar: Extract<Calendar, { kind: "palette" }>; entry: Entry | undefined }) {
-  const option = calendar.options.find((candidate) => candidate.id === entry?.value);
-  return option ? <p className="goal">{option.label}</p> : null;
 }

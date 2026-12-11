@@ -112,6 +112,23 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
       ) : (
         <MonthGrid calendar={calendar} entries={entries} today={today} month={month} onPick={setEditing} />
       )}
+      {yearly && (
+        <ul className="legend year-key" aria-label="Repères des petites cases">
+          {calendar.kind === "number" && calendar.goal !== null && (
+            <li>
+              <span className="mini-day reached key-mini" aria-hidden="true" />
+              objectif atteint
+            </li>
+          )}
+          <li>
+            <span className="mini-day today key-mini" aria-hidden="true" />
+            aujourd'hui
+          </li>
+          <li>
+            <span className="mini-day future key-mini" aria-hidden="true" />à venir
+          </li>
+        </ul>
+      )}
       {calendar.kind === "number" ? (
         <>
           <NumberSummary calendar={calendar} entries={entries} days={days} />

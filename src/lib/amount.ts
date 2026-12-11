@@ -12,6 +12,11 @@ export function parseAmount(text: string, decimals: Decimals): number | null {
 }
 
 /** « 11 240 », « 7,5 » : écriture française, décimales du calendrier. */
+/** L'unité accordée au nombre : « 1 verre », « 1,5 verre », « 2 verres » (l'unité se saisit au pluriel ; « pas », « fois », « jus » ne changent pas). */
+export function unitFor(unit: string, value: number): string {
+  return Math.abs(value) < 2 ? unit.replace(/([^aiu])s$/, "$1") : unit;
+}
+
 export function formatAmount(value: number, decimals: Decimals): string {
   return value.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }

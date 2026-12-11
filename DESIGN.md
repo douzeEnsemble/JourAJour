@@ -191,7 +191,7 @@ Vingt-deux teintes prédéfinies (Rouge, Framboise, Rose, Corail, Orange, Ambre,
 
 ## Layout
 
-Une colonne centrée de 40 rem maximum, marges de 1 rem (au moins 1,5 rem en haut), qui respectent les zones sûres. Pensée d'abord pour le téléphone : reflow à 320 px avec texte agrandi. Les lignes de la vue Jour passent la saisie sous le nom quand la place manque. Grilles de 7 colonnes pour les mois (écart de 0,25 rem), grille automatique de mini-mois de 8,5 rem minimum pour l'année. Rythme d'espacement : 0,25, 0,5, 0,75, 1, 1,5 rem. La barre d'onglets est fixée en bas (3,5 rem) ; le corps réserve sa hauteur.
+Une colonne centrée de 40 rem maximum, choix assumé (pensée pour le téléphone) : sur grand écran la page reste une colonne, sans second volet, et la barre d'onglets s'aligne dessus, marges de 1 rem (au moins 1,5 rem en haut), qui respectent les zones sûres. Pensée d'abord pour le téléphone : reflow à 320 px avec texte agrandi. Les lignes de la vue Jour passent la saisie sous le nom quand la place manque. Grilles de 7 colonnes pour les mois (écart de 0,25 rem), grille automatique de mini-mois de 8,5 rem minimum pour l'année. Rythme d'espacement : 0,25, 0,5, 0,75, 1, 1,5 rem. La barre d'onglets est fixée en bas (3,5 rem) ; le corps réserve sa hauteur.
 
 ## Elevation & Depth
 
@@ -216,19 +216,19 @@ Des coins doucement arrondis (0,5 à 0,75 rem ; 0,75 rem pour les cartes, 1,2 re
 Sobres, de 2,75 rem de haut au moins, bordure fine. **Standard :** fond papier, bordure filet, coins de 0,6 rem. **Principal :** fond indigo, texte blanc, graisse 600. **Lien :** souligné, sans bordure. **Danger :** texte et bordure rouges ; « armé » après un premier clic, fond plein (second clic dans les 3 s). Désactivé : opacité 0,45. Focus : anneau indigo de 3 px, décalé de 2 px.
 
 ### Calendar Row (vue Jour)
-Une carte par calendrier (surface, filet, ombre de niveau 1). Nom suivi d'un chevron « › » (il mène au mois) et bouton « … » bordé de 44 px (détails et note) ; objectif ou couleur choisie sous le nom. Saisie à droite : − valeur + pour un chiffre, avec « Comme hier (6 verres) » tant que le jour est vide ; pastilles de couleur (1,6 rem, la choisie cerclée d'un double anneau) pour une légende. La liste de l'onglet Calendriers reprend la même carte.
+Une carte par calendrier (surface, filet, ombre de niveau 1). Nom suivi d'un chevron « › » (il mène au mois) et du mot « Détails » souligné, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place. Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée et son nom en gras. La liste de l'onglet Calendriers reprend la même carte.
 
 ### Month Cell
 Case de 2,9 rem, fond surface, jour en haut à gauche et valeur en bas à droite. Remplie : bordure indigo de 2 px. Aujourd'hui : contour encre de 2 px. Objectif atteint : repère ✓ en haut à droite, à l'encre de la case.
 
 ### Year Mini-Month
-Petite carte (fond surface, 0,75 rem) avec son titre et sa grille de jours de 2 px d'écart. Intensité `level-1` à `level-4` ; un point au centre marque un objectif atteint ; un jour futur est en pointillé.
+Petite carte (fond surface, 0,75 rem), toutes de la même hauteur (six rangées), avec son titre et sa grille de jours de 2 px d'écart. Une clé sous la grille nomme les repères : point (objectif atteint), cadre (aujourd'hui), pointillé (à venir). Intensité `level-1` à `level-4` ; un point au centre marque un objectif atteint ; un jour futur est en pointillé.
 
 ### Stats Band
 Bande de chiffres clés dans un cadre arrondi (0,75 rem) sur fond de surface, cellules qui grandissent pour remplir leur ligne et séparées par des filets de 1 px (aucun trou ni trait orphelin quand la bande passe à la ligne). Valeur 1,2 rem en gras, libellé gris. Sous un chiffre à échelle de couleurs, une clé : une ligne par teinte avec les valeurs qu'elle couvre.
 
 ### Navigation
-Barre d'onglets fixe en bas (Jour, Calendriers, Ensemble), alignée sur la colonne sur grand écran : onglet courant en indigo, gras, avec un filet de 3 px au-dessus. Bascule Mois / Année en segments dans un cadre surface. Semaine : sept jours en bande sur toute la largeur, le jour choisi en encre pleine ; les flèches de semaine sont dans l'en-tête, à côté du titre.
+Barre d'onglets fixe en bas (Jour, Calendriers, Ensemble), alignée sur la colonne sur grand écran : onglet courant en indigo, gras, avec un filet de 3 px au-dessus. Bascule Mois / Année en segments dans un cadre surface. Semaine : sept jours en bande sur toute la largeur, le jour choisi en encre pleine ; les flèches de semaine sont dans l'en-tête, à côté du titre. Sur un jour passé, « Revenir à aujourd'hui » est un lien sur la ligne de la date, qui garde sa hauteur : rien ne bouge. Glisser à gauche ou à droite change de jour.
 
 ### Inputs
 2,75 rem de haut, bordure grise (`--muted`), coins de 0,5 rem. Choix de type de valeur en cartes (la cochée : bordure indigo de 2 px et fond indigo à 8 %).
@@ -240,7 +240,7 @@ Feuille en bas d'écran (jusqu'à 32 rem), coins hauts de 1,2 rem, qui se ferme 
 Bloc replié (`details`, cadre de 0,75 rem, résumé de 44 px) du formulaire d'un chiffre : précision, pas, couleurs. Il s'ouvre seul si une valeur n'est pas celle par défaut ou si une erreur s'y cache.
 
 ### Undo Toast
-Bandeau d'encre posé au-dessus des onglets après un effacement (« Humeur : effacé », bouton « Annuler »), 6 secondes, propre au jour affiché.
+Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la main : effacement, couleur remplacée, saisie détaillée, « Comme la veille » (« Humeur : effacé », bouton « Annuler »). 6 secondes, propre au jour affiché. − et + ne le demandent pas : ils s'annulent l'un l'autre.
 
 ## Do's and Don'ts
 

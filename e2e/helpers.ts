@@ -7,8 +7,12 @@ export async function gotoFresh(page: Page) {
   await page.goto('/')
 }
 
-function openForm(page: Page) {
-  return page.getByRole('link', { name: /Créer un calendrier|Nouveau calendrier/ }).click()
+/** Ouvre le formulaire : « Créer un calendrier » sur l'accueil vide, sinon « Nouveau calendrier » de l'onglet Calendriers. */
+async function openForm(page: Page) {
+  if (!(await page.getByRole('link', { name: 'Créer un calendrier' }).isVisible())) {
+    await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Calendriers' }).click()
+  }
+  await page.getByRole('link', { name: /Créer un calendrier|Nouveau calendrier/ }).click()
 }
 
 /** Crée un calendrier chiffré depuis l'accueil et revient à « Aujourd'hui ». */

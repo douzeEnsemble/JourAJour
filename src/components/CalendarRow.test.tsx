@@ -14,17 +14,17 @@ function setup(props: Partial<Parameters<typeof CalendarRow>[0]> = {}) {
 describe("CalendarRow — chiffre", () => {
   it("sans saisie : tiret, objectif, retrait impossible", () => {
     const { container } = setup();
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">…</button></div><p class="goal">Objectif : 8</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount">—<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : 8</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount">—<span class="unit"> verre</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
   });
 
   it("objectif atteint, avec note", () => {
     const { container } = setup({ entry: { value: 8, note: "chaud" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">…</button></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-4" style="--hue: #37474f; --hue-ink: #ffffff;">8<span class="unit"> verres</span><span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : 8 · atteint</p><p class="note">chaud</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-4" style="--hue: #37474f; --hue-ink: #ffffff;">8<span class="unit"> verres</span><span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
   });
 
   it("sans unité ni objectif, avec décimales", () => {
     const { container } = setup({ calendar: sleep, entry: { value: 7.5 } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="more" aria-label="Détails et note de Sommeil" title="Détails et note">…</button></div></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount tone-4" style="--hue: #37474f; --hue-ink: #ffffff;">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/sommeil">Sommeil</a></h2><button type="button" class="more" aria-label="Détails et note de Sommeil" title="Détails et note">Détails</button></div></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Sommeil">−</button><span class="amount tone-4" style="--hue: #37474f; --hue-ink: #ffffff;">7,5</span><button type="button" class="step" aria-label="Ajouter 1 à Sommeil">+</button></div></div>"`);
   });
 
   it("un objectif de 0 n'est atteint qu'une fois le jour saisi", () => {
@@ -40,7 +40,7 @@ describe("CalendarRow — chiffre", () => {
     const first = setup({ calendar: cigarettes, reference: scale });
     expect(goal()).toBe("Objectif : au plus 0");
     first.rerender(<CalendarRow calendar={cigarettes} entry={{ value: 0 }} previous={undefined} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
-    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">…</button></div><p class="goal">Objectif : au plus 0 · atteint</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1" style="--hue: #37474f; --hue-ink: #ffffff;">0<span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
+    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : au plus 0 · atteint</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1" style="--hue: #37474f; --hue-ink: #ffffff;">0<span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
     first.rerender(<CalendarRow calendar={cigarettes} entry={{ value: 3 }} previous={undefined} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(goal()).toBe("Objectif : au plus 0 · dépassé");
     expect(document.querySelector(".amount")!.className).toBe("amount tone-4");
@@ -49,7 +49,7 @@ describe("CalendarRow — chiffre", () => {
   it("sur une échelle de palette, le chiffre prend la teinte pleine de sa tranche", () => {
     setup({ calendar: { ...water, scale: { palette: "feu", min: 0, max: 9 } }, entry: { value: 0 } });
     expect(document.querySelector(".amount")!.outerHTML).toBe(
-      '<span class="amount tone-4" style="--hue: #2e7d32; --hue-ink: #ffffff;">0<span class="unit"> verres</span></span>',
+      '<span class="amount tone-4" style="--hue: #2e7d32; --hue-ink: #ffffff;">0<span class="unit"> verre</span></span>',
     );
   });
 
@@ -138,7 +138,7 @@ describe("CalendarRow — couleurs", () => {
 
   it("affiche la légende, la couleur du jour enfoncée", () => {
     const { container } = setup({ calendar: mood, entry: { value: "bof" } });
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="more" aria-label="Détails et note de Humeur" title="Détails et note">…</button></div><p class="goal">Bof</p></div><div class="row-control"><div class="dots" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="dot-choice" aria-pressed="false" title="Bien"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span><span class="sr-only">Bien</span></button><button type="button" class="dot-choice" aria-pressed="true" title="Bof"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span><span class="sr-only">Bof</span></button></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="more" aria-label="Détails et note de Humeur" title="Détails et note">Détails</button></div></div><div class="row-control"><div class="dots" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="dot-choice" aria-pressed="false" title="Bien"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span><span class="dot-label">Bien</span></button><button type="button" class="dot-choice" aria-pressed="true" title="Bof"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span><span class="dot-label">Bof</span></button></div></div>"`);
   });
 
   it("choisit une couleur en gardant la note, et rappuyer l'efface", async () => {
@@ -157,19 +157,27 @@ describe("CalendarRow — couleurs", () => {
 });
 
 describe("CalendarRow — reprendre la veille", () => {
-  const same = () => screen.queryByRole("button", { name: /^Comme hier/ });
+  const same = () => screen.queryByRole("button", { name: /^Comme la veille/ });
 
   it("un jour vide propose la valeur de la veille, avec son unité, et la saisit d'un geste", async () => {
     const { onSave } = setup({ previous: { value: 6, note: "chaud" } });
-    expect(same()!.textContent).toBe("Comme hier (6 verres)");
+    expect(same()!.textContent).toBe("Comme la veille (6 verres)");
     expect(same()!.className).toBe("same");
     await userEvent.click(same()!);
-    expect(onSave).toHaveBeenCalledExactlyOnceWith({ value: 6 });
+    expect(onSave).toHaveBeenCalledExactlyOnceWith({ value: 6 }, true);
+  });
+
+  it("accorde l'unité de la veille : « 1 verre », « 2 verres »", () => {
+    const view = setup({ previous: { value: 1 } });
+    expect(same()!.textContent).toBe("Comme la veille (1 verre)");
+    view.unmount();
+    setup({ previous: { value: 2 } });
+    expect(same()!.textContent).toBe("Comme la veille (2 verres)");
   });
 
   it("sans unité, la valeur seule, au nombre de décimales du calendrier", () => {
     setup({ calendar: sleep, previous: { value: 7.5 } });
-    expect(same()!.textContent).toBe("Comme hier (7,5)");
+    expect(same()!.textContent).toBe("Comme la veille (7,5)");
   });
 
   it("rien à proposer sans veille, ni une fois le jour saisi, ni pour des couleurs", () => {
@@ -183,10 +191,13 @@ describe("CalendarRow — reprendre la veille", () => {
 });
 
 describe("CalendarRow — couleur choisie", () => {
-  it("nomme la couleur du jour sous le nom du calendrier, et rien sans choix", () => {
+  it("chaque pastille porte son nom en toutes lettres, la choisie le porte en gras et enfoncée", () => {
     const view = setup({ calendar: mood });
     expect(document.querySelector(".row-name .goal")).toBeNull();
+    expect([...document.querySelectorAll(".dot-label")].map((label) => label.textContent)).toEqual(["Bien", "Bof"]);
+    expect(document.querySelector("[aria-pressed=true]")).toBeNull();
     view.rerender(<CalendarRow calendar={mood} entry={{ value: "bof" }} previous={undefined} reference={{ limit: null, top: 0 }} onSave={vi.fn()} onEdit={vi.fn()} />);
-    expect(document.querySelector(".row-name .goal")!.outerHTML).toBe('<p class="goal">Bof</p>');
+    expect(document.querySelector(".row-name .goal")).toBeNull();
+    expect(screen.getByRole("button", { name: "Bof" }).getAttribute("aria-pressed")).toBe("true");
   });
 });
