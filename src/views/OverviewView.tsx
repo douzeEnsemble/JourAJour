@@ -1,11 +1,12 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { hueVars } from "../components/hueVars";
 import { useViewHeading } from "../hooks/useViewHeading";
 import type { Calendar, NumberCalendar } from "../lib/calendars";
 import { WEEKDAY_INITIALS, dayNumber, formatDayLong, formatMonth, monthGrid, monthIndex, monthOf, shiftMonth, type YearMonth } from "../lib/dates";
 import { getEntry, type Entries } from "../lib/entries";
 import { entryText, type EntryText } from "../lib/entryText";
-import { entryReachesGoal, numberLook, yearReference } from "../lib/stats";
+import { hueOf } from "../lib/hues";
+import { entryReachesGoal, legendHues, numberLook, yearReference } from "../lib/stats";
 
 /** La valeur d'un calendrier un jour donné : son texte, son objectif, et son aspect (classe `tone-N` ou `filled`, variables de teinte, encre d'une couleur choisie). */
 interface DayValue {
@@ -90,6 +91,25 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
           ›
         </button>
       </div>
+      {calendars.length > 0 && (
+        <>
+          <p className="hint" id="overview-key-hint">
+            Dans chaque case, de haut en bas :
+          </p>
+          <ol className="overview-key" aria-labelledby="overview-key-hint">
+            {calendars.map((calendar) => (
+              <li key={calendar.id}>
+                <span className="key-swatch" aria-hidden="true">
+                  {legendHues(calendar).map((hue, i) => (
+                    <i key={i} style={{ background: hueOf(hue).color }} />
+                  ))}
+                </span>
+                {calendar.name}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       <label className="choice">
         <input type="checkbox" checked={showValues} onChange={(event) => onShowValuesChange(event.target.checked)} />
         <span>Afficher les valeurs</span>
@@ -172,8 +192,13 @@ function DayPanel({
   values: (DayValue | undefined)[];
   onClose: () => void;
 }) {
+  // Le panneau s'ouvre sous la grille : l'amener à l'écran (au-dessus de la barre d'onglets, voir `scroll-margin`).
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current!.scrollIntoView({ block: "nearest" });
+  }, [day]);
   return (
-    <section className="day-panel" aria-label={`Détail du ${formatDayLong(day)}`}>
+    <section ref={panel} className="day-panel" aria-label={`Détail du ${formatDayLong(day)}`}>
       <h3>{formatDayLong(day)}</h3>
       <ul>
         {calendars.map((calendar, c) => {

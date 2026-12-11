@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NumberCalendar, PaletteCalendar } from "./calendars";
-import { entryReachesGoal, valueLook, filledCount, goalReached, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
+import { legendHues, entryReachesGoal, valueLook, filledCount, goalReached, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
 
 const steps: NumberCalendar = { id: "pas", name: "Pas", createdAt: "", kind: "number", unit: "pas", decimals: 0, step: 1, goal: 8000, atMost: false, scale: null };
 const days = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
@@ -68,6 +68,15 @@ describe("numberLook", () => {
     const scale = { limit: null, top: 8000 };
     expect(numberLook(steps, 4000, scale)).toEqual({ level: 2, hue: "ardoise" });
     expect(numberLook({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } }, 4000, scale)).toEqual({ level: 4, hue: "jaune" });
+  });
+});
+
+describe("legendHues", () => {
+  it("la légende d'un calendrier en couleurs, la palette d'une échelle, ou l'ardoise d'un chiffre sans échelle", () => {
+    const mood: PaletteCalendar = { id: "humeur", name: "Humeur", createdAt: "", kind: "palette", options: [{ id: "a", label: "A", hue: "vert" }, { id: "b", label: "B", hue: "rouge" }] };
+    expect(legendHues(mood)).toEqual(["vert", "rouge"]);
+    expect(legendHues({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } })).toEqual(["vert", "jaune", "rouge"]);
+    expect(legendHues(steps)).toEqual(["ardoise"]);
   });
 });
 

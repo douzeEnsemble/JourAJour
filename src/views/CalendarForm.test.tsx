@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_DRAFT, draftOf, type Calendar } from "../lib/calendars";
-import { mood, water } from "../test/fixtures";
+import { mood, sleep, water } from "../test/fixtures";
 import type { Entries } from "../lib/entries";
 import { CalendarForm } from "./CalendarForm";
 
@@ -15,7 +15,7 @@ function setup() {
 describe("CalendarForm", () => {
   it("affiche le formulaire d'un calendrier chiffré", () => {
     const { container } = setup();
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page"><h1 tabindex="-1">Nouveau calendrier</h1><form class="form" novalidate=""><label for="cal-name">Nom</label><input id="cal-name" autocomplete="off" maxlength="40" value=""><fieldset><legend>Type de valeur</legend><label class="choice"><input type="radio" checked="" name="kind"><span><b>Chiffre</b> 6 verres, 7,5 heures, 11 240 pas</span></label><label class="choice"><input type="radio" name="kind"><span><b>Couleurs</b> une couleur par jour, avec votre légende</span></label></fieldset><label for="cal-unit">Unité (facultative)</label><input id="cal-unit" autocomplete="off" maxlength="15" value=""><label for="cal-decimals">Précision</label><select id="cal-decimals"><option value="0">Nombres entiers</option><option value="1">1 décimale</option><option value="2">2 décimales</option></select><label for="cal-step">Pas des boutons + et −</label><input id="cal-step" inputmode="decimal" autocomplete="off" value="1"><label for="cal-goal">Objectif quotidien (facultatif)</label><input id="cal-goal" inputmode="decimal" autocomplete="off" value=""><label class="choice"><input type="checkbox"><span>Objectif à ne pas dépasser (moins, c'est mieux)</span></label><fieldset><legend>Couleurs selon la valeur (facultatif)</legend><p class="hint">Sans palette, le chiffre prend la teinte du calendrier, plus soutenue vers l'objectif.</p><div class="palettes"><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(156, 204, 101);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span></span>Du vert au rouge</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span></span>Feu tricolore</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(57, 73, 171);"></span></span>Bleus</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(255, 179, 0);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(255, 138, 101);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span><span class="swatch" style="background: rgb(173, 20, 87);"></span></span>Chaud</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(77, 182, 172);"></span><span class="swatch" style="background: rgb(0, 118, 127);"></span><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(57, 73, 171);"></span><span class="swatch" style="background: rgb(123, 63, 191);"></span></span>Froid</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(240, 98, 146);"></span><span class="swatch" style="background: rgb(215, 196, 163);"></span><span class="swatch" style="background: rgb(77, 182, 172);"></span><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(179, 157, 219);"></span></span>Pastel</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(215, 196, 163);"></span><span class="swatch" style="background: rgb(115, 106, 18);"></span><span class="swatch" style="background: rgb(121, 85, 72);"></span><span class="swatch" style="background: rgb(55, 71, 79);"></span></span>Terre</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(198, 40, 40);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(123, 63, 191);"></span></span>Arc-en-ciel</button></div></fieldset><div class="actions"><button type="submit" class="primary">Créer</button><a class="button" href="#">Annuler</a></div></form></main>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page"><h1 tabindex="-1">Nouveau calendrier</h1><form class="form" novalidate=""><label for="cal-name">Nom</label><input id="cal-name" autocomplete="off" maxlength="40" value=""><fieldset class="kind"><legend>Type de valeur</legend><label class="choice"><input type="radio" checked="" name="kind"><span><b>Chiffre</b> 6 verres, 7,5 heures, 11 240 pas</span></label><label class="choice"><input type="radio" name="kind"><span><b>Couleurs</b> une couleur par jour, avec votre légende</span></label></fieldset><label for="cal-unit">Unité (facultative)</label><input id="cal-unit" autocomplete="off" maxlength="15" value=""><label for="cal-goal">Objectif quotidien (facultatif)</label><input id="cal-goal" inputmode="decimal" autocomplete="off" value=""><label class="choice"><input type="checkbox"><span>Objectif à ne pas dépasser (moins, c'est mieux)</span></label><details class="advanced"><summary>Réglages avancés <small>précision, pas, couleurs</small></summary><div class="form"><label for="cal-decimals">Précision</label><select id="cal-decimals"><option value="0">Nombres entiers</option><option value="1">1 décimale</option><option value="2">2 décimales</option></select><label for="cal-step">Pas des boutons + et −</label><input id="cal-step" inputmode="decimal" autocomplete="off" value="1"><fieldset><legend>Couleurs selon la valeur (facultatif)</legend><p class="hint">Sans palette, le chiffre prend la teinte du calendrier, plus soutenue vers l'objectif.</p><div class="palettes"><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(156, 204, 101);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span></span>Du vert au rouge</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span></span>Feu tricolore</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(57, 73, 171);"></span></span>Bleus</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(255, 179, 0);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(255, 138, 101);"></span><span class="swatch" style="background: rgb(198, 40, 40);"></span><span class="swatch" style="background: rgb(173, 20, 87);"></span></span>Chaud</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(77, 182, 172);"></span><span class="swatch" style="background: rgb(0, 118, 127);"></span><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(57, 73, 171);"></span><span class="swatch" style="background: rgb(123, 63, 191);"></span></span>Froid</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(240, 98, 146);"></span><span class="swatch" style="background: rgb(215, 196, 163);"></span><span class="swatch" style="background: rgb(77, 182, 172);"></span><span class="swatch" style="background: rgb(79, 195, 247);"></span><span class="swatch" style="background: rgb(179, 157, 219);"></span></span>Pastel</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(215, 196, 163);"></span><span class="swatch" style="background: rgb(115, 106, 18);"></span><span class="swatch" style="background: rgb(121, 85, 72);"></span><span class="swatch" style="background: rgb(55, 71, 79);"></span></span>Terre</button><button type="button" class="palette" aria-pressed="false"><span class="palette-swatches" aria-hidden="true"><span class="swatch" style="background: rgb(198, 40, 40);"></span><span class="swatch" style="background: rgb(240, 138, 62);"></span><span class="swatch" style="background: rgb(242, 194, 48);"></span><span class="swatch" style="background: rgb(46, 125, 50);"></span><span class="swatch" style="background: rgb(30, 99, 198);"></span><span class="swatch" style="background: rgb(123, 63, 191);"></span></span>Arc-en-ciel</button></div></fieldset></div></details><div class="actions"><button type="submit" class="primary">Créer</button><a class="button" href="#">Annuler</a></div></form></main>"`);
     expect(document.title).toBe("Nouveau calendrier · JourAJour");
   });
 
@@ -162,6 +162,89 @@ describe("CalendarForm", () => {
     await userEvent.click(screen.getByLabelText(/Chiffre/));
     expect(screen.getByLabelText("Précision")).toBeInTheDocument();
   });
+  describe("réglages avancés", () => {
+    const details = () => document.querySelector<HTMLDetailsElement>("details.advanced")!;
+
+    it("repliés à la création, avec la précision, le pas et les couleurs dedans ; le nom, l'unité et l'objectif dehors", () => {
+      setup();
+      expect(details().open).toBe(false);
+      expect(details().querySelector("summary")!.textContent).toBe("Réglages avancés précision, pas, couleurs");
+      for (const label of ["Précision", "Pas des boutons + et −"]) expect(details()).toContainElement(screen.getByLabelText(label));
+      expect(details()).toContainElement(screen.getByRole("button", { name: "Feu tricolore" }));
+      for (const label of ["Nom", "Unité (facultative)", "Objectif quotidien (facultatif)", /Objectif à ne pas dépasser/]) {
+        expect(details()).not.toContainElement(screen.getByLabelText(label));
+      }
+    });
+
+    it("un calendrier en couleurs n'en a pas", () => {
+      setup();
+      return userEvent.click(screen.getByRole("radio", { name: /Couleurs/ })).then(() => expect(document.querySelector("details")).toBeNull());
+    });
+
+    it("l'ouvrir ou le fermer se retient", async () => {
+      setup();
+      await userEvent.click(screen.getByText("Réglages avancés"));
+      expect(details().open).toBe(true);
+      await userEvent.click(screen.getByText("Réglages avancés"));
+      expect(details().open).toBe(false);
+    });
+
+    it("replié à la main après une erreur, il se rouvre à la prochaine", async () => {
+      setup();
+      await userEvent.type(screen.getByLabelText("Nom"), "Eau");
+      await userEvent.clear(screen.getByLabelText("Pas des boutons + et −"));
+      await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+      expect(details().open).toBe(true);
+      details().open = false;
+      fireEvent(details(), new Event("toggle"));
+      await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+      expect(details().open).toBe(true);
+    });
+
+    it("rester ouverts quand on continue de saisir", async () => {
+      setup();
+      await userEvent.click(screen.getByText("Réglages avancés"));
+      await userEvent.type(screen.getByLabelText("Nom"), "Eau");
+      expect(details().open).toBe(true);
+      await userEvent.click(screen.getByText("Réglages avancés"));
+      await userEvent.type(screen.getByLabelText("Nom"), "!");
+      expect(details().open).toBe(false);
+    });
+
+    it("une erreur qui s'y cache le déplie ; une erreur de nom ou d'objectif, non", async () => {
+      setup();
+      await userEvent.type(screen.getByLabelText("Nom"), "Eau");
+      await userEvent.clear(screen.getByLabelText("Pas des boutons + et −"));
+      await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+      expect(details().open).toBe(true);
+      expect(screen.getByRole("alert").textContent).toMatch(/^Le pas doit être/);
+    });
+
+    it("sans nom, ou avec un objectif invalide, les réglages restent repliés", async () => {
+      setup();
+      await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+      expect(screen.getByRole("alert").textContent).toBe("Donnez un nom au calendrier.");
+      expect(details().open).toBe(false);
+      await userEvent.type(screen.getByLabelText("Nom"), "Eau");
+      await userEvent.type(screen.getByLabelText("Objectif quotidien (facultatif)"), "beaucoup");
+      await userEvent.click(screen.getByRole("button", { name: "Créer" }));
+      expect(screen.getByRole("alert").textContent).toBe("L'objectif doit être un nombre positif.");
+      expect(details().open).toBe(false);
+    });
+
+    it("à la modification, dépliés seulement si la précision, le pas ou les couleurs ne sont plus ceux par défaut", () => {
+      const plain = { ...water, decimals: 0 as const, step: 1, scale: null };
+      const view = render(<CalendarForm editing={{ calendar: plain, entries: {}, onDelete: vi.fn() }} onSave={vi.fn()} />);
+      expect(details().open).toBe(false);
+      view.unmount();
+      for (const custom of [{ decimals: 1 as const }, { step: 2 }, { scale: { palette: "feu", min: 0, max: 8 } }]) {
+        const again = render(<CalendarForm editing={{ calendar: { ...plain, ...custom }, entries: {}, onDelete: vi.fn() }} onSave={vi.fn()} />);
+        expect(details().open).toBe(true);
+        again.unmount();
+      }
+    });
+  });
+
   it("garde la page en place à l'envoi du formulaire", () => {
     setup();
     expect(fireEvent.submit(document.querySelector("form")!)).toBe(false);
@@ -174,6 +257,30 @@ describe("CalendarForm", () => {
       const view = render(<CalendarForm editing={{ calendar, entries, onDelete }} onSave={onSave} />);
       return { onSave, onDelete, ...view };
     }
+
+    it("baisser la précision d'un calendrier déjà saisi prévient que ses jours s'afficheront arrondis", async () => {
+      const hint = () => document.querySelector("#cal-decimals + .hint")?.textContent;
+      edit(sleep, { sommeil: { "2026-11-01": { value: 7.5 } } });
+      expect(hint()).toBeUndefined();
+      await userEvent.selectOptions(screen.getByLabelText("Précision"), "2");
+      expect(hint()).toBeUndefined();
+      await userEvent.selectOptions(screen.getByLabelText("Précision"), "0");
+      expect(hint()).toBe("Le jour déjà saisi s'affichera arrondi à cette précision.");
+    });
+
+    it("le même avertissement compte les jours, et n'apparaît pas sans saisie ni pour un calendrier en couleurs", async () => {
+      const hint = () => document.querySelector("#cal-decimals + .hint")?.textContent;
+      const { unmount } = edit(sleep, { sommeil: { "2026-11-01": { value: 7.5 }, "2026-11-02": { value: 8 } } });
+      await userEvent.selectOptions(screen.getByLabelText("Précision"), "0");
+      expect(hint()).toBe("Les 2 jours déjà saisis s'afficheront arrondis à cette précision.");
+      unmount();
+      const empty = edit(sleep, {});
+      await userEvent.selectOptions(screen.getByLabelText("Précision"), "0");
+      expect(hint()).toBeUndefined();
+      empty.unmount();
+      edit(mood, { humeur: { "2026-11-01": { value: "bof" } } });
+      expect(screen.queryByLabelText("Précision")).toBeNull();
+    });
 
     it("préremplit le formulaire, type fixé", () => {
       const { container } = edit(water);

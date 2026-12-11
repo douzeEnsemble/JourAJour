@@ -15,3 +15,8 @@ export function parseAmount(text: string, decimals: Decimals): number | null {
 export function formatAmount(value: number, decimals: Decimals): string {
   return value.toLocaleString("fr-FR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
+
+/** Ajoute `delta` à `value` sans descendre sous 0 ; arrondi au centième (0,1 + 0,2 ne doit pas donner 0,30000000000000004). */
+export function shiftAmount(value: number, delta: number): number {
+  return Math.max(0, Math.round((value + delta) * 100) / 100);
+}

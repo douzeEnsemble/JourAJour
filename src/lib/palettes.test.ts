@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_DRAFT } from "./calendars";
 import { isHueId } from "./hues";
-import { PALETTES, applyPalette, paletteHues, paletteOf, scaleHue, unusedHue, usesPalette } from "./palettes";
+import { PALETTES, applyPalette, paletteHues, paletteOf, scaleBands, scaleHue, unusedHue, usesPalette } from "./palettes";
 
 const byId = (id: string) => PALETTES.find((p) => p.id === id)!;
 const legend = (...hues: string[]) => hues.map((hue, i) => ({ label: `L${i}`, hue }));
@@ -90,5 +90,29 @@ describe("scaleHue", () => {
     const scale = { palette: "feu", min: 0, max: 9 };
     expect([-5, 0, 2.9, 3, 5.9, 6, 9, 20].map((v) => scaleHue(scale, v))).toEqual(["vert", "vert", "vert", "jaune", "jaune", "rouge", "rouge", "rouge"]);
     expect([4, 5, 6, 7, 8].map((v) => scaleHue({ palette: "vert-rouge", min: 4, max: 8 }, v))).toEqual(["vert", "vert-clair", "jaune", "orange", "rouge"]);
+  });
+});
+
+describe("scaleBands", () => {
+  it("une ligne par teinte : moins de, de à, et plus ; mêmes tranches que scaleHue", () => {
+    expect(scaleBands({ palette: "feu", min: 0, max: 9 })).toEqual([
+      { hue: "vert", label: "moins de 3" },
+      { hue: "jaune", label: "3 à 6" },
+      { hue: "rouge", label: "6 et plus" },
+    ]);
+    const scale = { palette: "bleus", min: 1, max: 5 };
+    for (const [value, i] of [[0, 0], [2.3, 0], [2.4, 1], [3.7, 2], [9, 2]] as const) {
+      expect(scaleBands(scale)[i].hue).toBe(scaleHue(scale, value));
+    }
+  });
+
+  it("l'unité suit chaque nombre", () => {
+    expect(scaleBands({ palette: "feu", min: 0, max: 9 }, "verres").map((band) => band.label)).toEqual(["moins de 3 verres", "3 à 6 verres", "6 verres et plus"]);
+  });
+
+  it("des bornes arrondies à deux décimales, en français, avec autant de lignes que de teintes", () => {
+    const bands = scaleBands({ palette: "vert-rouge", min: 1000, max: 1012.5 });
+    expect(bands.map((band) => band.label)).toEqual(["moins de 1\u202f002,5", "1\u202f002,5 à 1\u202f005", "1\u202f005 à 1\u202f007,5", "1\u202f007,5 à 1\u202f010", "1\u202f010 et plus"]);
+    expect(scaleBands({ palette: "feu", min: 0, max: 1 }).map((band) => band.label)).toEqual(["moins de 0,33", "0,33 à 0,67", "0,67 et plus"]);
   });
 });

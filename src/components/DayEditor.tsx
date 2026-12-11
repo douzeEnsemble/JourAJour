@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useFocusTrap } from "../hooks/useFocusTrap";
-import { parseAmount } from "../lib/amount";
-import type { Calendar } from "../lib/calendars";
+import { formatAmount, parseAmount, shiftAmount } from "../lib/amount";
+import type { Calendar, NumberCalendar } from "../lib/calendars";
 import { formatDayTitle } from "../lib/dates";
 import { MAX_NOTE_LENGTH, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
@@ -10,17 +10,31 @@ interface Props {
   calendar: Calendar;
   day: string;
   entry: Entry | undefined;
+  /** Valeurs récemment saisies pour ce calendrier : raccourcis sous le champ (chiffres seulement). */
+  suggestions?: number[];
   /** Nouvelle saisie du jour, ou `null` pour l'effacer. */
   onSave: (entry: Entry | null) => void;
   onClose: () => void;
 }
 
+/** Le pas de − et +, écrit comme sur la ligne du jour : sans décimale quand il est entier. */
+const stepText = (calendar: NumberCalendar) => formatAmount(calendar.step, Number.isInteger(calendar.step) ? 0 : calendar.decimals);
+
 /** Panneau de saisie d'un jour : valeur selon le type du calendrier, et note facultative. */
-export function DayEditor({ calendar, day, entry, onSave, onClose }: Props) {
+export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onClose }: Props) {
   const panel = useFocusTrap<HTMLDivElement>();
-  const [text, setText] = useState(entry ? String(entry.value).replace(".", ",") : "");
-  const [note, setNote] = useState(entry?.note ?? "");
+  const initialText = entry ? String(entry.value).replace(".", ",") : "";
+  const [text, setText] = useState(initialText);
+  const initialNote = entry?.note ?? "";
+  const [note, setNote] = useState(initialNote);
+  const touched = text !== initialText || note !== initialNote;
   const [error, setError] = useState<string | null>(null);
+
+  // Le champ reste du texte libre ; − et + et les raccourcis le réécrivent.
+  const write = (value: number) => {
+    setText(String(value).replace(".", ","));
+    setError(null);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -34,7 +48,13 @@ export function DayEditor({ calendar, day, entry, onSave, onClose }: Props) {
   };
 
   return (
-    <div className="overlay">
+    // Toucher le voile ferme la feuille, sauf s'il y a une saisie non enregistrée : un doigt qui dérape ne l'efface pas.
+    <div
+      className="overlay"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !touched) onClose();
+      }}
+    >
       <div
         ref={panel}
         className="sheet"
@@ -52,15 +72,48 @@ export function DayEditor({ calendar, day, entry, onSave, onClose }: Props) {
           {calendar.kind === "number" ? (
             <>
               <label htmlFor="day-value">{calendar.unit === "" ? "Valeur" : `Valeur (${calendar.unit})`}</label>
-              <input
-                id="day-value"
-                inputMode="decimal"
-                autoComplete="off"
-                value={text}
-                aria-invalid={error !== null}
-                aria-describedby={error === null ? undefined : "day-error"}
-                onChange={(event) => setText(event.target.value)}
-              />
+              <div className="day-stepper">
+                <input
+                  id="day-value"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={text}
+                  aria-invalid={error !== null}
+                  aria-describedby={error === null ? undefined : "day-error"}
+                  onChange={(event) => setText(event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="step step-less"
+                  aria-label={`Diminuer de ${stepText(calendar)}`}
+                  onClick={() => write(shiftAmount(parseAmount(text, calendar.decimals) ?? 0, -calendar.step))}
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  className="step step-more"
+                  aria-label={`Augmenter de ${stepText(calendar)}`}
+                  onClick={() => write(shiftAmount(parseAmount(text, calendar.decimals) ?? 0, calendar.step))}
+                >
+                  +
+                </button>
+              </div>
+              {suggestions.length > 0 && (
+                <div className="quick" role="group" aria-label="Valeurs récentes">
+                  {suggestions.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className="chip"
+                      aria-pressed={parseAmount(text, calendar.decimals) === value}
+                      onClick={() => write(value)}
+                    >
+                      {formatAmount(value, calendar.decimals)}
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
           ) : (
             <fieldset aria-describedby={error === null ? undefined : "day-error"}>

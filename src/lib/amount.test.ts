@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, parseAmount } from "./amount";
+import { formatAmount, parseAmount, shiftAmount } from "./amount";
 
 describe("parseAmount", () => {
   it("accepte la virgule, le point et les espaces autour", () => {
@@ -26,5 +26,16 @@ describe("formatAmount", () => {
     expect(formatAmount(7.5, 1)).toBe("7,5");
     expect(formatAmount(7, 2)).toBe("7,00");
     expect(formatAmount(7.456, 2)).toBe("7,46");
+  });
+});
+
+describe("shiftAmount", () => {
+  it("ajoute et retire sans erreur d'arrondi", () => {
+    expect(shiftAmount(0.1, 0.2)).toBe(0.3);
+    expect(shiftAmount(1.5, -0.25)).toBe(1.25);
+  });
+  it("ne descend jamais sous 0", () => {
+    expect(shiftAmount(1, -3)).toBe(0);
+    expect(shiftAmount(0, 0)).toBe(0);
   });
 });

@@ -47,6 +47,25 @@ export function scaleHue({ palette, min, max }: ColorScale, value: number): stri
   return hues[Math.min(Math.max(slice, 0), hues.length - 1)];
 }
 
+/** Un nombre de la clé d'une échelle : au plus deux décimales, virgule française. */
+const bound = (value: number) => value.toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+
+/**
+ * La clé d'une échelle : une ligne par teinte, avec les valeurs qu'elle couvre (les mêmes tranches
+ * égales que `scaleHue` ; la première reprend tout ce qui est en dessous, la dernière tout ce qui est au-dessus), l'unité à la suite des nombres.
+ */
+export function scaleBands({ palette, min, max }: ColorScale, unit = ""): { hue: string; label: string }[] {
+  const { hues } = paletteOf(palette)!;
+  const width = (max - min) / hues.length;
+  const suffix = unit === "" ? "" : ` ${unit}`;
+  return hues.map((hue, i) => {
+    const from = bound(min + i * width);
+    const to = bound(min + (i + 1) * width);
+    if (i === hues.length - 1) return { hue, label: `${from}${suffix} et plus` };
+    return { hue, label: i === 0 ? `moins de ${to}${suffix}` : `${from} à ${to}${suffix}` };
+  });
+}
+
 /**
  * Les teintes d'une palette pour une légende de `count` couleurs : réparties
  * de la première à la dernière quand la palette en a assez (une légende de 3

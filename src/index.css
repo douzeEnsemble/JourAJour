@@ -6,9 +6,16 @@
   --muted: light-dark(#555a6e, #a3a8bc);
   --primary: light-dark(#3f4bd8, #8f99ff);
   --line: light-dark(#e3e5ee, #2a2e3f);
-  --surface: light-dark(#f6f6fa, #1a1d2a);
+  --surface: light-dark(#f6f6fa, #1c2030);
   --on-primary: light-dark(#ffffff, #10121a);
   --danger: light-dark(#b3261e, #ff8a80);
+  /* Relief des cartes : deux niveaux, décalés vers le bas. En sombre, l'ombre se voit peu : elle est plus dense et un filet clair souligne le bord haut. */
+  --shadow-1: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)), 0 1px 3px light-dark(rgb(23 26 43 / 0.16), rgb(0 0 0 / 0.6)),
+    0 4px 12px light-dark(rgb(23 26 43 / 0.12), rgb(0 0 0 / 0.45));
+  --shadow-2: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.08)), 0 2px 4px light-dark(rgb(23 26 43 / 0.16), rgb(0 0 0 / 0.6)),
+    0 10px 24px light-dark(rgb(23 26 43 / 0.2), rgb(0 0 0 / 0.6));
+  --shadow-sheet: 0 -4px 24px light-dark(rgb(23 26 43 / 0.16), rgb(0 0 0 / 0.6));
+  --shadow-tabbar: 0 -2px 12px light-dark(rgb(23 26 43 / 0.06), rgb(0 0 0 / 0.4));
 }
 
 * {
@@ -30,10 +37,10 @@ body {
 }
 
 h1 {
-  font-size: 2rem;
-  line-height: 1.1;
+  font-size: 1.35rem;
+  line-height: 1.2;
   margin: 0 0 0.5rem;
-  color: var(--primary);
+  color: var(--ink);
 }
 
 .lead {
@@ -52,12 +59,13 @@ h1 {
 
 .foot {
   text-align: center;
-  font-size: 0.875rem;
+  font-size: 0.9rem;
   color: var(--muted);
   padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
 }
 
-.pwa-banner {
+.pwa-banner,
+.toast {
   position: fixed;
   left: max(1rem, env(safe-area-inset-left));
   right: max(1rem, env(safe-area-inset-right));
@@ -72,11 +80,13 @@ h1 {
   color: var(--bg);
 }
 
-.pwa-banner span {
-  flex: 1 1 12rem;
+.pwa-banner span,
+.toast span {
+  flex: 1 1 8rem;
 }
 
-.pwa-banner button {
+.pwa-banner button,
+.toast button {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--bg);
@@ -86,7 +96,8 @@ h1 {
   font: inherit;
 }
 
-.pwa-banner button:focus-visible {
+.pwa-banner button:focus-visible,
+.toast button:focus-visible {
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
@@ -196,20 +207,18 @@ textarea:focus-visible {
 
 /* Semaine */
 .week {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
   margin-bottom: 1rem;
 }
 
 .week ol {
-  flex: 1;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  overflow: hidden;
 }
 
 .week ol button {
@@ -218,8 +227,15 @@ textarea:focus-visible {
   flex-direction: column;
   gap: 0;
   padding: 0.3rem 0;
-  font-size: 0.8rem;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 0.75rem;
   color: var(--muted);
+}
+
+.week ol li:last-child button {
+  border-right: 0;
 }
 
 .week ol button b {
@@ -228,139 +244,140 @@ textarea:focus-visible {
 }
 
 .week ol button[aria-pressed="true"] {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--ink);
 }
 
 .week ol button[aria-pressed="true"],
 .week ol button[aria-pressed="true"] b {
-  color: var(--on-primary);
+  color: var(--bg);
+}
+
+.week-arrows {
+  display: flex;
+  gap: 0.25rem;
 }
 
 .week-nav {
   padding: 0;
 }
 
-/* Cartes : mosaïque (bento) à deux colonnes. Les cartes larges (classe wide, choisie par
-   wideCards dans src/lib/bento.ts) prennent toute la ligne ; l'ordre reste celui de « Réordonner ». */
-.cards {
+/* Vue « Jour » : un tableau, une ligne par calendrier (nom à gauche, saisie à droite). */
+.rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin: 0 0 1rem;
   padding: 0;
   list-style: none;
 }
 
-/* Intensité du fond d'une carte, de 0 (rien de saisi) à 4 : part de la teinte, en clair puis en sombre.
-   Plafonnée pour garder 4,5:1 au lien et au texte grisé sur les 22 teintes (clair : 19 %, sombre : 13 %). */
-.card {
-  --tint-light: 12%;
-  --tint-dark: 9%;
-}
-
-.card.tint-0 {
-  --tint-light: 6%;
-  --tint-dark: 5%;
-}
-
-.card.tint-1 {
-  --tint-light: 8%;
-  --tint-dark: 7%;
-}
-
-.card.tint-2 {
-  --tint-light: 12%;
-  --tint-dark: 9%;
-}
-
-.card.tint-3 {
-  --tint-light: 16%;
-  --tint-dark: 11%;
-}
-
-.card.tint-4 {
-  --tint-light: 19%;
-  --tint-dark: 13%;
-}
-
-.card {
+/* Nom et saisie sur une seule ligne quand la place le permet, sinon la saisie passe dessous
+   (téléphone étroit, texte agrandi). Les couleurs (cinq pastilles de 2,75 rem et plus) passent toujours dessous. */
+.row {
   display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  min-width: 0;
-  padding: 0.75rem 0.85rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--hue) 35%, var(--line));
-  border-top: 0.35rem solid var(--hue);
-  border-radius: 1.1rem;
-  /* Fond teinté par la couleur de la valeur, assez léger pour garder le contraste du texte. */
-  background: light-dark(
-    color-mix(in srgb, var(--hue) var(--tint-light), #ffffff),
-    color-mix(in srgb, var(--hue) var(--tint-dark), #1a1d2a)
-  );
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
 }
 
-.card.wide {
-  grid-column: 1 / -1;
+.row-name {
+  flex: 1 1 6.5rem;
+  min-width: 6.5rem;
 }
 
-.card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.25rem;
-}
-
-.card-head .link {
-  min-height: 2.75rem;
-  margin: -0.6rem -0.5rem 0 0;
-  font-size: 0.9rem;
-}
-
-.card-title {
-  min-width: 0;
+.row-title {
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.3;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
-.card-title a {
+.row-title a,
+.calendar-link {
   color: var(--ink);
   text-decoration: none;
 }
 
-.card-title a:hover {
+/* Zone tactile de 44 px : la ligne du nom a la hauteur d'un bouton (le « … » la donnait déjà), le lien la remplit. */
+.row-title a,
+.calendar-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.back a:not(.button) {
+  display: inline-block;
+  padding: 0.7rem 0.5rem;
+  margin: -0.7rem -0.5rem;
+}
+
+/* Un nom qui mène à son mois : le même chevron sur « Jour » et sur « Calendriers » (décoratif, absent des lecteurs d'écran). */
+.row-title a::after,
+.calendar-link::after {
+  content: "›" / "";
+  margin-left: 0.3rem;
+  color: var(--muted);
+}
+
+.row-title a:hover {
   text-decoration: underline;
 }
 
-/* Chiffre : la valeur en grand sur toute la largeur, − et + dessous. */
+.row-name .goal,
+.row-name .note {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.row-name .note {
+  margin-top: 0.15rem;
+}
+
+.row-control {
+  flex: none;
+  min-width: 9.5rem;
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.row:has(.dots) .row-control {
+  width: 100%;
+}
+
+.row-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+/* Le « … » ouvre la saisie détaillée (note, valeurs récentes) : un vrai bouton visible, pas un grisé sans bord. */
+.more {
+  margin-left: 0.5rem;
+  padding: 0;
+  color: var(--ink);
+  font-size: 1.2rem;
+}
+
+.add {
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+/* Chiffre : − valeur +, sur une ligne. */
 .stepper {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.stepper .amount {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-
-/* Chiffre en carte large : − valeur +, sur une ligne. */
-.card.wide .stepper {
-  grid-template-columns: 1fr auto 1fr;
-}
-
-.card.wide .stepper .amount {
-  grid-column: 2;
-}
-
-.card.wide .step {
-  width: min(100%, 5rem);
-}
-
-.card.wide .step:first-child {
-  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
 }
 
 .step {
@@ -369,32 +386,23 @@ textarea:focus-visible {
 }
 
 .amount {
-  font-size: 2rem;
+  flex: 1;
+  min-width: 3rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.15rem;
   font-weight: 750;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .unit {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 400;
   color: var(--muted);
-}
-
-.progress {
-  height: 0.4rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--hue) 20%, var(--bg));
-  overflow: hidden;
-}
-
-.progress span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--hue);
 }
 
 /* Objectif atteint : un ✓ à la suite du chiffre, de sa couleur (la « atteint » du texte d'objectif l'annonce déjà). */
@@ -412,28 +420,117 @@ textarea:focus-visible {
 }
 
 .note {
-  margin-top: auto;
   font-style: italic;
 }
 
-.chips {
+/* Couleurs : une pastille par couleur de la légende (nom en sr-only et en infobulle), la choisie cerclée. */
+.dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  justify-content: flex-end;
 }
 
-.chip {
-  padding: 0 0.7rem;
-  border-radius: 999px;
+.dot-choice {
+  padding: 0;
+  border-color: transparent;
+  background: none;
 }
 
-.chip[aria-pressed="true"] {
-  border: 2px solid var(--ink);
+.dot-choice .swatch {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+}
+
+.dot-choice[aria-pressed="true"] .swatch {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--ink);
+}
+
+/* Barre d'onglets fixée en bas ; le corps réserve sa hauteur, et les bandeaux PWA passent au-dessus. */
+body:has(.tabbar) {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+body:has(.tabbar) .pwa-banner,
+body:has(.tabbar) .toast {
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Sur grand écran, les onglets s'alignent sur la colonne de la page (40 rem moins ses deux marges de 1 rem) ; sur téléphone ils vont d'un bord à l'autre. */
+.tabbar ul {
+  display: flex;
+  max-width: 38rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.tabbar li {
+  flex: 1;
+}
+
+.tabbar a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: inset 0 3px transparent;
+}
+
+.tabbar a[aria-current="page"] {
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: inset 0 3px var(--primary);
+}
+
+/* Onglet « Calendriers » */
+.calendar-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.calendar-link {
+  flex: 1 1 7rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 
-.chip[aria-pressed="true"] .swatch {
-  border-color: currentColor;
+.kind {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* « .kind » nomme aussi le choix de type du formulaire (une grille) : dans la liste, c'est un simple texte. */
+.calendar-list .kind {
+  display: block;
 }
 
 /* Vue mois */
@@ -520,13 +617,13 @@ textarea:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 0 0.5rem;
   margin-bottom: 0.75rem;
 }
 
 .day-head h1 {
-  margin: 0.67em 0 0;
+  margin: 0.67em auto 0 0;
 }
 
 .month-nav {
@@ -606,21 +703,28 @@ textarea:focus-visible {
   outline-offset: 1px;
 }
 
+/* Bilan d'un mois ou d'une année : une bande de chiffres clés. */
 .stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
   margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  overflow: hidden;
 }
 
+/* Les traits entre cases sont les bords droit et bas de chaque case, qui débordent d'un pixel sous le cadre (clipé) : les cases grandissent pour remplir leur ligne, donc aucun trou ni trait orphelin quand la bande passe à la ligne. */
 .stats div {
+  flex: 1 1 7rem;
+  margin: 0 -1px -1px 0;
   padding: 0.5rem 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .stats dt {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 
@@ -629,6 +733,10 @@ textarea:focus-visible {
   font-size: 1.2rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.stats + .legend {
+  margin-top: 0.75rem;
 }
 
 .legend {
@@ -653,7 +761,7 @@ textarea:focus-visible {
   padding: 0.2rem;
   gap: 0.2rem;
   border: 1px solid var(--line);
-  border-radius: 0.8rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
@@ -684,12 +792,12 @@ textarea:focus-visible {
   align-items: stretch;
   gap: 0.35rem;
   padding: 0.5rem 0.6rem 0.6rem;
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
 .mini-title {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 600;
   text-align: left;
 }
@@ -772,7 +880,7 @@ textarea:focus-visible {
   margin-top: 0.75rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: 0.75rem;
   background: var(--surface);
 }
 
@@ -798,7 +906,7 @@ textarea:focus-visible {
 /* La valeur d'un calendrier dans le panneau : les couleurs de sa case (tone-N, ou la couleur choisie). */
 .day-panel .value {
   padding: 0.1rem 0.5rem;
-  border-radius: 0.4rem;
+  border-radius: 0.5rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -1078,5 +1186,272 @@ legend {
   from {
     transform: translateY(1.5rem);
     opacity: 0;
+  }
+}
+
+/* Saisie détaillée : − et + autour du champ, raccourcis des valeurs récentes. */
+.day-stepper {
+  display: grid;
+  grid-template-columns: 4rem 1fr 4rem;
+  grid-template-areas: "less value more";
+  gap: 0.5rem;
+}
+
+/* Le champ vient en premier dans le DOM (il reçoit le focus à l'ouverture) mais s'affiche entre − et +. */
+.day-stepper input {
+  grid-area: value;
+}
+
+.step-less {
+  grid-area: less;
+}
+
+.step-more {
+  grid-area: more;
+}
+
+.day-stepper .step {
+  min-height: 3.25rem;
+  font-size: 1.5rem;
+}
+
+.day-stepper input {
+  min-height: 3.25rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  padding: 0 0.9rem;
+  border-radius: 999px;
+}
+
+.chip[aria-pressed="true"] {
+  border: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, var(--bg));
+  font-weight: 600;
+}
+
+/* Type de valeur : deux cartes à choisir, la cochée mise en avant (les boutons radio restent les vrais contrôles). */
+.kind {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+
+.kind legend,
+.kind .hint {
+  grid-column: 1 / -1;
+}
+
+.kind .choice {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.kind .choice:has(input:checked) {
+  border: 2px solid var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, var(--bg));
+}
+
+/* Réordonner : poignée à glisser, ligne saisie et cible marquées. */
+.grip {
+  display: grid;
+  place-items: center;
+  min-width: 2.25rem;
+  min-height: 2.75rem;
+  color: var(--muted);
+  letter-spacing: -0.2em;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.order-list li.dragging {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-2);
+}
+
+.order-list li.drop-target {
+  border-color: var(--primary);
+  border-style: dashed;
+}
+
+/* Premier lancement : modèles prêts à l'emploi. */
+.templates {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.templates button {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.templates small {
+  color: var(--muted);
+}
+
+/* Relief : les blocs qui regroupent (lignes des calendriers, bilan, panneau du jour, mini-mois, cartes de choix, lignes à ordonner)
+   se posent sur la page ; les cases de données restent à plat pour que la couleur seule parle. */
+.row,
+.calendar-list li,
+.stats,
+.day-panel,
+.mini-month,
+.order-list li,
+.kind .choice {
+  box-shadow: var(--shadow-1);
+}
+
+.sheet {
+  box-shadow: var(--shadow-sheet);
+}
+
+.tabbar {
+  box-shadow: var(--shadow-tabbar);
+}
+
+.pwa-banner,
+.toast {
+  box-shadow: var(--shadow-2);
+}
+
+.mini-month:hover {
+  box-shadow: var(--shadow-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mini-month {
+    transition: box-shadow 0.15s ease-out;
+  }
+}
+
+/* Ensemble : la clé des lignes de chaque case, dans l'ordre où les barres s'empilent (numérotée, elle se lit aussi en colonnes). */
+.overview-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0 0 0 1.25rem;
+  font-size: 0.9rem;
+}
+
+.overview-key li {
+  padding-left: 0.25rem;
+}
+
+.overview-key li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.key-swatch {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 0.4rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+}
+
+.key-swatch i {
+  width: 0.55rem;
+  height: 0.8rem;
+}
+
+/* Le panneau du jour défile jusqu'au-dessus de la barre d'onglets fixe. */
+.day-panel {
+  scroll-margin-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+/* Date du jour sous « Aujourd'hui », sur sa propre ligne. */
+.day-date {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Reprendre la saisie de la veille : un geste au lieu de plusieurs « + ». */
+.same {
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Réglages avancés du formulaire d'un chiffre : repliés par défaut, le résumé est une cible de 44 px. */
+.advanced {
+  margin-top: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.advanced summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.advanced summary small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.advanced .form {
+  padding: 0 0.75rem 0.75rem;
+}
+
+/* Indice des flèches du clavier : seulement avec un pointeur précis (souris, pavé tactile), pas au doigt. */
+.kbd-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kbd-hint {
+    display: inline;
+  }
+}
+
+/* Petits écrans : sept colonnes de 44 px au moins, quitte à rogner les marges puis l'écart entre cases
+   (320 px de large : 7 × 44 = 308). Au-delà de 360 px, les marges normales suffisent. */
+@media (max-width: 22.5rem) {
+  .page {
+    padding-right: max(0.5rem, env(safe-area-inset-right));
+    padding-left: max(0.5rem, env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 21.25rem) {
+  .page {
+    padding-right: max(0.3rem, env(safe-area-inset-right));
+    padding-left: max(0.3rem, env(safe-area-inset-left));
+  }
+
+  .month-head,
+  .month-grid {
+    gap: 0;
+  }
+
+  .week ol {
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
   }
 }
