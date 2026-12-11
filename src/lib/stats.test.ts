@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NumberCalendar, PaletteCalendar } from "./calendars";
-import { valueLook, filledCount, goalReached, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
+import { entryReachesGoal, valueLook, filledCount, goalReached, levelReference, meetsGoal, yearReference, numberLevel, numberLook, numberStats, paletteCounts } from "./stats";
 
 const steps: NumberCalendar = { id: "pas", name: "Pas", createdAt: "", kind: "number", unit: "pas", decimals: 0, step: 1, goal: 8000, atMost: false, scale: null };
 const days = ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04"];
@@ -68,6 +68,21 @@ describe("numberLook", () => {
     const scale = { limit: null, top: 8000 };
     expect(numberLook(steps, 4000, scale)).toEqual({ level: 2, hue: "ardoise" });
     expect(numberLook({ ...steps, scale: { palette: "feu", min: 0, max: 9000 } }, 4000, scale)).toEqual({ level: 4, hue: "jaune" });
+  });
+});
+
+describe("entryReachesGoal", () => {
+  const mood: PaletteCalendar = { id: "humeur", name: "Humeur", createdAt: "", kind: "palette", options: [{ id: "a", label: "A", hue: "vert" }, { id: "b", label: "B", hue: "rouge" }] };
+  it("vrai seulement pour un chiffre qui atteint l'objectif", () => {
+    expect(entryReachesGoal(steps, { value: 8000 })).toBe(true);
+    expect(entryReachesGoal(steps, { value: 7999 })).toBe(false);
+    expect(entryReachesGoal(steps, undefined)).toBe(false);
+    expect(entryReachesGoal({ ...steps, goal: null }, { value: 9000 })).toBe(false);
+  });
+  it("jamais pour un calendrier en couleurs, même si ses champs ressemblent à un objectif", () => {
+    expect(entryReachesGoal(mood, { value: "a" })).toBe(false);
+    // Une donnée mal formée : sans le test du type, ce chiffre dépasserait l'objectif 0.
+    expect(entryReachesGoal({ ...mood, goal: 0, atMost: false } as never, { value: 5 })).toBe(false);
   });
 });
 

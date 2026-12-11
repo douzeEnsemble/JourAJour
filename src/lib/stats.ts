@@ -74,6 +74,11 @@ export function goalReached(calendar: NumberCalendar, value: number): boolean {
   return calendar.goal !== null && meetsGoal(calendar.goal, calendar.atMost, value);
 }
 
+/** Cette saisie atteint-elle l'objectif de son calendrier ? Faux sans saisie, pour un calendrier en couleurs ou sans objectif. */
+export function entryReachesGoal(calendar: Calendar, entry: Entry | undefined): boolean {
+  return calendar.kind === "number" && entry !== undefined && goalReached(calendar, entry.value as number);
+}
+
 /**
  * Couleur d'un chiffre : sur une échelle de palette, la teinte de sa tranche, pleine (palier 4) ;
  * sinon la teinte du calendrier, à l'intensité donnée par `numberLevel`.
