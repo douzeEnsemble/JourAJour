@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JourAJour — 3 pistes UX/UI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#e9e9ee;color:#171a2b}
+header.top{padding:28px 24px 8px;max-width:1280px;margin:0 auto}
+header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;color:#555a6e;max-width:70ch}
+.tabs{display:flex;gap:8px;max-width:1280px;margin:16px auto 0;padding:0 24px;flex-wrap:wrap}
+.tabs button{border:1px solid #c9cad6;background:#fff;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#171a2b;color:#fff;border-color:#171a2b}
+.pitch{max-width:1280px;margin:16px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pitch div{background:#fff;border-radius:12px;padding:12px 16px;font-size:14px}
+.pitch b{display:block;margin-bottom:2px}
+.stage{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:28px 24px 60px}
+figure{margin:0;text-align:center}
+figcaption{margin-top:10px;font-size:13px;color:#555a6e}
+.phone{width:340px;height:700px;border-radius:38px;border:9px solid #14151c;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 20px 50px #0003;text-align:left;background:var(--bg);color:var(--ink)}
+.phone .scr{flex:1;overflow:auto;scrollbar-width:none}
+.phone .scr::-webkit-scrollbar{display:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.sb{display:flex;justify-content:space-between;padding:8px 20px 0;font-size:12px;font-weight:600}
+
+/* ============ A — CARNET ============ */
+.A{--bg:#faf6ef;--ink:#2b2622;--mut:#7a7066;--acc:#c2562e;--line:#e8dfd1;--card:#fff;font-family:"Iowan Old Style",Georgia,serif}
+.A .ui{font-family:system-ui,sans-serif}
+.A h2.big{font-size:30px;line-height:1.05;margin:6px 20px 2px;font-weight:600;letter-spacing:-.5px}
+.A .sub{margin:0 20px 14px;color:var(--mut);font:13px system-ui}
+.A .wk{display:flex;justify-content:space-between;padding:0 14px 14px;font:12px system-ui}
+.A .wk button{border:0;background:none;display:grid;justify-items:center;gap:3px;padding:6px 7px;border-radius:14px;color:var(--mut)}
+.A .wk button b{font-size:15px;color:var(--ink)}
+.A .wk button.on{background:var(--ink);color:#fff}.A .wk button.on b{color:#fff}
+.A .wk i{width:6px;height:6px;border-radius:50%;background:var(--line)}.A .wk i.f{background:var(--acc)}.A .wk i.h{background:#e9b9a5}
+.A .row{margin:0 14px 10px;background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;border:1px solid var(--line)}
+.A .row .h{display:flex;align-items:center;gap:10px;font:600 15px system-ui}
+.A .row .h i{width:10px;height:10px;border-radius:3px}
+.A .row .h small{margin-left:auto;color:var(--mut);font-weight:400}
+.A .stp{display:flex;align-items:center;gap:12px}
+.A .stp button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:22px}
+.A .stp output{flex:1;text-align:center;font:600 28px Georgia,serif}
+.A .stp output small{font:13px system-ui;color:var(--mut)}
+.A .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.A .bar span{display:block;height:100%;background:var(--acc)}
+.A .chips{display:flex;gap:6px;flex-wrap:wrap}
+.A .chips button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 12px;min-height:40px;font:13px system-ui;display:flex;gap:6px;align-items:center}
+.A .chips button i{width:10px;height:10px;border-radius:50%}
+.A .chips button[aria-pressed=true]{color:#fff;border-color:transparent}
+.A nav.tab{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 6px 14px;font:11px system-ui}
+.A nav.tab a{flex:1;display:grid;justify-items:center;gap:2px;color:var(--mut);text-decoration:none;padding:4px}
+.A nav.tab a.on{color:var(--acc);font-weight:600}.A nav.tab span{font-size:20px}
+.A .seg{display:flex;margin:0 20px 12px;background:var(--line);border-radius:10px;padding:3px;font:13px system-ui}
+.A .seg button{flex:1;border:0;background:none;border-radius:8px;min-height:32px}.A .seg .on{background:#fff;font-weight:600}
+.A .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:0 16px}
+.A .cal span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:12px system-ui;background:var(--line);color:var(--mut)}
+.A .cal .d{font-size:11px;aspect-ratio:auto;background:none;color:var(--mut)}
+.A .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 16px}
+.A .stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font:11px system-ui;color:var(--mut)}
+.A .stats b{display:block;font:600 22px Georgia,serif;color:var(--ink)}
+.A .ov{margin:0 16px;display:grid;gap:10px}
+.A .ov .r{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:600 14px system-ui}
+.A .ov .r div{display:flex;gap:3px;margin-top:8px}.A .ov .r div span{flex:1;height:22px;border-radius:5px;background:var(--line)}
+
+/* ============ B — PULSE (sombre) ============ */
+.B{--bg:#0e0f17;--ink:#f1f2fa;--mut:#9396ad;--acc:#8f99ff;--line:#22243a;--card:#171926;font-family:system-ui,sans-serif}
+.B .hero{margin:6px 16px 14px;display:flex;align-items:center;gap:16px}
+.B .ring{--p:66;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;flex:none}
+.B .ring b{width:66px;height:66px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:20px}
+.B .hero h2{margin:0;font-size:24px;line-height:1.1}.B .hero p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.B .wk{display:flex;gap:6px;padding:0 16px 14px;overflow:auto}
+.B .wk button{flex:1;border:0;border-radius:14px;background:var(--card);padding:8px 0;display:grid;justify-items:center;font-size:11px;color:var(--mut);min-width:40px}
+.B .wk b{font-size:16px;color:var(--ink)}.B .wk .on{background:var(--acc);color:#10121a}.B .wk .on b{color:#10121a}
+.B .bento{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 96px}
+.B .c{border-radius:20px;padding:14px;background:color-mix(in srgb,var(--h,#555) calc(var(--t,0)*1%),var(--card));display:grid;gap:8px;align-content:space-between;min-height:132px;border:1px solid var(--line)}
+.B .c.w{grid-column:span 2;min-height:0}
+.B .c .n{font-size:12px;color:var(--mut);display:flex;justify-content:space-between}
+.B .c .v{font-size:38px;font-weight:700;letter-spacing:-1px;line-height:1}.B .c .v small{font-size:13px;font-weight:500;color:var(--mut);letter-spacing:0}
+.B .c .pm{display:flex;gap:6px}.B .c .pm button{flex:1;min-height:40px;border-radius:12px;border:0;background:#ffffff14;font-size:20px}
+.B .c .pm button.pl{background:var(--h,var(--acc));color:#fff}
+.B .c .ch{display:flex;gap:8px}
+.B .c .ch button{flex:1;border:0;min-height:48px;border-radius:14px;background:#ffffff10;font-size:22px}
+.B .c .ch button[aria-pressed=true]{background:var(--h);box-shadow:0 0 0 2px #fff4 inset}
+.B .fab{display:none;position:absolute;right:18px;bottom:76px;width:54px;height:54px;border-radius:18px;border:0;background:var(--acc);color:#10121a;font-size:28px;box-shadow:0 8px 20px #0008}
+.B nav.tab{position:absolute;left:12px;right:12px;bottom:12px;background:#1d2033ee;backdrop-filter:blur(10px);border-radius:22px;display:flex;padding:6px;border:1px solid var(--line)}
+.B nav.tab a{flex:1;text-align:center;padding:9px 0;border-radius:16px;font-size:12px;color:var(--mut);text-decoration:none}.B nav.tab a.on{background:var(--acc);color:#10121a;font-weight:600}
+.B h3{margin:4px 16px 10px;font-size:20px}
+.B .panel{margin:0 16px 12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.B .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.B .cal span{aspect-ratio:1;border-radius:8px;background:var(--line);font-size:10px;display:grid;place-items:center;color:#fff9}
+.B .streak{display:flex;gap:10px;margin:0 16px 12px}.B .streak div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;font-size:11px;color:var(--mut)}.B .streak b{display:block;font-size:26px;color:var(--ink)}
+.B .lines{margin:0 16px;display:grid;gap:10px;padding-bottom:90px}
+.B .lines .r{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;display:grid;gap:8px}
+.B .lines .r div{display:grid;grid-template-columns:repeat(30,1fr);gap:2px}.B .lines .r div span{height:26px;border-radius:3px;background:var(--line)}
+.B .lines .r header{display:flex;justify-content:space-between}.B .lines .r header em{font-style:normal;color:var(--mut)}
+
+/* ============ C — GRILLE (dense, data-first) ============ */
+.C{--bg:#fff;--ink:#14161f;--mut:#6a6f82;--acc:#2f5cff;--line:#e4e6ee;--card:#f5f6fa;font-family:system-ui,sans-serif}
+.C .top{display:flex;align-items:center;padding:10px 16px 6px;gap:8px}
+.C .top h2{margin:0;font-size:18px;flex:1}
+.C .top button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:36px;min-width:36px}
+.C .days{display:grid;grid-template-columns:repeat(7,1fr);margin:0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.C .days button{border:0;border-right:1px solid var(--line);background:#fff;padding:6px 0;font-size:10px;color:var(--mut);display:grid;justify-items:center}
+.C .days button:last-child{border:0}.C .days b{font-size:14px;color:var(--ink)}.C .days .on{background:var(--ink);color:#fff}.C .days .on b{color:#fff}
+.C .th{display:grid;grid-template-columns:1fr 84px 128px;padding:12px 16px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.C .tr{display:grid;grid-template-columns:1fr 84px 128px;align-items:center;gap:6px;padding:8px 16px;border-top:1px solid var(--line)}
+.C .tr .nm{font-weight:600;font-size:14px;line-height:1.2}.C .tr .nm small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+.C .sp{display:flex;gap:3px}.C .sp i{flex:1;min-width:0;height:22px;border-radius:4px;background:var(--line)}
+.C .in{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.C .in button{width:34px;height:34px;min-height:0;min-width:0;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:17px;padding:0}
+.C .in output{min-width:34px;text-align:center;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.C .in.dots{gap:3px}.C .in.dots button{width:18px;height:18px;min-width:0;border-radius:50%;border:0;padding:0}
+.C .in.dots button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.C .legend{padding:10px 16px;font-size:11px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.C nav.tab{display:flex;border-top:1px solid var(--line);font-size:11px}
+.C nav.tab a{flex:1;text-align:center;padding:10px 0 16px;color:var(--mut);text-decoration:none}.C nav.tab a.on{color:var(--acc);font-weight:700;box-shadow:inset 0 2px var(--acc)}
+.C .year{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:6px 16px}
+.C .year h4{margin:0 0 4px;font-size:11px;color:var(--mut);text-transform:uppercase}
+.C .year div div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.C .year i{aspect-ratio:1;border-radius:2px;background:var(--line)}
+.C .kpi{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 16px 10px;border:1px solid var(--line);border-radius:10px}
+.C .kpi div{padding:8px;border-right:1px solid var(--line);font-size:10px;color:var(--mut)}.C .kpi div:last-child{border:0}.C .kpi b{display:block;font-size:17px;color:var(--ink)}
+.C .mx{margin:0 12px 0 16px;display:grid;gap:3px}
+.C .mx .r{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.C .mx .r div{display:grid;grid-template-columns:repeat(31,1fr);gap:1px}.C .mx .r div i{height:20px;background:var(--line);border-radius:1px}
+.C .mx .hd{font-weight:400;color:var(--mut)}.C .mx .hd div{height:auto}.C .mx .hd span{font-size:7px;text-align:center}
+.pitch2{max-width:1280px;margin:0 auto;padding:0 24px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>JourAJour — trois pistes de refonte UX/UI</h1>
+  <p>Mêmes données et mêmes fonctions que l'app actuelle (saisie en un geste, semaine, mois/année, vue d'ensemble), trois partis pris différents. Les boutons +/−, pastilles, jours de la semaine et onglets du bas sont cliquables.</p>
+</header>
+<div class="tabs" id="tabs">
+  <button data-d="A" aria-pressed="true">A · Carnet</button>
+  <button data-d="B" aria-pressed="false">B · Pulse</button>
+  <button data-d="C" aria-pressed="false">C · Grille</button>
+</div>
+<div class="pitch" id="pitch"></div>
+<div class="stage" id="stage"></div>
+
+<script>
+// ---------- données ----------
+const H={rouge:'#c62828',orange:'#f08a3e',jaune:'#f2c230',vertclair:'#9ccc65',vert:'#2e7d32',bleu:'#1e63c6',indigo:'#3949ab',turq:'#00767f',menthe:'#4db6ac',violet:'#7b3fbf',ardoise:'#37474f'};
+const MOOD=[['Bof',H.rouge],['Moyen',H.orange],['Ok',H.jaune],['Bien',H.vertclair],['Top',H.vert]];
+const state={
+  eau:{n:'Eau',u:'L',v:1.5,g:2,step:.25,h:H.bleu},
+  som:{n:'Sommeil',u:'h',v:7.5,g:8,step:.5,h:H.indigo},
+  cafe:{n:'Café',u:'',v:2,g:3,step:1,h:H.ardoise,atMost:true},
+  lect:{n:'Lecture',u:'min',v:null,g:30,step:10,h:H.turq},
+  hum:{n:'Humeur',v:3,h:H.vertclair},
+  sport:{n:'Sport',v:1,opts:[['Non','#8a8fa3'],['Oui',H.vert]],h:H.vert},
+};
+const fmt=x=>x==null?'—':String(x).replace('.',',');
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const hist=(n,fill=.75)=>Array.from({length:n},()=>rnd()<fill?Math.ceil(rnd()*4):0);
+const days=['L','M','M','J','V','S','D'],nums=[7,8,9,10,11,12,13];
+let sel=4; // vendredi 11
+const done=()=>[state.eau.v>=state.eau.g,state.som.v>=state.som.g,state.cafe.v<=state.cafe.g,state.lect.v>=30,state.hum.v!=null,state.sport.v===1].filter(Boolean).length;
+const tint=l=>l?[0,22,38,55,75][l]:0;
+const heat=(color,l)=>l?`background:color-mix(in srgb,${color} ${[0,25,50,75,100][l]}%,transparent)`:'';
+
+// ---------- rendu générique ----------
+function wk(cls){return `<div class="wk">${days.map((d,i)=>`<button class="${i==sel?'on':''}" ${i>4?'disabled style="opacity:.35"':''} data-day="${i}"><span>${d}</span><b>${nums[i]}</b>${cls=='A'?`<i class="${i<4?'f':i==4?'h':''}"></i>`:''}</button>`).join('')}</div>`}
+const stat=(k)=>state[k];
+function stepper(k,mode){const s=stat(k);
+  const val=`${fmt(s.v)}${s.u?` <small>${s.u}</small>`:''}`;
+  const pct=Math.min(100,(s.v||0)/s.g*100);
+  if(mode=='A')return `<div class="row"><div class="h"><i style="background:${s.h}"></i>${s.n}<small>${s.atMost?'max ':'objectif '}${fmt(s.g)} ${s.u}</small></div>
+   <div class="stp"><button data-k="${k}" data-d="-1">−</button><output>${val}</output><button data-k="${k}" data-d="1">+</button></div>
+   <div class="bar"><span style="width:${pct}%;background:${s.atMost&&s.v>s.g?'#b3261e':s.h}"></span></div></div>`;
+}
+function moodRow(k,mode){const s=stat(k);const opts=k=='hum'?MOOD:s.opts;
+  if(mode=='A')return `<div class="row"><div class="h"><i style="background:${s.h}"></i>${s.n}</div><div class="chips">${opts.map((o,i)=>{const on=s.v===(k=='hum'?i+1:i);return `<button data-k="${k}" data-v="${k=='hum'?i+1:i}" aria-pressed="${on}" style="${on?`background:${o[1]};${['#f2c230','#9ccc65'].includes(o[1])?'color:#171a2b':''}`:''}"><i style="background:${o[1]}"></i>${o[0]}</button>`}).join('')}</div></div>`;
+}
+// ---------- A ----------
+function A_today(){
+  return `<div class="sb ui"><span>9:41</span><span>●●●</span></div>
+  <div class="scr"><h2 class="big">Vendredi 11 décembre</h2><p class="sub">${done()} sur 6 faits · série de 12 jours 🔥</p>
+  ${wk('A')}
+  ${stepper('eau','A')}${stepper('som','A')}${moodRow('hum','A')}${stepper('cafe','A')}${moodRow('sport','A')}${stepper('lect','A')}
+  <div style="height:12px"></div></div>${A_tab(0)}`}
+function A_tab(i){return `<nav class="tab">${[['☀','Aujourd\'hui'],['▦','Calendriers'],['≣','Ensemble'],['⚙','Réglages']].map((t,j)=>`<a href="#" data-tab="${j}" class="${j==i?'on':''}"><span>${t[0]}</span>${t[1]}</a>`).join('')}</nav>`}
+function A_month(){seed=3;const v=hist(31,.8);
+  const cells=['','','']; // décembre 2026 débute un mardi (index 1)
+  return `<div class="sb ui"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <h2 class="big">Humeur</h2><p class="sub">Décembre 2026 · <a style="color:var(--acc)">modifier</a></p>
+  <div class="seg"><button class="on">Mois</button><button>Année</button></div>
+  <div class="cal">${days.map(d=>`<span class="d">${d}</span>`).join('')}<span style="visibility:hidden"></span>${v.slice(0,31).map((l,i)=>`<span style="${l?`background:${MOOD[Math.min(4,l)][1]};color:${l==3?'#171a2b':'#fff'}`:''}">${i+1}</span>`).join('')}</div>
+  <div class="stats"><div><b>24</b>jours saisis</div><div><b>Bien</b>le + fréquent</div><div><b>12</b>jours d'affilée</div></div>
+  <div class="row" style="margin:0 16px"><div class="h">Répartition</div><div style="display:flex;height:12px;border-radius:6px;overflow:hidden">${MOOD.map((m,i)=>`<span style="flex:${[2,3,5,8,6][i]};background:${m[1]}"></span>`).join('')}</div><div class="chips" style="font:11px system-ui;color:var(--mut)">${MOOD.map(m=>`<span>● ${m[0]}</span>`).join('')}</div></div>
+  </div>${A_tab(1)}`}
+function A_ov(){seed=11;const rows=[['Eau',H.bleu],['Sommeil',H.indigo],['Humeur',H.vert],['Café',H.ardoise],['Sport',H.vert]];
+  return `<div class="sb ui"><span>9:41</span><span>●●●</span></div><div class="scr"><h2 class="big">Ensemble</h2><p class="sub">Les 14 derniers jours · touchez un jour pour le saisir</p><div class="ov ui">
+  ${rows.map(r=>`<div class="r">${r[0]}<div>${hist(14).map(l=>`<span style="${heat(r[1],l)}"></span>`).join('')}</div></div>`).join('')}</div></div>${A_tab(2)}`}
+
+// ---------- B ----------
+function B_card(k){const s=stat(k);
+  const lvl=s.g?Math.min(4,Math.ceil((s.v||0)/s.g*4)):0;
+  if(s.opts||k=='hum'){const opts=k=='hum'?MOOD:s.opts;
+    return `<div class="c w" style="--h:${s.h};--t:${s.v!=null?20:0}"><div class="n"><span>${s.n}</span><span>${s.v!=null?'✓':''}</span></div><div class="ch">${opts.map((o,i)=>{const val=k=='hum'?i+1:i;return `<button data-k="${k}" data-v="${val}" aria-pressed="${s.v===val}" style="--h:${o[1]}">${k=='hum'?['😩','😕','🙂','😄','🤩'][i]:(i?'✓':'✕')}</button>`}).join('')}</div></div>`}
+  return `<div class="c" style="--h:${s.h};--t:${tint(lvl)}"><div class="n"><span>${s.n}</span><span>${s.atMost?'≤ ':'/ '}${fmt(s.g)}${s.u}</span></div>
+  <div class="v">${fmt(s.v)}<small> ${s.u}</small></div><div class="pm"><button data-k="${k}" data-d="-1">−</button><button class="pl" data-k="${k}" data-d="1">+</button></div></div>`}
+function B_tab(i){return `<button class="fab">＋</button><nav class="tab">${['Jour','Mois','Ensemble','Réglages'].map((t,j)=>`<a href="#" data-tab="${j}" class="${j==i?'on':''}">${t}</a>`).join('')}</nav>`}
+function B_today(){const n=done();return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <button style="position:absolute;right:16px;top:44px;width:40px;height:40px;border-radius:14px;border:0;background:var(--card);font-size:20px" aria-label="Nouveau calendrier">＋</button><div class="hero"><div class="ring" style="--p:${n/6*100}"><b>${n}/6</b></div><div><h2>Ven. 11 déc.</h2><p>${n==6?'Journée complète !':`Encore ${6-n} à saisir`}</p></div></div>
+  ${wk('B')}<div class="bento">${['eau','som','cafe','lect'].map(B_card).join('')}${B_card('hum')}${B_card('sport')}</div></div>${B_tab(0)}`}
+function B_month(){seed=5;const v=hist(31,.85);return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <h3 style="margin-top:14px">Sommeil · décembre</h3>
+  <div class="streak"><div><b>7,4 h</b>moyenne</div><div><b>19/24</b>objectif tenu</div><div><b>5 🔥</b>série</div></div>
+  <div class="panel"><div class="cal">${days.map(d=>`<span style="background:none">${d}</span>`).join('')}<span style="visibility:hidden"></span>${v.map((l,i)=>`<span style="${l?`background:color-mix(in srgb,${H.indigo} ${[0,30,55,80,100][l]}%,#22243a)`:''}">${i+1}</span>`).join('')}</div></div>
+  <div class="panel"><div style="font-size:12px;color:var(--mut);margin-bottom:8px">Tendance · 8 semaines</div><svg viewBox="0 0 280 70" width="100%"><polyline fill="none" stroke="${H.indigo}" stroke-width="3" stroke-linejoin="round" points="0,50 40,38 80,44 120,28 160,34 200,18 240,26 280,12"/><line x1="0" x2="280" y1="22" y2="22" stroke="#fff3" stroke-dasharray="4"/></svg></div></div>${B_tab(1)}`}
+function B_ov(){seed=9;const rows=[['Eau',H.bleu,'1,7 L en moy.'],['Sommeil',H.indigo,'7,4 h en moy.'],['Humeur',H.vertclair,'Bien'],['Café',H.violet,'2,1 / jour'],['Sport',H.vert,'4 fois / sem.']];
+  return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr"><h3 style="margin-top:14px">30 derniers jours</h3><div class="lines">
+  ${rows.map(r=>`<div class="r"><header><b>${r[0]}</b><em>${r[2]}</em></header><div>${hist(30).map(l=>`<span style="${l?`background:color-mix(in srgb,${r[1]} ${[0,28,55,80,100][l]}%,#22243a)`:''}"></span>`).join('')}</div></div>`).join('')}</div></div>${B_tab(2)}`}
+
+// ---------- C ----------
+function C_row(k){const s=stat(k);seed=k.length*13;const sp=hist(7);
+  const spark=`<div class="sp">${sp.map(l=>`<i style="${heat(s.h,l)}"></i>`).join('')}</div>`;
+  if(s.opts||k=='hum'){const opts=k=='hum'?MOOD:s.opts;
+    return `<div class="tr"><div class="nm">${s.n}<small>${k=='hum'?'échelle 5':'oui / non'}</small></div>${spark}<div class="in dots">${opts.map((o,i)=>{const val=k=='hum'?i+1:i;return `<button data-k="${k}" data-v="${val}" aria-pressed="${s.v===val}" style="background:${o[1]}" aria-label="${o[0]}"></button>`}).join('')}</div></div>`}
+  return `<div class="tr"><div class="nm">${s.n}<small>${s.atMost?'max ':'obj. '}${fmt(s.g)} ${s.u}</small></div>${spark}<div class="in"><button data-k="${k}" data-d="-1">−</button><output>${fmt(s.v)}</output><button data-k="${k}" data-d="1">+</button></div></div>`}
+function C_tab(i){return `<nav class="tab">${['Jour','Calendrier','Année','Ensemble'].map((t,j)=>`<a href="#" data-tab="${j}" class="${j==i?'on':''}">${t}</a>`).join('')}</nav>`}
+function C_today(){return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <div class="top"><button>‹</button><h2>Ven. 11 décembre</h2><button>＋</button></div>
+  <div class="days">${days.map((d,i)=>`<button class="${i==sel?'on':''}" ${i>4?'disabled style="opacity:.35"':''} data-day="${i}">${d}<b>${nums[i]}</b></button>`).join('')}</div>
+  <div class="th"><span>Calendrier</span><span>7 j</span><span style="text-align:right">Aujourd'hui</span></div>
+  ${['eau','som','hum','cafe','sport','lect'].map(C_row).join('')}
+  <div class="legend">Glisser une ligne pour réordonner · toucher un nom pour ouvrir</div></div>${C_tab(0)}`}
+function C_month(){seed=21;return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <div class="top"><button>‹</button><h2>Sommeil · 2026</h2><button>⋯</button></div>
+  <div class="kpi"><div><b>7,3 h</b>moyenne</div><div><b>241</b>jours</div><div><b>68 %</b>objectif</div><div><b>31</b>record</div></div>
+  <div class="year">${['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'].map(m=>`<div><h4>${m}</h4><div>${Array.from({length:35},(_,i)=>i%7<0?'':`<i style="${(()=>{const l=rnd()<.8?Math.ceil(rnd()*4):0;return heat(H.indigo,l)})()}"></i>`).join('')}</div></div>`).join('')}</div>
+  <div class="legend">Moins ${[0,1,2,3,4].map(l=>`<i style="width:12px;height:12px;border-radius:2px;display:inline-block;background:${l?`color-mix(in srgb,${H.indigo} ${l*25}%,transparent)`:'var(--line)'}"></i>`).join('')} Plus</div></div>${C_tab(2)}`}
+function C_ov(){seed=2;const rows=[['Eau',H.bleu],['Sommeil',H.indigo],['Humeur',H.vert],['Café',H.violet],['Sport',H.turq],['Lecture',H.orange]];
+  return `<div class="sb"><span>9:41</span><span>●●●</span></div><div class="scr">
+  <div class="top"><button>‹</button><h2>Décembre 2026</h2><button>›</button></div>
+  <div class="mx" style="margin-top:6px"><div class="r hd"><span></span><div>${Array.from({length:31},(_,i)=>`<span>${i%5==0?i+1:''}</span>`).join('')}</div></div>
+  ${rows.map(r=>`<div class="r"><span>${r[0]}</span><div>${Array.from({length:31},(_,i)=>`<i style="${i>10?'':heat(r[1],rnd()<.8?Math.ceil(rnd()*4):0)}"></i>`).join('')}</div></div>`).join('')}</div>
+  <div class="panel" style="margin:14px 16px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--mut)"><b style="color:var(--ink)">Corrélation</b><br>Les jours à plus de 7 h de sommeil, humeur « Bien » ou « Top » dans 78 % des cas.</div></div>${C_tab(3)}`}
+
+// ---------- orchestration ----------
+const DIR={
+ A:{pitch:[['Parti pris','Chaleureux, « carnet de bord » : papier crème, titres serif, terracotta. Un rituel du soir, pas un tableau de bord.'],['Aujourd\'hui','Liste verticale d\'une carte par habitude (plus de mosaïque 2 colonnes à ordre variable) : gros − / + de 44 px, valeur centrale en serif, barre d\'objectif. Points sous chaque jour de la semaine = complétude.'],['Navigation','Barre d\'onglets en bas (Aujourd\'hui, Calendriers, Ensemble, Réglages) à la place des liens dispersés ; la saisie reste à portée du pouce.']],
+   screens:[['Aujourd\'hui',A_today],['Calendrier · mois',A_month],['Ensemble',A_ov]]},
+ B:{pitch:[['Parti pris','Sombre, énergique, « gamifié » : anneau de progression du jour, séries, grosses valeurs, cartes teintées qui s\'éclairent à mesure que l\'objectif approche.'],['Aujourd\'hui','Un seul regard : « 4/6 faits ». Mosaïque conservée mais lisible : chiffres en 38 px, − / + pleine largeur, emojis sur l\'échelle d\'humeur.'],['Navigation','Barre d\'onglets flottante, bouton ＋ en en-tête pour créer un calendrier. Les bilans (moyenne, série, tendance) passent devant la grille.']],
+   screens:[['Aujourd\'hui',B_today],['Calendrier · mois',B_month],['Ensemble · 30 jours',B_ov]]},
+ C:{pitch:[['Parti pris','Outil de suivi pour utilisateur régulier : dense, sobre, orienté données. Peu d\'ornements, couleur uniquement pour porter l\'information.'],['Aujourd\'hui','Tableau : une ligne par calendrier avec sa frise des 7 derniers jours (le contexte avant de saisir) et le contrôle à droite. Six habitudes sans défiler.'],['Navigation','Onglets Jour / Calendrier / Année / Ensemble. Année façon contributions GitHub ; Ensemble = matrice calendriers × jours + insight de corrélation.']],
+   screens:[['Aujourd\'hui',C_today],['Calendrier · année',C_month],['Ensemble · matrice',C_ov]]},
+};
+let cur='A';const tabIdx={};
+function render(){
+  document.getElementById('pitch').innerHTML=DIR[cur].pitch.map(p=>`<div><b>${p[0]}</b>${p[1]}</div>`).join('');
+  document.getElementById('stage').innerHTML=DIR[cur].screens.map((s,i)=>`<figure><div class="phone ${cur}" data-i="${i}">${s[1]()}</div><figcaption>${s[0]}</figcaption></figure>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==cur));
+}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b){cur=b.dataset.d;render()}};
+document.getElementById('stage').onclick=e=>{
+  const t=e.target.closest('[data-tab],[data-k],[data-day]');if(!t)return;e.preventDefault();
+  const phone=t.closest('.phone'),i=+phone.dataset.i;
+  if(t.dataset.tab!==undefined){ // les onglets du bas font défiler vers l'écran correspondant
+    const map={A:[0,0,2,0],B:[0,1,2,0],C:[0,1,1,2]};const target=map[cur][+t.dataset.tab];
+    document.querySelectorAll('.phone')[target]?.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});return}
+  if(t.dataset.day!==undefined){sel=+t.dataset.day;}
+  else{const s=state[t.dataset.k];
+    if(t.dataset.d){s.v=Math.max(0,Math.round(((s.v||0)+ +t.dataset.d*s.step)*100)/100);}
+    else{const v=+t.dataset.v;s.v=s.v===v?null:v}}
+  const scr=[...document.querySelectorAll('.phone .scr')].map(x=>x.scrollTop);
+  render();document.querySelectorAll('.phone .scr').forEach((x,j)=>x.scrollTop=scr[j]);
+};
+render();
+</script>
+</body>
+</html>

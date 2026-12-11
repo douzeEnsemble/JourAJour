@@ -29,8 +29,35 @@ describe("App", () => {
     const { container } = render(<App />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
     expect(screen.getByRole("button", { name: "mercredi 2 décembre" }).getAttribute("aria-pressed")).toBe("true");
-    expect(container.lastElementChild!.outerHTML).toBe('<footer class="foot">Version 9.9.9-test</footer>');
+    expect(container.querySelector(".foot")!.outerHTML).toBe('<footer class="foot">Version 9.9.9-test</footer>');
+    expect(container.lastElementChild!.className).toBe("tabbar");
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("un modèle du premier lancement crée le calendrier et l'enregistre", async () => {
+    vi.spyOn(crypto, "randomUUID").mockReturnValue("0000-id" as `${string}-${string}-${string}-${string}-${string}`);
+    render(<App />);
+    await userEvent.click(screen.getByRole("button", { name: /^Sport/ }));
+    expect(stored().calendars).toMatchObject([{ id: "0000-id", name: "Sport", kind: "palette", createdAt: "2026-12-02" }]);
+    expect(screen.getByRole("button", { name: "Oui" })).toBeInTheDocument();
+  });
+
+  it("la barre d'onglets suit la vue : Jour, Calendriers (aussi pour un mois), Ensemble, aucune sur un formulaire", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water], entries: {} }));
+    render(<App />);
+    const current = () => screen.queryAllByRole("link", { current: "page" }).map((a) => a.textContent);
+    expect(current()).toEqual(["Jour"]);
+    goTo("#calendriers");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Calendriers");
+    expect(current()).toEqual(["Calendriers"]);
+    goTo("#calendrier/eau");
+    expect(current()).toEqual(["Calendriers"]);
+    goTo("#ensemble");
+    expect(current()).toEqual(["Ensemble"]);
+    goTo("#nouveau");
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
+    goTo("#calendrier/eau/modifier");
+    expect(screen.queryByRole("navigation", { name: "Navigation principale" })).toBeNull();
   });
 
   it("crée un calendrier, revient à Aujourd'hui et l'enregistre", async () => {
@@ -108,11 +135,12 @@ describe("App", () => {
   it("réordonne les calendriers et garde l'ordre", async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries: {} }));
     render(<App />);
+    goTo("#calendriers");
     await userEvent.click(screen.getByRole("button", { name: "Réordonner" }));
     await userEvent.click(screen.getByRole("button", { name: "Monter Humeur" }));
     expect(stored().calendars).toEqual([mood, water]);
     const order = screen.getByRole("list", { name: "Ordre des calendriers" });
-    expect(within(order).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Humeur↑↓", "Eau↑↓"]);
+    expect(within(order).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["⋮⋮Humeur↑↓", "⋮⋮Eau↑↓"]);
   });
 
   it("une modification d'un calendrier inconnu ramène à Aujourd'hui", () => {

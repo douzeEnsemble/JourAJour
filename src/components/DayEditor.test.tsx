@@ -12,9 +12,55 @@ function setup(props: Partial<Parameters<typeof DayEditor>[0]> = {}) {
 }
 
 describe("DayEditor — calendrier chiffré", () => {
+  it("− et + réécrivent le champ du pas du calendrier, sans descendre sous 0 ni partir d'un texte invalide", async () => {
+    setup({ calendar: { ...water, decimals: 1, step: 0.5 }, entry: { value: 1 } });
+    const field = screen.getByLabelText<HTMLInputElement>("Valeur (verres)");
+    await userEvent.click(screen.getByRole("button", { name: "Augmenter de 0,5" }));
+    expect(field.value).toBe("1,5");
+    await userEvent.click(screen.getByRole("button", { name: "Diminuer de 0,5" }));
+    expect(field.value).toBe("1");
+    await userEvent.click(screen.getByRole("button", { name: "Diminuer de 0,5" }));
+    await userEvent.click(screen.getByRole("button", { name: "Diminuer de 0,5" }));
+    expect(field.value).toBe("0");
+    await userEvent.clear(field);
+    await userEvent.type(field, "abc");
+    await userEvent.click(screen.getByRole("button", { name: "Diminuer de 0,5" }));
+    expect(field.value).toBe("0");
+    await userEvent.click(screen.getByRole("button", { name: "Augmenter de 0,5" }));
+    expect(field.value).toBe("0,5");
+  });
+
+  it("un pas entier s'annonce sans décimale, même sur un calendrier à décimales", () => {
+    setup({ calendar: { ...water, decimals: 2, step: 2 } });
+    expect(screen.getByRole("button", { name: "Augmenter de 2" })).toBeInTheDocument();
+  });
+
+  it("− et + effacent l'erreur affichée", async () => {
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Augmenter de 1" }));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("propose les valeurs récentes : un appui remplit le champ, la valeur courante est enfoncée", async () => {
+    const { container } = setup({ suggestions: [3, 6.5], calendar: { ...water, decimals: 1 }, entry: { value: 3 } });
+    expect(container.querySelector(".quick")!.outerHTML).toBe(
+      '<div class="quick" role="group" aria-label="Valeurs récentes"><button type="button" class="chip" aria-pressed="true">3,0</button><button type="button" class="chip" aria-pressed="false">6,5</button></div>',
+    );
+    await userEvent.click(screen.getByRole("button", { name: "6,5" }));
+    expect(screen.getByLabelText<HTMLInputElement>("Valeur (verres)").value).toBe("6,5");
+    expect(screen.getByRole("button", { name: "6,5" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("sans valeur récente, pas de raccourcis", () => {
+    const { container } = setup();
+    expect(container.querySelector(".quick")).toBeNull();
+  });
+
   it("affiche le panneau vide, focus sur le champ", () => {
     const { container } = setup();
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-editor-title" tabindex="-1"><h2 id="day-editor-title">Samedi 14 novembre</h2><p class="sheet-sub">Eau</p><form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="false" value=""><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-editor-title" tabindex="-1"><h2 id="day-editor-title">Samedi 14 novembre</h2><p class="sheet-sub">Eau</p><form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><div class="day-stepper"><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="false" value=""><button type="button" class="step step-less" aria-label="Diminuer de 1">−</button><button type="button" class="step step-more" aria-label="Augmenter de 1">+</button></div><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form></div></div>"`);
     expect(document.activeElement).toBe(screen.getByLabelText("Valeur (verres)"));
   });
 
@@ -22,7 +68,7 @@ describe("DayEditor — calendrier chiffré", () => {
     const { container } = setup({ calendar: sleep, entry: { value: 7.5, note: "bien dormi" } });
     expect(screen.getByLabelText<HTMLInputElement>("Valeur").value).toBe("7,5");
     expect(screen.getByLabelText<HTMLTextAreaElement>("Note (facultative)").value).toBe("bien dormi");
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-editor-title" tabindex="-1"><h2 id="day-editor-title">Samedi 14 novembre</h2><p class="sheet-sub">Sommeil</p><form class="form" novalidate=""><label for="day-value">Valeur</label><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="false" value="7,5"><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200">bien dormi</textarea><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Effacer</button><button type="button">Annuler</button></div></form></div></div>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<div class="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="day-editor-title" tabindex="-1"><h2 id="day-editor-title">Samedi 14 novembre</h2><p class="sheet-sub">Sommeil</p><form class="form" novalidate=""><label for="day-value">Valeur</label><div class="day-stepper"><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="false" value="7,5"><button type="button" class="step step-less" aria-label="Diminuer de 1">−</button><button type="button" class="step step-more" aria-label="Augmenter de 1">+</button></div><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200">bien dormi</textarea><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Effacer</button><button type="button">Annuler</button></div></form></div></div>"`);
   });
 
   it("enregistre la valeur arrondie et la note sans espaces", async () => {
@@ -46,7 +92,7 @@ describe("DayEditor — calendrier chiffré", () => {
     await userEvent.type(screen.getByLabelText("Valeur (verres)"), "beaucoup");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(onSave).not.toHaveBeenCalled();
-    expect(container.querySelector("form")!.outerHTML).toMatchInlineSnapshot(`"<form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="true" value="beaucoup" aria-describedby="day-error"><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><p id="day-error" class="error" role="alert">Saisissez un nombre positif.</p><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form>"`);
+    expect(container.querySelector("form")!.outerHTML).toMatchInlineSnapshot(`"<form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><div class="day-stepper"><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="true" value="beaucoup" aria-describedby="day-error"><button type="button" class="step step-less" aria-label="Diminuer de 1">−</button><button type="button" class="step step-more" aria-label="Augmenter de 1">+</button></div><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><p id="day-error" class="error" role="alert">Saisissez un nombre positif.</p><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form>"`);
   });
 
   it("efface, annule, et se ferme avec Échap", async () => {
@@ -59,6 +105,49 @@ describe("DayEditor — calendrier chiffré", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("DayEditor — toucher le voile", () => {
+  it("ferme la feuille tant que rien n'a changé ; un toucher dans la feuille ne la ferme pas", async () => {
+    const { onClose, container } = setup({ entry: { value: 4, note: "chaud" } });
+    await userEvent.click(screen.getByRole("dialog"));
+    await userEvent.click(screen.getByLabelText("Note (facultative)"));
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(container.querySelector(".overlay")!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("ne la ferme pas avec une valeur ou une note modifiée, mais la ferme si on revient au départ", async () => {
+    const { onClose, container } = setup({ entry: { value: 4, note: "chaud" } });
+    const veil = container.querySelector(".overlay")!;
+    await userEvent.type(screen.getByLabelText("Valeur (verres)"), "5");
+    await userEvent.click(veil);
+    await userEvent.type(screen.getByLabelText("Note (facultative)"), "!");
+    await userEvent.click(veil);
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.type(screen.getByLabelText("Valeur (verres)"), "{Backspace}");
+    await userEvent.type(screen.getByLabelText("Note (facultative)"), "{Backspace}");
+    await userEvent.click(veil);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("sans note au départ, le voile ferme tant que rien n'est tapé", async () => {
+    const withValue = setup({ entry: { value: 4 } });
+    await userEvent.click(withValue.container.querySelector(".overlay")!);
+    expect(withValue.onClose).toHaveBeenCalledTimes(1);
+    withValue.unmount();
+    const empty = setup();
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Note (facultative)").value).toBe("");
+    await userEvent.click(empty.container.querySelector(".overlay")!);
+    expect(empty.onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("sans saisie de départ, taper une valeur ou une note retient aussi le voile", async () => {
+    const { onClose, container } = setup();
+    await userEvent.type(screen.getByLabelText("Note (facultative)"), "a");
+    await userEvent.click(container.querySelector(".overlay")!);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

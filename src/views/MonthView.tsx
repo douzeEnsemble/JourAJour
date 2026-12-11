@@ -19,8 +19,9 @@ import {
   type YearMonth,
 } from "../lib/dates";
 import { entryText } from "../lib/entryText";
-import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
+import { clearEntry, getEntry, recentValues, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
+import { scaleBands } from "../lib/palettes";
 import { goalReached, numberLook, numberStats, paletteCounts, yearReference } from "../lib/stats";
 import type { LevelScale } from "../lib/stats";
 
@@ -112,7 +113,19 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
         <MonthGrid calendar={calendar} entries={entries} today={today} month={month} onPick={setEditing} />
       )}
       {calendar.kind === "number" ? (
-        <NumberSummary calendar={calendar} entries={entries} days={days} />
+        <>
+          <NumberSummary calendar={calendar} entries={entries} days={days} />
+          {calendar.scale && (
+            <ul className="legend scale-key" aria-label="Couleurs selon la valeur">
+              {scaleBands(calendar.scale, calendar.unit).map(({ hue, label }) => (
+                <li key={label}>
+                  <span className="swatch" style={{ background: hueOf(hue).color }} aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       ) : (
         <ul className="legend" aria-label="Jours par couleur">
           {paletteCounts(calendar, entries, days).map((count, i) => (
@@ -128,6 +141,7 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
           calendar={calendar}
           day={editing}
           entry={getEntry(entries, calendar.id, editing)}
+          suggestions={recentValues(entries, calendar.id, 5)}
           onSave={(entry) => {
             onEntriesChange(entry ? setEntry(entries, calendar.id, editing, entry) : clearEntry(entries, calendar.id, editing));
             setEditing(null);
@@ -212,6 +226,10 @@ function NumberSummary({
       <div>
         <dt>Moyenne</dt>
         <dd>{average === null ? "—" : formatAmount(average, calendar.decimals)}</dd>
+      </div>
+      <div>
+        <dt>Jours saisis</dt>
+        <dd>{count}</dd>
       </div>
       {goalDays !== null && (
         <div>

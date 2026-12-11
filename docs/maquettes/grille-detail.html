@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JourAJour — piste C « Grille », écrans détaillés</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#e9e9ee;color:#14161f}
+header{max-width:1400px;margin:0 auto;padding:28px 24px 0}h1{margin:0 0 4px;font-size:26px}header p{margin:0;color:#555a6e;max-width:75ch}
+.stage{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:28px 24px 60px}
+figure{margin:0;text-align:center}figcaption{margin-top:10px;font-size:13px;color:#555a6e;max-width:340px}
+.phone{--bg:#fff;--ink:#14161f;--mut:#6a6f82;--acc:#2f5cff;--line:#e4e6ee;--card:#f5f6fa;width:340px;height:700px;border-radius:38px;border:9px solid #14151c;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);text-align:left;box-shadow:0 20px 50px #0003}
+.scr{flex:1;overflow:auto;scrollbar-width:none}.scr::-webkit-scrollbar{display:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.sb{display:flex;justify-content:space-between;padding:8px 20px 0;font-size:12px;font-weight:600}
+.top{display:flex;align-items:center;padding:10px 16px 6px;gap:8px}.top h2{margin:0;font-size:18px;flex:1}
+.top button{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:36px;min-width:36px}
+.seg{display:flex;margin:4px 16px 10px;background:var(--card);border-radius:8px;padding:3px;font-size:13px}.seg button{flex:1;border:0;background:none;border-radius:6px;min-height:30px}.seg .on{background:#fff;font-weight:600;box-shadow:0 1px 2px #0002}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 16px 10px;border:1px solid var(--line);border-radius:10px}.kpi div{padding:8px;border-right:1px solid var(--line);font-size:10px;color:var(--mut)}.kpi div:last-child{border:0}.kpi b{display:block;font-size:17px;color:var(--ink)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 16px}.cal span{aspect-ratio:1;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut)}.cal .h{background:none;aspect-ratio:auto;font-size:10px}.cal .sel{outline:2px solid var(--ink);outline-offset:1px}
+.tab{display:flex;border-top:1px solid var(--line);font-size:11px}.tab a{flex:1;text-align:center;padding:10px 0 16px;color:var(--mut)}.tab a.on{color:var(--acc);font-weight:700;box-shadow:inset 0 2px var(--acc)}
+.sheet{position:absolute;inset:0;background:#0007;display:flex;align-items:flex-end}
+.sheet>div{background:#fff;border-radius:20px 20px 0 0;width:100%;padding:8px 16px 22px;display:grid;gap:12px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sheet h3,.form h3{margin:0;font-size:17px}
+label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mut)}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 10px;background:#fff;color:var(--ink);font-weight:400;font-size:15px}
+textarea{padding:8px 10px;min-height:64px;resize:none}
+.big{display:flex;align-items:center;justify-content:center;gap:16px}.big button{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:24px}.big output{font-size:40px;font-weight:700;min-width:100px;text-align:center}
+.pri{border:0;background:var(--acc);color:#fff;border-radius:10px;min-height:46px;font-weight:600}.ghost{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:46px}
+.form{padding:0 16px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.form *{min-width:0}input,select,textarea{width:100%}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.types button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 2px;font-size:11px;display:grid;gap:2px;justify-items:center}.types .on{border:2px solid var(--acc);background:#eef2ff;font-weight:600}.types span{font-size:18px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw i{width:26px;height:26px;border-radius:7px}
+.prev{border:1px dashed var(--line);border-radius:10px;padding:10px;background:var(--card);font-size:12px;color:var(--mut)}
+.ord{list-style:none;margin:6px 16px;padding:0;display:grid;gap:6px}.ord li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}.ord li.drag{box-shadow:0 8px 20px #0003;border-color:var(--acc);transform:scale(1.03)}.ord b{flex:1;font-size:14px}.ord .gr{color:var(--mut);letter-spacing:-2px;font-size:18px}.ord button{border:1px solid var(--line);background:#fff;border-radius:8px;width:36px;height:36px;min-height:0;min-width:0;padding:0}
+.hint{margin:10px 16px;font-size:12px;color:var(--mut)}
+.empty{margin:40px 24px;text-align:center;display:grid;gap:12px;justify-items:center}.empty .ic{width:64px;height:64px;border-radius:16px;background:var(--card);display:grid;place-items:center;font-size:28px}
+.tpl{display:grid;gap:6px;width:100%;text-align:left}.tpl button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left;display:flex;justify-content:space-between;font-size:14px}.tpl button.pri{background:var(--acc);color:#fff;border:0;justify-content:center}.tpl small{color:var(--mut)}
+</style></head><body>
+<header><h1>Piste C « Grille » — écrans détaillés</h1><p>Suite de la maquette précédente : mois d'un calendrier, saisie détaillée d'un jour (feuille depuis le bas), formulaire de création, réordonnancement par glisser-déposer et premier lancement.</p></header>
+<div class="stage" id="s"></div>
+<script>
+const I='#3949ab',days='LMMJVSD';
+const sb='<div class="sb"><span>9:41</span><span>●●●</span></div>';
+const tab=i=>`<nav class="tab">${['Jour','Calendrier','Année','Ensemble'].map((t,j)=>`<a class="${j==i?'on':''}">${t}</a>`).join('')}</nav>`;
+let seed=4;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const heat=l=>l?`background:color-mix(in srgb,${I} ${l*25}%,transparent);color:${l>2?'#fff':'#14161f'}`:'';
+const month=`<div class="cal">${[...days].map(d=>`<span class="h">${d}</span>`).join('')}<span style="visibility:hidden"></span>${Array.from({length:31},(_,i)=>`<span class="${i==9?'sel':''}" style="${i>10?'opacity:.4':heat(r()<.8?Math.ceil(r()*4):0)}">${i+1}</span>`).join('')}</div>`;
+const S=[
+['1 · Calendrier · mois',`${sb}<div class="scr"><div class="top"><button>‹</button><h2>Sommeil</h2><button>✎</button></div>
+<div class="seg"><button class="on">Mois</button><button>Année</button></div>
+<div class="top" style="padding-top:0"><button>‹</button><h2 style="text-align:center;font-size:14px">Décembre 2026</h2><button>›</button></div>${month}
+<div class="kpi" style="margin-top:12px"><div><b>7,4 h</b>moyenne</div><div><b>10</b>jours</div><div><b>7/10</b>objectif</div><div><b>5</b>série</div></div>
+<p class="hint">Toucher un jour ouvre la saisie détaillée (écran suivant). Appui long : copier la valeur de la veille.</p></div>${tab(1)}`,'Même grille que l\'année, mais à l\'échelle du mois ; bilan de la période en bandeau KPI.'],
+['2 · Saisie détaillée du jour',`${sb}<div class="scr" style="filter:brightness(.9)"><div class="top"><button>‹</button><h2>Sommeil</h2></div>${month}</div>
+<div class="sheet"><div><div class="grab"></div><h3>Sommeil · jeudi 10 déc.</h3>
+<div class="big"><button>−</button><output>7,5 <small style="font-size:16px;color:var(--mut)">h</small></output><button>+</button></div>
+<div style="display:flex;gap:6px;justify-content:center">${['6 h','7 h','7,5 h','8 h','9 h'].map((t,i)=>`<button style="border:1px solid var(--line);background:${i==2?'#eef2ff':'#fff'};border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;${i==2?'border-color:var(--acc)':''}">${t}</button>`).join('')}</div>
+<label>Note<textarea>Réveillé à 3 h, rendormi vite.</textarea></label>
+<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><button class="ghost">Effacer</button><button class="pri">Enregistrer</button></div></div></div>`,'Feuille depuis le bas (pouce), valeurs fréquentes en raccourcis, note facultative. Échap / glisser vers le bas pour fermer.'],
+['3 · Nouveau calendrier',`${sb}<div class="scr"><div class="top"><button>✕</button><h2>Nouveau calendrier</h2></div><div class="form">
+<label>Nom<input type="text" value="Lecture"></label>
+<div><div style="font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px">Type de valeur</div><div class="types">${[['🔢','Chiffre',1],['🎨','Couleurs'],['✓','Oui / non'],['▮▮','Échelle'],['Aa','Texte'],['＋','Compteur']].map(t=>`<button class="${t[2]?'on':''}"><span>${t[0]}</span>${t[1]}</button>`).join('')}</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><label>Unité<input type="text" value="min"></label><label>Pas<input type="number" value="10"></label><label>Objectif<input type="number" value="30"></label></div>
+<label>Sens de l'objectif<select><option>Au moins</option><option>Au plus</option></select></label>
+<div><div style="font-size:12px;font-weight:600;color:var(--mut);margin-bottom:6px">Échelle de couleurs</div><div class="sw">${['#9ccc65','#4db6ac','#00767f','#1e63c6','#3949ab','#7b3fbf'].map(c=>`<i style="background:${c}"></i>`).join('')}</div></div>
+<div class="prev"><b style="color:var(--ink)">Aperçu</b><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:var(--ink);font-weight:600">Lecture <small style="font-weight:400;color:var(--mut)">obj. 30 min</small></span><span style="color:var(--ink);font-weight:700">20 min</span></div></div>
+<button class="pri">Créer le calendrier</button></div></div>`,'Types en grille d\'icônes (au lieu d\'une liste déroulante), champs numériques sur une seule ligne, aperçu en direct de la ligne telle qu\'elle apparaîtra dans « Jour ».'],
+['4 · Réordonner',`${sb}<div class="scr"><div class="top"><h2>Ordre des calendriers</h2><button style="padding:0 12px">OK</button></div>
+<ul class="ord">${['Eau','Sommeil','Humeur','Café','Sport','Lecture'].map((n,i)=>`<li class="${i==2?'drag':''}"><span class="gr">⋮⋮</span><b>${n}</b><button aria-label="Monter">↑</button><button aria-label="Descendre">↓</button></li>`).join('')}</ul>
+<p class="hint">Glisser par la poignée ⋮⋮ ; les boutons ↑ ↓ restent disponibles au clavier et pour les lecteurs d'écran.</p></div>${tab(0)}`,'Glisser-déposer en plus des boutons ↑/↓ actuels (conservés pour l\'accessibilité).'],
+['5 · Premier lancement',`${sb}<div class="scr"><div class="empty"><div class="ic">📆</div><h2 style="margin:0">Bienvenue</h2><p style="margin:0;color:var(--mut)">Un calendrier par habitude, une valeur par jour. Tout reste sur cet appareil.</p>
+<div class="tpl"><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Démarrer avec</div>${[['Eau','chiffre · L'],['Sommeil','chiffre · h'],['Humeur','5 couleurs'],['Sport','oui / non']].map(t=>`<button>${t[0]}<small>${t[1]}</small></button>`).join('')}
+<button class="pri" style="justify-content:center">Créer le mien</button></div></div></div>${tab(0)}`,'Modèles prêts à l\'emploi au lieu du seul bouton « Créer un calendrier ».']
+];
+document.getElementById('s').innerHTML=S.map(s=>`<figure><div class="phone">${s[1]}</div><figcaption><b>${s[0]}</b><br>${s[2]}</figcaption></figure>`).join('');
+</script></body></html>

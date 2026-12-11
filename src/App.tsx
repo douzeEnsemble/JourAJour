@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TabBar, type Tab } from "./components/TabBar";
 import { navigate, useHashRoute } from "./hooks/useHashRoute";
 import { APP_VERSION } from "./lib/appVersion";
 import { buildCalendar, moveCalendar, updateCalendar, type Calendar } from "./lib/calendars";
@@ -6,6 +7,7 @@ import { isValidIsoDay, toIsoDay } from "./lib/dates";
 import { sanitizeEntries, type Entries } from "./lib/entries";
 import { loadPrefs, loadState, savePrefs, saveState, type AppState, type Prefs } from "./lib/storage";
 import { CalendarForm } from "./views/CalendarForm";
+import { CalendriersView } from "./views/CalendriersView";
 import { MonthView } from "./views/MonthView";
 import { OverviewView } from "./views/OverviewView";
 import { TodayView } from "./views/TodayView";
@@ -18,7 +20,7 @@ const newId = () => crypto.randomUUID();
 /**
  * Seul propriétaire de l'état : chaque changement passe par `update`, qui
  * enregistre et met à jour l'affichage ensemble. Routes : `#nouveau`,
- * `#calendrier/<id>`, `#calendrier/<id>/modifier`, `#ensemble`, `#jour/<jour>`
+ * `#calendrier/<id>`, `#calendrier/<id>/modifier`, `#calendriers`, `#ensemble`, `#jour/<jour>`
  * (« Aujourd'hui » ouvert sur un jour passé), sinon « Aujourd'hui ».
  */
 export default function App() {
@@ -44,8 +46,11 @@ export default function App() {
   const calendarId = route.name.slice(CALENDAR_ROUTE.length, editing ? -EDIT_SUFFIX.length : undefined);
   const calendar = route.name.startsWith(CALENDAR_ROUTE) ? state.calendars.find((c) => c.id === calendarId) : undefined;
 
+  // Onglet de la barre du bas : aucun sur les formulaires, qu'on quitte par Enregistrer ou Annuler.
+  let tab: Tab | null = "jour";
   let view;
   if (route.name === "nouveau") {
+    tab = null;
     view = (
       <CalendarForm
         onSave={(draft) => {
@@ -55,6 +60,7 @@ export default function App() {
       />
     );
   } else if (calendar && editing) {
+    tab = null;
     view = (
       <CalendarForm
         key={calendar.id}
@@ -72,7 +78,11 @@ export default function App() {
         }}
       />
     );
+  } else if (route.name === "calendriers") {
+    tab = "calendriers";
+    view = <CalendriersView calendars={state.calendars} onMove={(id, delta) => setCalendars(moveCalendar(state.calendars, id, delta))} />;
   } else if (route.name === "ensemble") {
+    tab = "ensemble";
     view = (
       <OverviewView
         calendars={state.calendars}
@@ -83,6 +93,7 @@ export default function App() {
       />
     );
   } else if (calendar) {
+    tab = "calendriers";
     view = <MonthView key={calendar.id} calendar={calendar} entries={state.entries} today={today} onEntriesChange={setEntries} />;
   } else {
     const asked = route.name.slice(DAY_ROUTE.length);
@@ -96,7 +107,7 @@ export default function App() {
         entries={state.entries}
         today={today}
         onEntriesChange={setEntries}
-        onMove={(id, delta) => setCalendars(moveCalendar(state.calendars, id, delta))}
+        onCreate={(draft) => update({ ...state, calendars: [...state.calendars, buildCalendar(draft, newId, today)] })}
       />
     );
   }
@@ -105,6 +116,7 @@ export default function App() {
     <>
       {view}
       <footer className="foot">Version {APP_VERSION}</footer>
+      {tab && <TabBar current={tab} />}
     </>
   );
 }

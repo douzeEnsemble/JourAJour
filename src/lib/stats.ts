@@ -1,7 +1,7 @@
 import type { Calendar, NumberCalendar, PaletteCalendar } from "./calendars";
 import { monthDays, yearMonths } from "./dates";
 import { NEUTRAL_HUE } from "./hues";
-import { scaleHue } from "./palettes";
+import { paletteOf, scaleHue } from "./palettes";
 import type { Entries, Entry } from "./entries";
 
 export interface NumberStats {
@@ -47,6 +47,12 @@ export function valueLook(calendar: Calendar, entry: Entry | undefined, referenc
   if (!entry) return { level: 0, hue: NEUTRAL_HUE };
   if (calendar.kind === "number") return numberLook(calendar, entry.value as number, reference);
   return { level: 4, hue: calendar.options.find((option) => option.id === entry.value)!.hue };
+}
+
+/** Les teintes qui représentent un calendrier dans une légende : sa légende de couleurs, la palette de son échelle, ou l'ardoise des chiffres sans échelle. */
+export function legendHues(calendar: Calendar): readonly string[] {
+  if (calendar.kind === "palette") return calendar.options.map((option) => option.hue);
+  return calendar.scale ? paletteOf(calendar.scale.palette)!.hues : [NEUTRAL_HUE];
 }
 
 /**

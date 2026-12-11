@@ -34,10 +34,10 @@ for (const scheme of ['light', 'dark'] as const) {
       await withCalendars(page)
       expect(await violations(page)).toEqual([])
       await page.getByRole('button', { name: 'Semaine précédente' }).click()
-      await expect(page.getByRole('button', { name: "Aujourd'hui", exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: "Revenir à aujourd'hui" })).toBeVisible()
       expect(await violations(page)).toEqual([])
-      await page.getByRole('button', { name: "Aujourd'hui", exact: true }).click()
-      await page.getByRole('button', { name: 'Saisir Humeur' }).click()
+      await page.getByRole('button', { name: "Revenir à aujourd'hui" }).click()
+      await page.getByRole('button', { name: 'Détails et note de Humeur' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       expect(await violations(page)).toEqual([])
     })
@@ -63,13 +63,26 @@ for (const scheme of ['light', 'dark'] as const) {
         expect(await violations(page)).toEqual([])
       }
       await page.goto('/')
-      await page.getByRole('link', { name: 'Tous les calendriers' }).click()
+      await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Calendriers' }).click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Calendriers' })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+      await page.goto('/')
+      await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Ensemble' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Tous les calendriers' })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
+    test('axe : la proposition « Annuler » après un effacement', async ({ page }) => {
+      await withCalendars(page)
+      const dots = page.getByRole('group', { name: 'Couleur du jour pour Humeur' })
+      await dots.getByRole('button', { pressed: true }).click()
+      await expect(page.locator('.toast')).toBeVisible()
       expect(await violations(page)).toEqual([])
     })
 
     test('axe : modification, suppression armée et réordonnancement', async ({ page }) => {
       await withCalendars(page)
+      await page.goto('/#calendriers')
       await page.getByRole('button', { name: 'Réordonner' }).click()
       expect(await violations(page)).toEqual([])
       await page.goto('/')
@@ -115,4 +128,33 @@ test('reflow à 320 px avec le texte à 125 %', async ({ page }) => {
   await page.getByRole('radio', { name: /Couleurs/ }).check()
   await page.getByRole('button', { name: /^Teinte de la couleur 1 : / }).click()
   expect(await overflow()).toBeLessThanOrEqual(0)
+})
+
+test("l'écran Jour : rien ne se chevauche, même avec une valeur longue ou le texte agrandi", async ({ page }) => {
+  await gotoFresh(page)
+  await createNumberCalendar(page, { name: 'Sommeil du soir', unit: 'heures' })
+  await createNumberCalendar(page, { name: 'Pas', unit: 'pas', goal: '10000' })
+  await createPaletteCalendar(page, 'Humeur')
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: 'Ajouter 1 à Pas' }).click()
+  for (const [width, zoom] of [[320, 100], [320, 125], [375, 100], [412, 100], [768, 100]]) {
+    await page.setViewportSize({ width, height: 800 })
+    await page.addStyleTag({ content: `html { font-size: ${zoom}%; }` })
+    const overlaps = await page.evaluate(() => {
+      const found: string[] = []
+      for (const row of document.querySelectorAll('.row, .day-head, .week')) {
+        const els = [...row.querySelectorAll('a, button, h1, h2, .goal, .amount')].filter((e) => e.getClientRects().length)
+        for (let i = 0; i < els.length; i++)
+          for (let j = i + 1; j < els.length; j++) {
+            if (els[i].contains(els[j]) || els[j].contains(els[i])) continue
+            const a = els[i].getBoundingClientRect()
+            const b = els[j].getBoundingClientRect()
+            if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
+              found.push(`${els[i].className || els[i].tagName} × ${els[j].className || els[j].tagName}`)
+            }
+          }
+      }
+      return found
+    })
+    expect(overlaps, `${width}px à ${zoom} %`).toEqual([])
+  }
 })

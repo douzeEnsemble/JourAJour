@@ -58,3 +58,15 @@ export function sanitizeEntries(raw: unknown, calendars: Calendar[]): Entries {
 export function countDaysOutside(entries: Entries, calendarId: string, kept: readonly unknown[]): number {
   return Object.values(entries[calendarId] ?? {}).filter((entry) => !kept.includes(entry.value)).length;
 }
+
+/** Les `limit` valeurs chiffrées saisies le plus récemment pour un calendrier, sans doublon, de la plus petite à la plus grande. */
+export function recentValues(entries: Entries, calendarId: string, limit: number): number[] {
+  const days = entries[calendarId] ?? {};
+  const seen = new Set<number>();
+  for (const day of Object.keys(days).sort().reverse()) {
+    const { value } = days[day];
+    if (typeof value === "number") seen.add(value);
+    if (seen.size === limit) break;
+  }
+  return [...seen].sort((a, b) => a - b);
+}

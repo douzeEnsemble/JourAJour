@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Calendar } from "./calendars";
-import { clearEntry, countDaysOutside, getEntry, sanitizeEntries, setEntry } from "./entries";
+import { clearEntry, countDaysOutside, getEntry, recentValues, sanitizeEntries, setEntry } from "./entries";
 
 const water: Calendar = { id: "eau", name: "Eau", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, step: 1, goal: null, atMost: false, scale: null };
 const mood: Calendar = {
@@ -74,5 +74,24 @@ describe("countDaysOutside", () => {
     expect(countDaysOutside(entries, "humeur", ["bien"])).toBe(2);
     expect(countDaysOutside(entries, "humeur", [])).toBe(3);
     expect(countDaysOutside(entries, "autre", [])).toBe(0);
+  });
+});
+
+describe("recentValues", () => {
+  const entries = {
+    eau: { "2026-12-01": { value: 6 }, "2026-12-02": { value: 3 }, "2026-12-03": { value: 6 }, "2026-12-04": { value: 8 }, "2026-11-30": { value: 1 } },
+    humeur: { "2026-12-01": { value: "bien" } },
+  };
+  it("les valeurs les plus récentes, sans doublon, triées", () => {
+    expect(recentValues(entries, "eau", 3)).toEqual([3, 6, 8]);
+  });
+  it("s'arrête à la limite en gardant les plus récentes", () => {
+    expect(recentValues(entries, "eau", 2)).toEqual([6, 8]);
+    expect(recentValues(entries, "eau", 1)).toEqual([8]);
+  });
+  it("moins de valeurs que la limite, calendrier inconnu ou en couleurs", () => {
+    expect(recentValues(entries, "eau", 10)).toEqual([1, 3, 6, 8]);
+    expect(recentValues(entries, "inconnu", 5)).toEqual([]);
+    expect(recentValues(entries, "humeur", 5)).toEqual([]);
   });
 });

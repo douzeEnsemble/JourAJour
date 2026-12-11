@@ -40,7 +40,8 @@ describe("OverviewView", () => {
     });
     expect(document.title).toBe("Tous les calendriers · JourAJour");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
-    expect(container.querySelector(".page")!.innerHTML.slice(0, 380)).toMatchInlineSnapshot(`"<p class="back"><a href="#">‹ Aujourd'hui</a></p><h1 tabindex="-1">Tous les calendriers</h1><div class="month-nav"><button type="button" aria-label="Mois précédent">‹</button><h2 aria-live="polite">novembre 2026</h2><button type="button" aria-label="Mois suivant" disabled="">›</button></div><label class="choice"><input type="checkbox"><span>Afficher les valeurs</span></label><d"`);
+    expect(container.querySelector(".page")!.innerHTML.slice(0, 420)).toMatchInlineSnapshot(`"<p class="back"><a href="#">‹ Aujourd'hui</a></p><h1 tabindex="-1">Tous les calendriers</h1><div class="month-nav"><button type="button" aria-label="Mois précédent">‹</button><h2 aria-live="polite">novembre 2026</h2><button type="button" aria-label="Mois suivant" disabled="">›</button></div><p class="hint" id="overview-key-hint">Dans chaque case, de haut en bas :</p><ol class="overview-key" aria-labelledby="overview-"`);
+    expect(container.querySelector(".overview-key")!.outerHTML).toMatchInlineSnapshot(`"<ol class="overview-key" aria-labelledby="overview-key-hint"><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(55, 71, 79);"></i></span>Eau</li><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(46, 125, 50);"></i><i style="background: rgb(240, 138, 62);"></i></span>Humeur</li></ol>"`);
     expect(container.querySelector(".month-head")!.textContent).toBe("LMMJVSD");
     expect(item(container, 1)).toBe('<li aria-hidden="true"></li>');
     expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"><i class="mark tone-4" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓</i><i class="mark filled" style="background: rgb(240, 138, 62);" title="Humeur : Bof"></i></span><span class="sr-only">dimanche 1 novembre : Eau 9 verres, objectif atteint, Humeur Bof</span></button></li>"`);
@@ -48,6 +49,35 @@ describe("OverviewView", () => {
     expect(item(container, 9)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" aria-current="date"><span aria-hidden="true">3</span><span class="marks" aria-hidden="true"><i class="mark" title="Eau : non saisi"></i><i class="mark" title="Humeur : non saisi"></i></span><span class="sr-only">mardi 3 novembre : rien de saisi</span></button></li>"`);
     expect(item(container, 10)).toMatchInlineSnapshot(`"<li><span class="cell overview-cell future"><span aria-hidden="true">4</span><span class="sr-only">mercredi 4 novembre</span></span></li>"`);
     expect(container.querySelector(".legend")).toBeNull();
+  });
+
+  it("la clé nomme les lignes de chaque case dans l'ordre, avec leurs couleurs", () => {
+    const scaled = { ...water, id: "eau2", name: "Eau bleue", scale: { palette: "feu", min: 0, max: 9 } };
+    const { container } = setup([water, mood, scaled]);
+    const names = [...container.querySelectorAll(".overview-key li")].map((li) => li.textContent);
+    expect(names).toEqual(["Eau", "Humeur", "Eau bleue"]);
+    const swatches = [...container.querySelectorAll(".key-swatch")].map((swatch) => swatch.querySelectorAll("i").length);
+    expect(swatches).toEqual([1, 2, 3]);
+    expect(container.querySelector(".overview-key")!.getAttribute("aria-labelledby")).toBe("overview-key-hint");
+  });
+
+  it("sans calendrier, pas de clé", () => {
+    const { container } = setup([]);
+    expect(container.querySelector(".overview-key")).toBeNull();
+    expect(container.querySelector("#overview-key-hint")).toBeNull();
+  });
+
+  it("le panneau du jour est amené à l'écran, à l'ouverture et à chaque autre jour", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    setup();
+    expect(scroll).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /^lundi 2 novembre/ }));
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(scroll).toHaveBeenLastCalledWith({ block: "nearest" });
+    expect(scroll.mock.contexts[0]).toBe(screen.getByRole("region"));
+    await userEvent.click(screen.getByRole("button", { name: /^dimanche 1 novembre/ }));
+    expect(scroll).toHaveBeenCalledTimes(2);
+    scroll.mockRestore();
   });
 
   it("chaque repère a une infobulle : calendrier et valeur, ou « non saisi »", () => {

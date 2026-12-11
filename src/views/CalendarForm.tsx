@@ -47,6 +47,12 @@ export function CalendarForm({ editing, onSave }: Props) {
           draft.options.map((option) => option.id),
         )
       : 0;
+  const savedDays = editing ? Object.keys(editing.entries[editing.calendar.id] ?? {}).length : 0;
+  const roundedDays = editing?.calendar.kind === "number" && draft.decimals < editing.calendar.decimals ? savedDays : 0;
+  // Les réglages avancés restent repliés tant qu'on garde les valeurs par défaut ; une erreur qui s'y cache les déplie.
+  const [advanced, setAdvanced] = useState(
+    () => draft.decimals !== DEFAULT_DRAFT.decimals || draft.step !== DEFAULT_DRAFT.step || draft.scale !== DEFAULT_DRAFT.scale,
+  );
   const [error, setError] = useState<string | null>(null);
   const patch = (change: Partial<CalendarDraft>) => setDraft({ ...draft, ...change });
   const setOption = (index: number, change: Partial<CalendarDraft["options"][number]>) =>
@@ -56,7 +62,11 @@ export function CalendarForm({ editing, onSave }: Props) {
     event.preventDefault();
     const problem = draftError(draft);
     if (problem === null) onSave(draft);
-    else setError(problem);
+    else {
+      setError(problem);
+      // Sans le nom ni l'objectif, ce qui reste en erreur est dans les réglages avancés.
+      if (draftError({ ...draft, name: "x", goal: "" }) !== null) setAdvanced(true);
+    }
   };
 
   return (
@@ -73,7 +83,7 @@ export function CalendarForm({ editing, onSave }: Props) {
           value={draft.name}
           onChange={(event) => patch({ name: event.target.value })}
         />
-        <fieldset>
+        <fieldset className="kind">
           <legend>Type de valeur</legend>
           {editing && <p className="hint">Le type ne change pas après la création.</p>}
           <label className="choice">
@@ -111,24 +121,6 @@ export function CalendarForm({ editing, onSave }: Props) {
               value={draft.unit}
               onChange={(event) => patch({ unit: event.target.value })}
             />
-            <label htmlFor="cal-decimals">Précision</label>
-            <select
-              id="cal-decimals"
-              value={draft.decimals}
-              onChange={(event) => patch({ decimals: Number(event.target.value) as Decimals })}
-            >
-              <option value="0">Nombres entiers</option>
-              <option value="1">1 décimale</option>
-              <option value="2">2 décimales</option>
-            </select>
-            <label htmlFor="cal-step">Pas des boutons + et −</label>
-            <input
-              id="cal-step"
-              inputMode="decimal"
-              autoComplete="off"
-              value={draft.step}
-              onChange={(event) => patch({ step: event.target.value })}
-            />
             <label htmlFor="cal-goal">Objectif quotidien (facultatif)</label>
             <input
               id="cal-goal"
@@ -141,41 +133,77 @@ export function CalendarForm({ editing, onSave }: Props) {
               <input type="checkbox" checked={draft.atMost} onChange={(event) => patch({ atMost: event.target.checked })} />
               <span>Objectif à ne pas dépasser (moins, c'est mieux)</span>
             </label>
-            <fieldset>
-              <legend>Couleurs selon la valeur (facultatif)</legend>
-              <p className="hint">Sans palette, le chiffre prend la teinte du calendrier, plus soutenue vers l'objectif.</p>
-              <div className="palettes">
-                {PALETTES.map((palette) => (
-                  <PaletteButton
-                    key={palette.id}
-                    palette={palette}
-                    pressed={draft.scale === palette.id}
-                    // Un second clic sur la palette choisie revient à la teinte du calendrier.
-                    onClick={() => patch({ scale: draft.scale === palette.id ? "" : palette.id })}
-                  />
-                ))}
+            <details
+              className="advanced"
+              open={advanced}
+              onToggle={(event) => setAdvanced(event.currentTarget.open)}
+            >
+              <summary>
+                Réglages avancés <small>précision, pas, couleurs</small>
+              </summary>
+              <div className="form">
+                <label htmlFor="cal-decimals">Précision</label>
+                <select
+                  id="cal-decimals"
+                  value={draft.decimals}
+                  onChange={(event) => patch({ decimals: Number(event.target.value) as Decimals })}
+                >
+                  <option value="0">Nombres entiers</option>
+                  <option value="1">1 décimale</option>
+                  <option value="2">2 décimales</option>
+                </select>
+                {roundedDays > 0 && (
+                  <p className="hint">
+                    {roundedDays === 1
+                      ? "Le jour déjà saisi s'affichera arrondi à cette précision."
+                      : `Les ${roundedDays} jours déjà saisis s'afficheront arrondis à cette précision.`}
+                  </p>
+                )}
+                <label htmlFor="cal-step">Pas des boutons + et −</label>
+                <input
+                  id="cal-step"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  value={draft.step}
+                  onChange={(event) => patch({ step: event.target.value })}
+                />
+                <fieldset>
+                  <legend>Couleurs selon la valeur (facultatif)</legend>
+                  <p className="hint">Sans palette, le chiffre prend la teinte du calendrier, plus soutenue vers l'objectif.</p>
+                  <div className="palettes">
+                    {PALETTES.map((palette) => (
+                      <PaletteButton
+                        key={palette.id}
+                        palette={palette}
+                        pressed={draft.scale === palette.id}
+                        // Un second clic sur la palette choisie revient à la teinte du calendrier.
+                        onClick={() => patch({ scale: draft.scale === palette.id ? "" : palette.id })}
+                      />
+                    ))}
+                  </div>
+                  {draft.scale !== "" && (
+                    <div className="scale-range">
+                      <label htmlFor="cal-scale-min">Minimum (première couleur)</label>
+                      <input
+                        id="cal-scale-min"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={draft.scaleMin}
+                        onChange={(event) => patch({ scaleMin: event.target.value })}
+                      />
+                      <label htmlFor="cal-scale-max">Maximum (dernière couleur)</label>
+                      <input
+                        id="cal-scale-max"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        value={draft.scaleMax}
+                        onChange={(event) => patch({ scaleMax: event.target.value })}
+                      />
+                    </div>
+                  )}
+                </fieldset>
               </div>
-              {draft.scale !== "" && (
-                <div className="scale-range">
-                  <label htmlFor="cal-scale-min">Minimum (première couleur)</label>
-                  <input
-                    id="cal-scale-min"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={draft.scaleMin}
-                    onChange={(event) => patch({ scaleMin: event.target.value })}
-                  />
-                  <label htmlFor="cal-scale-max">Maximum (dernière couleur)</label>
-                  <input
-                    id="cal-scale-max"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={draft.scaleMax}
-                    onChange={(event) => patch({ scaleMax: event.target.value })}
-                  />
-                </div>
-              )}
-            </fieldset>
+            </details>
           </>
         ) : (
           <>
