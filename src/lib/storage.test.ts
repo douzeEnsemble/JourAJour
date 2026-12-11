@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { STORAGE_KEY, loadState, saveState } from "./storage";
+import { PREFS_KEY, STORAGE_KEY, loadPrefs, loadState, savePrefs, saveState } from "./storage";
 
-const water = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, goal: null, atMost: false, scale: null };
+const water = { id: "eau", name: "Eau", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, step: 1, goal: null, atMost: false, scale: null };
 
 beforeEach(() => localStorage.clear());
 
@@ -33,5 +33,31 @@ describe("storage", () => {
   it("signale un enregistrement impossible sans lever", () => {
     const storage = { setItem: vi.fn(() => { throw new Error("plein"); }) } as unknown as Storage;
     expect(saveState(storage, { calendars: [], entries: {} })).toBe(false);
+  });
+});
+
+describe("préférences", () => {
+  it("utilisent leur propre clé versionnée, masquent les valeurs au départ", () => {
+    expect(PREFS_KEY).toBe("jourajour.prefs.v1");
+    expect(loadPrefs(localStorage)).toEqual({ showValues: false });
+  });
+  it("enregistrent puis relisent", () => {
+    expect(savePrefs(localStorage, { showValues: true })).toBe(true);
+    expect(JSON.parse(localStorage.getItem(PREFS_KEY)!)).toEqual({ showValues: true });
+    expect(loadPrefs(localStorage)).toEqual({ showValues: true });
+  });
+  it("ne mêlent pas les préférences à l'état", () => {
+    savePrefs(localStorage, { showValues: true });
+    expect(loadState(localStorage)).toEqual({ calendars: [], entries: {} });
+  });
+  it("retombent sur le défaut si le contenu est invalide", () => {
+    for (const raw of ["{", "null", "[]", '{"showValues":"oui"}', '{"showValues":1}', '{"showValues":false}']) {
+      localStorage.setItem(PREFS_KEY, raw);
+      expect(loadPrefs(localStorage)).toEqual({ showValues: false });
+    }
+  });
+  it("continuent si le stockage refuse l'écriture", () => {
+    const refusing = { setItem: vi.fn(() => { throw new Error("plein"); }) } as unknown as Storage;
+    expect(savePrefs(refusing, { showValues: true })).toBe(false);
   });
 });

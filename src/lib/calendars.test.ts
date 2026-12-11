@@ -22,10 +22,10 @@ describe("DEFAULT_DRAFT", () => {
   it("propose un calendrier chiffré bleu et une légende d'humeur", () => {
     expect(DEFAULT_DRAFT).toEqual({
       name: "",
-      hue: "bleu",
       kind: "number",
       unit: "",
       decimals: 0,
+      step: "1",
       goal: "",
       atMost: false,
       scale: "",
@@ -49,6 +49,13 @@ describe("draftError", () => {
     expect(draftError(draft({ goal: " " }))).toBeNull();
     expect(draftError(draft({ goal: "8" }))).toBeNull();
     expect(draftError(draft({ goal: "huit" }))).toBe("L'objectif doit être un nombre positif.");
+  });
+  it("le pas doit être un nombre strictement positif, représentable à la précision du calendrier", () => {
+    expect(draftError(draft({ step: "5" }))).toBeNull();
+    expect(draftError(draft({ decimals: 1, step: "0,5" }))).toBeNull();
+    for (const step of ["", "0", "-1", "abc", "0,4"]) {
+      expect(draftError(draft({ step }))).toBe("Le pas doit être un nombre positif, au plus fin d'une décimale du calendrier.");
+    }
   });
   it("une palette de couleurs exige un minimum et un maximum, le maximum au-dessus", () => {
     const scaled = (scaleMin: string, scaleMax: string) => draftError(draft({ scale: "feu", scaleMin, scaleMax }));
@@ -74,15 +81,17 @@ describe("buildCalendar", () => {
     expect(buildCalendar(draft({ name: " Eau ", unit: " verres ", decimals: 1, goal: "7,5" }), ids(), "2026-12-02")).toEqual({
       id: "id1",
       name: "Eau",
-      hue: "bleu",
       createdAt: "2026-12-02",
       kind: "number",
       unit: "verres",
       decimals: 1,
+      step: 1,
       goal: 7.5,
       atMost: false,
       scale: null,
     });
+    expect(buildCalendar(draft({ decimals: 1, step: "0,5" }), ids(), "2026-12-02")).toMatchObject({ step: 0.5 });
+    expect(buildCalendar(draft({ step: "250" }), ids(), "2026-12-02")).toMatchObject({ step: 250 });
     expect(buildCalendar(draft({}), ids(), "2026-12-02")).toMatchObject({ goal: null });
     expect(buildCalendar(draft({ goal: "0", atMost: true }), ids(), "2026-12-02")).toMatchObject({ goal: 0, atMost: true });
     expect(buildCalendar(draft({ decimals: 1, scale: "feu", scaleMin: "4,5", scaleMax: "9" }), ids(), "2026-12-02")).toMatchObject({
@@ -92,14 +101,13 @@ describe("buildCalendar", () => {
   it("construit une légende avec un identifiant par couleur", () => {
     expect(
       buildCalendar(
-        draft({ name: "Humeur", hue: "jaune", kind: "palette", options: [{ label: " Bien ", hue: "vert" }, { label: "Bof", hue: "gris" }] }),
+        draft({ name: "Humeur", kind: "palette", options: [{ label: " Bien ", hue: "vert" }, { label: "Bof", hue: "gris" }] }),
         ids(),
         "2026-12-02",
       ),
     ).toEqual({
       id: "id1",
       name: "Humeur",
-      hue: "jaune",
       createdAt: "2026-12-02",
       kind: "palette",
       options: [
@@ -111,11 +119,10 @@ describe("buildCalendar", () => {
 });
 
 describe("modification", () => {
-  const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, goal: 7.5, atMost: false, scale: null };
+  const water: Calendar = { id: "eau", name: "Eau", createdAt: "2026-11-01", kind: "number", unit: "verres", decimals: 1, step: 1, goal: 7.5, atMost: false, scale: null };
   const mood: Calendar = {
     id: "humeur",
     name: "Humeur",
-    hue: "jaune",
     createdAt: "2026-11-02",
     kind: "palette",
     options: [
@@ -127,7 +134,8 @@ describe("modification", () => {
   const newId = () => `n${++n}`;
 
   it("draftOf préremplit le formulaire d'un calendrier chiffré", () => {
-    expect(draftOf(water)).toEqual({ ...DEFAULT_DRAFT, name: "Eau", hue: "bleu", kind: "number", unit: "verres", decimals: 1, goal: "7,5" });
+    expect(draftOf(water)).toEqual({ ...DEFAULT_DRAFT, name: "Eau", kind: "number", unit: "verres", decimals: 1, step: "1", goal: "7,5" });
+    expect(draftOf({ ...water, step: 0.5 }).step).toBe("0,5");
     expect(draftOf({ ...water, scale: { palette: "bleus", min: 0.5, max: 12 } })).toMatchObject({ scale: "bleus", scaleMin: "0,5", scaleMax: "12" });
     expect(draftOf({ ...water, goal: null }).goal).toBe("");
     expect(draftOf({ ...water, goal: 8 }).goal).toBe("8");
@@ -136,7 +144,7 @@ describe("modification", () => {
 
   it("draftOf préremplit la légende, sans la partager avec le calendrier", () => {
     const draft = draftOf(mood);
-    expect(draft).toEqual({ ...DEFAULT_DRAFT, name: "Humeur", hue: "jaune", kind: "palette", options: mood.options });
+    expect(draft).toEqual({ ...DEFAULT_DRAFT, name: "Humeur", kind: "palette", options: mood.options });
     expect(draft.options[0]).not.toBe(mood.options[0]);
   });
 
@@ -151,7 +159,6 @@ describe("modification", () => {
     expect(updateCalendar(mood, draft, newId)).toEqual({
       id: "humeur",
       name: "Moral",
-      hue: "jaune",
       createdAt: "2026-11-02",
       kind: "palette",
       options: [
@@ -175,11 +182,10 @@ describe("modification", () => {
 });
 
 describe("sanitizeCalendar", () => {
-  const number = { id: "c1", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, goal: 8, atMost: true, scale: null };
+  const number = { id: "c1", name: "Eau", createdAt: "2026-12-02", kind: "number", unit: "verres", decimals: 0, step: 1, goal: 8, atMost: true, scale: null };
   const palette = {
     id: "c2",
     name: "Humeur",
-    hue: "jaune",
     createdAt: "2026-12-02",
     kind: "palette",
     options: [
@@ -222,7 +228,6 @@ describe("sanitizeCalendar", () => {
     ["id trop long", { ...number, id: "x".repeat(65) }],
     ["nom vide", { ...number, name: "" }],
     ["nom trop long", { ...number, name: "x".repeat(41) }],
-    ["teinte inconnue", { ...number, hue: "fuchsia" }],
     ["date absente", { ...number, createdAt: 1 }],
     ["unité trop longue", { ...number, unit: "x".repeat(16) }],
     ["décimales invalides", { ...number, decimals: 3 }],
@@ -237,6 +242,17 @@ describe("sanitizeCalendar", () => {
     ["teinte d'option inconnue", { ...palette, options: [palette.options[0], { id: "o", label: "x", hue: "fuchsia" }] }],
   ])("refuse : %s", (_, raw) => {
     expect(sanitizeCalendar(raw)).toBeNull();
+  });
+
+  it("ignore la couleur d'un ancien calendrier, qui n'existe plus", () => {
+    const old = sanitizeCalendar({ ...number, hue: "fuchsia" })!;
+    expect(old).not.toBeNull();
+    expect("hue" in old).toBe(false);
+  });
+
+  it("relit le pas, 1 s'il est absent ou invalide", () => {
+    expect(sanitizeCalendar({ ...number, step: 0.5 })).toMatchObject({ step: 0.5 });
+    for (const step of [undefined, 0, -2, "3", NaN]) expect(sanitizeCalendar({ ...number, step })).toMatchObject({ step: 1 });
   });
 
   it("accepte les limites exactes", () => {

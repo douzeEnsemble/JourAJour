@@ -2,11 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { Calendar } from "./calendars";
 import { clearEntry, countDaysOutside, getEntry, sanitizeEntries, setEntry } from "./entries";
 
-const water: Calendar = { id: "eau", name: "Eau", hue: "bleu", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, goal: null, atMost: false, scale: null };
+const water: Calendar = { id: "eau", name: "Eau", createdAt: "2026-12-01", kind: "number", unit: "", decimals: 0, step: 1, goal: null, atMost: false, scale: null };
 const mood: Calendar = {
   id: "humeur",
   name: "Humeur",
-  hue: "jaune",
   createdAt: "2026-12-01",
   kind: "palette",
   options: [

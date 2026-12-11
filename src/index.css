@@ -252,6 +252,38 @@ textarea:focus-visible {
   list-style: none;
 }
 
+/* Intensité du fond d'une carte, de 0 (rien de saisi) à 4 : part de la teinte, en clair puis en sombre.
+   Plafonnée pour garder 4,5:1 au lien et au texte grisé sur les 22 teintes (clair : 19 %, sombre : 13 %). */
+.card {
+  --tint-light: 12%;
+  --tint-dark: 9%;
+}
+
+.card.tint-0 {
+  --tint-light: 6%;
+  --tint-dark: 5%;
+}
+
+.card.tint-1 {
+  --tint-light: 8%;
+  --tint-dark: 7%;
+}
+
+.card.tint-2 {
+  --tint-light: 12%;
+  --tint-dark: 9%;
+}
+
+.card.tint-3 {
+  --tint-light: 16%;
+  --tint-dark: 11%;
+}
+
+.card.tint-4 {
+  --tint-light: 19%;
+  --tint-dark: 13%;
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -261,10 +293,10 @@ textarea:focus-visible {
   border: 1px solid color-mix(in srgb, var(--hue) 35%, var(--line));
   border-top: 0.35rem solid var(--hue);
   border-radius: 1.1rem;
-  /* Fond teinté par la couleur du calendrier, assez léger pour garder le contraste du texte. */
+  /* Fond teinté par la couleur de la valeur, assez léger pour garder le contraste du texte. */
   background: light-dark(
-    color-mix(in srgb, var(--hue) 12%, #ffffff),
-    color-mix(in srgb, var(--hue) 9%, #1a1d2a)
+    color-mix(in srgb, var(--hue) var(--tint-light), #ffffff),
+    color-mix(in srgb, var(--hue) var(--tint-dark), #1a1d2a)
   );
 }
 
@@ -363,6 +395,13 @@ textarea:focus-visible {
   height: 100%;
   border-radius: inherit;
   background: var(--hue);
+}
+
+/* Objectif atteint : un ✓ à la suite du chiffre, de sa couleur (la « atteint » du texte d'objectif l'annonce déjà). */
+.amount-check {
+  font-size: 0.7em;
+  font-weight: 700;
+  vertical-align: 0.15em;
 }
 
 .goal,
@@ -535,6 +574,21 @@ textarea:focus-visible {
   background: var(--surface);
 }
 
+/* Objectif atteint : un repère en haut à droite, de la couleur d'encre de la case (jamais une teinte à part). */
+.cell {
+  position: relative;
+}
+
+.goal-mark {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.3rem;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .cell b {
   align-self: flex-end;
   font-size: 0.75rem;
@@ -662,6 +716,24 @@ textarea:focus-visible {
   box-shadow: 0 0 0 1.5px var(--ink);
 }
 
+/* Objectif atteint : un point au centre de la case, à l'encre du thème (ou de la teinte pleine au dernier palier). */
+.mini-day.reached {
+  display: grid;
+  place-items: center;
+}
+
+.mini-day.reached::after {
+  content: "";
+  width: 35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.mini-day.reached.level-4::after {
+  background: var(--hue-ink);
+}
+
 .level-1 {
   background: color-mix(in srgb, var(--hue) 30%, var(--bg));
 }
@@ -688,6 +760,49 @@ textarea:focus-visible {
   text-decoration: none;
 }
 
+.overview-cell.selected {
+  border-color: var(--primary);
+  border-width: 2px;
+}
+
+/* Panneau du jour : le détail de chaque calendrier du jour touché, sous la grille. */
+.day-panel {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.day-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.day-panel ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-panel li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* La valeur d'un calendrier dans le panneau : les couleurs de sa case (tone-N, ou la couleur choisie). */
+.day-panel .value {
+  padding: 0.1rem 0.5rem;
+  border-radius: 0.4rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .overview-cell.future {
   border-style: dashed;
   background: transparent;
@@ -701,7 +816,8 @@ textarea:focus-visible {
 }
 
 .mark {
-  min-height: 0.45rem;
+  /* Même hauteur avec ou sans texte (un ✓, une valeur) : les cases ne grandissent pas quand un objectif est atteint. */
+  min-height: 0.8rem;
   border-radius: 2px;
   background: color-mix(in srgb, var(--muted) 15%, var(--bg));
   font-size: 0.65rem;

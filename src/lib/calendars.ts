@@ -18,7 +18,6 @@ export interface PaletteOption {
 interface CalendarBase {
   id: string;
   name: string;
-  hue: string;
   createdAt: string;
 }
 
@@ -27,6 +26,8 @@ export interface NumberCalendar extends CalendarBase {
   kind: "number";
   unit: string;
   decimals: Decimals;
+  /** Pas des boutons + et − de la saisie rapide (1 par défaut ; 0,5, 10, 250…). */
+  step: number;
   /** Objectif quotidien, ou `null`. */
   goal: number | null;
   /** Objectif « au plus » (moins, c'est mieux : cigarettes, cafés…) plutôt que « au moins ». */
@@ -46,10 +47,10 @@ export type Calendar = NumberCalendar | PaletteCalendar;
 /** Ce que saisit le formulaire de création, avant validation. */
 export interface CalendarDraft {
   name: string;
-  hue: string;
   kind: Calendar["kind"];
   unit: string;
   decimals: Decimals;
+  step: string;
   goal: string;
   atMost: boolean;
   /** Palette des couleurs selon la valeur, ou `""` pour aucune. */
@@ -61,10 +62,10 @@ export interface CalendarDraft {
 
 export const DEFAULT_DRAFT: CalendarDraft = {
   name: "",
-  hue: "bleu",
   kind: "number",
   unit: "",
   decimals: 0,
+  step: "1",
   goal: "",
   atMost: false,
   scale: "",
@@ -82,6 +83,8 @@ export const DEFAULT_DRAFT: CalendarDraft = {
 export function draftError(draft: CalendarDraft): string | null {
   if (draft.name.trim() === "") return "Donnez un nom au calendrier.";
   if (draft.kind === "number") {
+    const step = parseAmount(draft.step, draft.decimals);
+    if (step === null || step === 0) return "Le pas doit être un nombre positif, au plus fin d'une décimale du calendrier.";
     if (draft.goal.trim() !== "" && parseAmount(draft.goal, draft.decimals) === null) return "L'objectif doit être un nombre positif.";
     if (draft.scale === "") return null;
     const min = parseAmount(draft.scaleMin, draft.decimals);
@@ -97,13 +100,14 @@ const amountText = (value: number) => String(value).replace(".", ",");
 
 /** Le brouillon qui remplit le formulaire de modification d'un calendrier. */
 export function draftOf(calendar: Calendar): CalendarDraft {
-  const base = { ...DEFAULT_DRAFT, name: calendar.name, hue: calendar.hue, kind: calendar.kind };
+  const base = { ...DEFAULT_DRAFT, name: calendar.name, kind: calendar.kind };
   if (calendar.kind === "number") {
     const { goal, scale } = calendar;
     return {
       ...base,
       unit: calendar.unit,
       decimals: calendar.decimals,
+      step: amountText(calendar.step),
       goal: goal === null ? "" : amountText(goal),
       atMost: calendar.atMost,
       ...(scale && { scale: scale.palette, scaleMin: amountText(scale.min), scaleMax: amountText(scale.max) }),
@@ -118,13 +122,14 @@ export function draftOf(calendar: Calendar): CalendarDraft {
  * la portent la gardent aussi.
  */
 export function buildCalendar(draft: CalendarDraft, newId: () => string, createdAt: string, id = newId()): Calendar {
-  const base = { id, name: draft.name.trim(), hue: draft.hue, createdAt };
+  const base = { id, name: draft.name.trim(), createdAt };
   if (draft.kind === "number") {
     return {
       ...base,
       kind: "number",
       unit: draft.unit.trim(),
       decimals: draft.decimals,
+      step: parseAmount(draft.step, draft.decimals)!,
       goal: parseAmount(draft.goal, draft.decimals),
       atMost: draft.atMost,
       scale:
@@ -175,17 +180,20 @@ function sanitizeOption(raw: unknown): PaletteOption | null {
  */
 export function sanitizeCalendar(raw: unknown): Calendar | null {
   if (!isRecord(raw) || !isText(raw.id, 64) || !isText(raw.name, MAX_NAME_LENGTH) || raw.name === "") return null;
-  if (!isHueId(raw.hue) || typeof raw.createdAt !== "string") return null;
-  const base = { id: raw.id, name: raw.name, hue: raw.hue, createdAt: raw.createdAt };
+  // Une ancienne donnée peut porter une `hue` de calendrier : elle n'existe plus, on l'ignore.
+  if (typeof raw.createdAt !== "string") return null;
+  const base = { id: raw.id, name: raw.name, createdAt: raw.createdAt };
   if (raw.kind === "number") {
     if (!isText(raw.unit, MAX_UNIT_LENGTH) || ![0, 1, 2].includes(raw.decimals as number)) return null;
     const goal = isAmount(raw.goal) ? raw.goal : null;
-    // Absents des données d'avant ces réglages : objectif « au moins », teinte du calendrier.
+    // Absents des données d'avant ces réglages : pas de 1, objectif « au moins », teinte du calendrier.
+    const step = isAmount(raw.step) && raw.step > 0 ? raw.step : 1;
     return {
       ...base,
       kind: "number",
       unit: raw.unit,
       decimals: raw.decimals as Decimals,
+      step,
       goal,
       atMost: raw.atMost === true,
       scale: sanitizeScale(raw.scale),

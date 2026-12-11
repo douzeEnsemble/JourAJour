@@ -21,7 +21,7 @@ import {
 import { entryText } from "../lib/entryText";
 import { clearEntry, getEntry, setEntry, type Entries, type Entry } from "../lib/entries";
 import { hueOf } from "../lib/hues";
-import { numberLook, numberStats, paletteCounts, yearReference } from "../lib/stats";
+import { goalReached, numberLook, numberStats, paletteCounts, yearReference } from "../lib/stats";
 import type { LevelScale } from "../lib/stats";
 
 interface Props {
@@ -33,12 +33,20 @@ interface Props {
 
 /** Ce qu'une case affiche et ce qu'elle annonce, selon le type du calendrier. */
 function describe(calendar: Calendar, entry: Entry | undefined, reference: LevelScale) {
-  if (!entry) return { short: "", spoken: "non saisi", className: "cell", style: undefined };
+  if (!entry) return { short: "", spoken: "non saisi", className: "cell", style: undefined, reached: false };
   const { short, spoken, hue } = entryText(calendar, entry);
-  if (hue) return { short, spoken, className: "cell filled", style: { background: hue.color, color: hue.ink } };
+  if (hue) return { short, spoken, className: "cell filled", style: { background: hue.color, color: hue.ink }, reached: false };
   // Un chiffre : la teinte de son échelle, ou celle du calendrier plus soutenue vers la référence.
   const look = numberLook(calendar as NumberCalendar, entry.value as number, reference);
-  return { short, spoken, className: `cell filled tone-${look.level}`, style: hueVars(look.hue) };
+  // Objectif atteint : un repère dans la case plutôt qu'une autre couleur, qui irait contre celles choisies.
+  const reached = goalReached(calendar as NumberCalendar, entry.value as number);
+  return {
+    short,
+    spoken: reached ? `${spoken}, objectif atteint` : spoken,
+    className: `cell filled tone-${look.level}`,
+    style: hueVars(look.hue),
+    reached,
+  };
 }
 
 /**
@@ -70,7 +78,6 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
         </a>
       </p>
       <h1 ref={heading} tabIndex={-1}>
-        <span className="dot" style={{ background: hueOf(calendar.hue).color }} aria-hidden="true" />
         {calendar.name}
       </h1>
       <div className="segmented" role="group" aria-label="Affichage">
@@ -158,7 +165,7 @@ function MonthGrid({
           // Clé par position : la grille est positionnelle, cases vides comprises.
           if (day === null) return <li key={i} aria-hidden="true" />;
           const entry = getEntry(entries, calendar.id, day);
-          const { short, spoken, className, style } = describe(calendar, entry, reference);
+          const { short, spoken, className, style, reached } = describe(calendar, entry, reference);
           return (
             <li key={i}>
               <button
@@ -170,6 +177,11 @@ function MonthGrid({
                 onClick={() => onPick(day)}
               >
                 <span aria-hidden="true">{dayNumber(day)}</span>
+                {reached && (
+                  <i className="goal-mark" aria-hidden="true">
+                    ✓
+                  </i>
+                )}
                 <b aria-hidden="true">{short}</b>
                 <span className="sr-only">{`${formatDayLong(day)} : ${spoken}`}</span>
               </button>

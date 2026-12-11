@@ -1,13 +1,33 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
 import type { Calendar } from "../lib/calendars";
 import type { Entries } from "../lib/entries";
 import { mood, water } from "../test/fixtures";
 import { OverviewView } from "./OverviewView";
 
-function setup(calendars: Calendar[] = [water, mood], entries: Entries = {}, today = "2026-11-03") {
-  return render(<OverviewView calendars={calendars} entries={entries} today={today} />);
+/** La vue, avec l'état « valeurs » que l'application garde pour elle (masquées au départ). */
+function Harness({ calendars, entries, today, initial, onChange }: { calendars: Calendar[]; entries: Entries; today: string; initial: boolean; onChange: (show: boolean) => void }) {
+  const [show, setShow] = useState(initial);
+  return (
+    <OverviewView
+      calendars={calendars}
+      entries={entries}
+      today={today}
+      showValues={show}
+      onShowValuesChange={(next) => {
+        setShow(next);
+        onChange(next);
+      }}
+    />
+  );
+}
+
+function setup(calendars: Calendar[] = [water, mood], entries: Entries = {}, today = "2026-11-03", initial = false) {
+  const onChange = vi.fn();
+  const view = render(<Harness calendars={calendars} entries={entries} today={today} initial={initial} onChange={onChange} />);
+  return Object.assign(view, { onChange });
 }
 
 const item = (container: HTMLElement, n: number) => container.querySelector(`.overview-grid > li:nth-child(${n})`)!.outerHTML;
@@ -20,13 +40,90 @@ describe("OverviewView", () => {
     });
     expect(document.title).toBe("Tous les calendriers · JourAJour");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
-    expect(container.querySelector(".page")!.innerHTML.slice(0, 380)).toMatchInlineSnapshot(`"<p class="back"><a href="#">‹ Aujourd'hui</a></p><h1 tabindex="-1">Tous les calendriers</h1><div class="month-nav"><button type="button" aria-label="Mois précédent">‹</button><h2 aria-live="polite">novembre 2026</h2><button type="button" aria-label="Mois suivant" disabled="">›</button></div><div class="month-head" aria-hidden="true"><span>L</span><span>M</span><span>M</span><sp"`);
+    expect(container.querySelector(".page")!.innerHTML.slice(0, 380)).toMatchInlineSnapshot(`"<p class="back"><a href="#">‹ Aujourd'hui</a></p><h1 tabindex="-1">Tous les calendriers</h1><div class="month-nav"><button type="button" aria-label="Mois précédent">‹</button><h2 aria-live="polite">novembre 2026</h2><button type="button" aria-label="Mois suivant" disabled="">›</button></div><label class="choice"><input type="checkbox"><span>Afficher les valeurs</span></label><d"`);
     expect(item(container, 1)).toBe('<li aria-hidden="true"></li>');
-    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><a class="cell overview-cell" href="#jour/2026-11-01"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"><i class="mark tone-4" style="--hue: #1e63c6; --hue-ink: #ffffff;">9</i><i class="mark filled" style="background: rgb(240, 138, 62);"></i></span><span class="sr-only">dimanche 1 novembre : Eau 9 verres, Humeur Bof</span></a></li>"`);
-    expect(item(container, 8)).toMatchInlineSnapshot(`"<li><a class="cell overview-cell" href="#jour/2026-11-02"><span aria-hidden="true">2</span><span class="marks" aria-hidden="true"><i class="mark tone-3" style="--hue: #1e63c6; --hue-ink: #ffffff;">5</i><i class="mark"></i></span><span class="sr-only">lundi 2 novembre : Eau 5 verres</span></a></li>"`);
-    expect(item(container, 9)).toMatchInlineSnapshot(`"<li><a class="cell overview-cell" href="#jour/2026-11-03" aria-current="date"><span aria-hidden="true">3</span><span class="marks" aria-hidden="true"><i class="mark"></i><i class="mark"></i></span><span class="sr-only">mardi 3 novembre : rien de saisi</span></a></li>"`);
+    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"><i class="mark tone-4" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓</i><i class="mark filled" style="background: rgb(240, 138, 62);" title="Humeur : Bof"></i></span><span class="sr-only">dimanche 1 novembre : Eau 9 verres, objectif atteint, Humeur Bof</span></button></li>"`);
+    expect(item(container, 8)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">2</span><span class="marks" aria-hidden="true"><i class="mark tone-3" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 5 verres"></i><i class="mark" title="Humeur : non saisi"></i></span><span class="sr-only">lundi 2 novembre : Eau 5 verres</span></button></li>"`);
+    expect(item(container, 9)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" aria-current="date"><span aria-hidden="true">3</span><span class="marks" aria-hidden="true"><i class="mark" title="Eau : non saisi"></i><i class="mark" title="Humeur : non saisi"></i></span><span class="sr-only">mardi 3 novembre : rien de saisi</span></button></li>"`);
     expect(item(container, 10)).toMatchInlineSnapshot(`"<li><span class="cell overview-cell future"><span aria-hidden="true">4</span><span class="sr-only">mercredi 4 novembre</span></span></li>"`);
-    expect(container.querySelector(".legend")!.outerHTML).toMatchInlineSnapshot(`"<ul class="legend" aria-label="Calendriers, dans l'ordre des lignes"><li><span class="dot" style="background: rgb(30, 99, 198);" aria-hidden="true"></span>Eau</li><li><span class="dot" style="background: rgb(242, 194, 48);" aria-hidden="true"></span>Humeur</li></ul>"`);
+    expect(container.querySelector(".legend")).toBeNull();
+  });
+
+  it("chaque repère a une infobulle : calendrier et valeur, ou « non saisi »", () => {
+    const { container } = setup([water, mood], { eau: { "2026-11-01": { value: 8 } }, humeur: { "2026-11-01": { value: "bof" } } });
+    const cells = container.querySelectorAll(".overview-grid > li");
+    expect([...cells[6].querySelectorAll(".mark")].map((mark) => mark.getAttribute("title"))).toEqual(["Eau : 8 verres, objectif atteint", "Humeur : Bof"]);
+    expect([...cells[7].querySelectorAll(".mark")].map((mark) => mark.getAttribute("title"))).toEqual(["Eau : non saisi", "Humeur : non saisi"]);
+  });
+
+  it("toucher un jour le sélectionne et ouvre son panneau, qui mène à la saisie", async () => {
+    setup([water, mood], { eau: { "2026-11-01": { value: 8 } }, humeur: { "2026-11-01": { value: "bof" } } });
+    expect(screen.queryByRole("region")).toBeNull();
+    const cell = screen.getByRole("button", { name: /^dimanche 1 novembre/ });
+    expect(cell.getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(cell);
+    expect(cell.getAttribute("aria-pressed")).toBe("true");
+    expect(cell.className).toBe("cell overview-cell selected");
+    const panel = screen.getByRole("region", { name: "Détail du dimanche 1 novembre" });
+    expect(panel.innerHTML).toBe(
+      '<h3>dimanche 1 novembre</h3><ul><li>Eau : <span class="value tone-4" style="--hue: #37474f; --hue-ink: #ffffff;">8 verres</span> ✓ objectif atteint</li><li>Humeur : <span class="value filled" style="background: rgb(240, 138, 62); color: rgb(23, 26, 43);">Bof</span></li></ul><div class="actions"><a class="button primary" href="#jour/2026-11-01">Saisir ce jour</a><button type="button" class="button">Fermer</button></div>',
+    );
+  });
+
+  it("un autre jour prend la sélection ; un second appui ou Fermer la retire ; un jour vide dit « non saisi »", async () => {
+    setup([water, mood], { eau: { "2026-11-01": { value: 8 } } });
+    await userEvent.click(screen.getByRole("button", { name: /^dimanche 1 novembre/ }));
+    await userEvent.click(screen.getByRole("button", { name: /^lundi 2 novembre/ }));
+    expect(screen.getByRole("region").textContent).toContain("lundi 2 novembreEau : non saisiHumeur : non saisi");
+    expect(screen.getByRole("button", { name: /^dimanche 1 novembre/ }).getAttribute("aria-pressed")).toBe("false");
+    await userEvent.click(screen.getByRole("button", { name: /^lundi 2 novembre/ }));
+    expect(screen.queryByRole("region")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /^lundi 2 novembre/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("changer de mois ferme le panneau", async () => {
+    setup();
+    await userEvent.click(screen.getByRole("button", { name: /^lundi 2 novembre/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("signale chaque changement de la case, et part de l'état qu'on lui donne", async () => {
+    const { onChange } = setup([water], { eau: { "2026-11-01": { value: 8 } } }, "2026-11-03", true);
+    const toggle = screen.getByRole("checkbox", { name: "Afficher les valeurs" }) as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+    await userEvent.click(toggle);
+    expect(onChange).toHaveBeenLastCalledWith(false);
+    await userEvent.click(toggle);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it("afficher les valeurs : le chiffre ou le nom de la couleur ; sans elles, les couleurs et le ✓ seuls", async () => {
+    const { container } = setup([water, mood], { eau: { "2026-11-01": { value: 8 }, "2026-11-02": { value: 5 } }, humeur: { "2026-11-01": { value: "bof" } } });
+    const marks = (n: number) => [...container.querySelectorAll(".overview-grid > li")[n].querySelectorAll(".mark")].map((mark) => mark.textContent);
+    const toggle = screen.getByRole("checkbox", { name: "Afficher les valeurs" });
+    expect((toggle as HTMLInputElement).checked).toBe(false);
+    expect(marks(6)).toEqual(["✓", ""]);
+    expect(marks(7)).toEqual(["", ""]);
+    await userEvent.click(toggle);
+    expect(marks(6)).toEqual(["✓ 8", "Bof"]);
+    expect(marks(7)).toEqual(["5", ""]);
+    expect(container.querySelectorAll(".overview-grid > li")[6].querySelectorAll(".mark")[1].getAttribute("style")).toBe("background: rgb(240, 138, 62); color: rgb(23, 26, 43);");
+    await userEvent.click(toggle);
+    expect(marks(6)).toEqual(["✓", ""]);
+    expect(container.querySelectorAll(".overview-grid > li")[6].querySelectorAll(".mark")[1].getAttribute("style")).toBe("background: rgb(240, 138, 62);");
+  });
+
+  it("un ✓ précède le chiffre d'un calendrier dont l'objectif est atteint, pas les autres", async () => {
+    const { container } = setup([water, mood], { eau: { "2026-11-01": { value: 8 }, "2026-11-02": { value: 7 } }, humeur: { "2026-11-01": { value: "bof" } } });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Afficher les valeurs" }));
+    const cells = container.querySelectorAll(".overview-grid > li");
+    expect(cells[6].querySelector(".mark")!.textContent).toBe("✓ 8");
+    expect(cells[6].querySelector(".sr-only")!.textContent).toBe("dimanche 1 novembre : Eau 8 verres, objectif atteint, Humeur Bof");
+    expect(cells[6].querySelectorAll(".mark")[1].textContent).toBe("Bof");
+    expect(cells[7].querySelector(".mark")!.textContent).toBe("7");
   });
 
   it("change de mois sans dépasser le mois courant", async () => {
@@ -35,7 +132,7 @@ describe("OverviewView", () => {
     expect(next).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("octobre 2026");
-    expect(screen.getAllByRole("link", { name: /octobre/ })).toHaveLength(31);
+    expect(screen.getAllByRole("button", { name: /octobre/ })).toHaveLength(31);
     expect(next).toBeEnabled();
     await userEvent.click(next);
     expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("novembre 2026");
@@ -47,16 +144,17 @@ describe("OverviewView", () => {
     expect(screen.getByRole("button", { name: "Mois suivant" })).toBeEnabled();
   });
 
-  it("un chiffre sur une échelle de palette prend la teinte de sa tranche", () => {
+  it("un chiffre sur une échelle de palette prend la teinte de sa tranche", async () => {
     const scaled = { ...water, scale: { palette: "feu", min: 0, max: 9 } };
     const { container } = setup([scaled], { eau: { "2026-11-01": { value: 9 } } });
+    await userEvent.click(screen.getByRole("checkbox", { name: "Afficher les valeurs" }));
     expect(container.querySelector(".overview-grid > li:nth-child(7) .marks")!.innerHTML).toBe(
-      '<i class="mark tone-4" style="--hue: #c62828; --hue-ink: #ffffff;">9</i>',
+      '<i class="mark tone-4" style="--hue: #c62828; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓ 9</i>',
     );
   });
 
   it("sans calendrier, les jours sont vides", () => {
     const { container } = setup([]);
-    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><a class="cell overview-cell" href="#jour/2026-11-01"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"></span><span class="sr-only">dimanche 1 novembre : rien de saisi</span></a></li>"`);
+    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"></span><span class="sr-only">dimanche 1 novembre : rien de saisi</span></button></li>"`);
   });
 });

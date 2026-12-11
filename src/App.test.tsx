@@ -42,7 +42,7 @@ describe("App", () => {
     expect(window.location.hash).toBe("");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
     expect(stored()).toEqual({
-      calendars: [{ id: "0000-id", name: "Eau", hue: "bleu", createdAt: "2026-12-02", kind: "number", unit: "", decimals: 0, goal: null, atMost: false, scale: null }],
+      calendars: [{ id: "0000-id", name: "Eau", createdAt: "2026-12-02", kind: "number", unit: "", decimals: 0, step: 1, goal: null, atMost: false, scale: null }],
       entries: {},
     });
     await userEvent.click(screen.getByRole("button", { name: "Ajouter 1 à Eau" }));
@@ -127,7 +127,8 @@ describe("App", () => {
     goTo("#ensemble");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tous les calendriers");
     await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
-    expect(screen.getByRole("link", { name: "lundi 30 novembre : Eau 3 verres" }).getAttribute("href")).toBe("#jour/2026-11-30");
+    await userEvent.click(screen.getByRole("button", { name: "lundi 30 novembre : Eau 3 verres" }));
+    expect(screen.getByRole("link", { name: "Saisir ce jour" }).getAttribute("href")).toBe("#jour/2026-11-30");
     goTo("#jour/2026-11-30");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Lundi 30 novembre");
     await userEvent.click(screen.getByRole("button", { name: "Ajouter 1 à Eau" }));
@@ -135,6 +136,22 @@ describe("App", () => {
     // Un autre jour remonte la vue sur ce jour.
     goTo("#jour/2026-12-01");
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mardi 1 décembre");
+  });
+
+  it("garde le choix « Afficher les valeurs » d'une visite à l'autre", async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water], entries: { eau: { "2026-12-01": { value: 3 } } } }));
+    const first = render(<App />);
+    goTo("#ensemble");
+    const toggle = () => screen.getByRole("checkbox", { name: "Afficher les valeurs" }) as HTMLInputElement;
+    expect(toggle().checked).toBe(false);
+    await userEvent.click(toggle());
+    expect(toggle().checked).toBe(true);
+    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: true });
+    first.unmount();
+    render(<App />);
+    expect(toggle().checked).toBe(true);
+    await userEvent.click(toggle());
+    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: false });
   });
 
   it("un jour invalide ou futur ouvre aujourd'hui", () => {
