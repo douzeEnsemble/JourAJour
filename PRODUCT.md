@@ -32,7 +32,9 @@ PWA installable, utilisée surtout sur téléphone, sans connexion nécessaire. 
 
 ## Brand Commitments
 
-Le nom est JourAJour. Aucun logo ni charte imposés ; la voix est celle de l'interface actuelle, en français, sobre et directe.
+Le nom est JourAJour. La voix est celle de l'interface actuelle, en français, sobre et directe.
+
+JourAJour fait partie de la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website`. Il en reprend le monogramme « dE » et les titres en Bricolage Grotesque (auto-hébergée), avec l'indigo pour accent. Il garde ses cartes en relief. Ces deux reprises sont une cible : elles ne sont pas encore dans l'application.
 
 ## Evidence on Hand
 
