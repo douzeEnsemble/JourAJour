@@ -189,6 +189,54 @@ h1 {
   outline-offset: 2px;
 }
 
+/* Thème : trois segments côte à côte. */
+.theme-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+}
+
+.theme-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+.theme-segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-segment:has(input:checked) {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.theme-segment:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .theme-segment:has(input:checked) {
+    outline: 2px solid CanvasText;
+  }
+}
+
 /* Éléments communs */
 .sr-only {
   position: absolute;
