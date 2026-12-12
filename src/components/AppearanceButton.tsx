@@ -1,11 +1,17 @@
 import { useState } from "react";
 import { useFocusTrap } from "../hooks/useFocusTrap";
-import type { Appearance, Theme } from "../lib/appearance";
+import type { Appearance } from "../lib/appearance";
 
 interface Props {
   value: Appearance;
   onChange: (next: Appearance) => void;
 }
+
+const THEMES = [
+  ["auto", "Auto"],
+  ["light", "Clair"],
+  ["dark", "Sombre"],
+] as const;
 
 const FLAGS = [
   ["largeText", "Texte plus grand"],
@@ -31,14 +37,14 @@ function Panel({ value, onChange, onClose }: Props & { onClose: () => void }) {
             Fermer
           </button>
         </div>
-        <label className="choice">
-          Thème
-          <select value={value.theme} onChange={(event) => onChange({ ...value, theme: event.target.value as Theme })}>
-            <option value="auto">Auto</option>
-            <option value="light">Clair</option>
-            <option value="dark">Sombre</option>
-          </select>
-        </label>
+        <div className="theme-segments" role="radiogroup" aria-label="Thème">
+          {THEMES.map(([theme, label]) => (
+            <label className="theme-segment" key={theme}>
+              <input type="radio" name="theme" checked={value.theme === theme} onChange={() => onChange({ ...value, theme })} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
         {FLAGS.map(([key, label]) => (
           <label className="choice" key={key}>
             <input type="checkbox" checked={value[key]} onChange={(event) => onChange({ ...value, [key]: event.target.checked })} />

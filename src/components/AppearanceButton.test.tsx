@@ -25,8 +25,11 @@ describe("AppearanceButton", () => {
     const { user, onChange } = await setup();
     expect(screen.getByRole("dialog", { name: "Apparence et accessibilité" })).toBeTruthy();
     expect((screen.getByRole("checkbox", { name: "Contraste élevé" }) as HTMLInputElement).checked).toBe(true);
-    await user.selectOptions(screen.getByRole("combobox", { name: /Thème/ }), "Sombre");
+    expect((screen.getByRole("radio", { name: "Auto" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(screen.getByRole("radio", { name: "Sombre" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...value, theme: "dark" });
+    await user.click(screen.getByRole("radio", { name: "Clair" }));
+    expect(onChange).toHaveBeenLastCalledWith({ ...value, theme: "light" });
     await user.click(screen.getByRole("checkbox", { name: "Texte plus grand" }));
     expect(onChange).toHaveBeenLastCalledWith({ ...value, largeText: true });
     await user.click(screen.getByRole("checkbox", { name: "Contraste élevé" }));
