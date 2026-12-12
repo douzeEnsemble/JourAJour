@@ -8,7 +8,7 @@ describe("TEMPLATES", () => {
       ["eau", "Eau", "chiffre · L"],
       ["sommeil", "Sommeil", "chiffre · h"],
       ["humeur", "Humeur", "couleurs · 5 choix"],
-      ["sport", "Sport", "couleurs · oui / non"],
+      ["sport", "Sport", "oui / non · deux couleurs"],
     ]);
     for (const { draft, label } of TEMPLATES) {
       expect(draftError(draft)).toBeNull();

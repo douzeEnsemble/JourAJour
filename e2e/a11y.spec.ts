@@ -68,7 +68,7 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await violations(page)).toEqual([])
       await page.goto('/')
       await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Ensemble' }).click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Tous les calendriers' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Ensemble' })).toBeVisible()
       expect(await violations(page)).toEqual([])
     })
 
@@ -121,7 +121,7 @@ test('reflow à 320 px avec le texte à 125 %', async ({ page }) => {
   expect(await overflow()).toBeLessThanOrEqual(0)
   await page.goto('/#ensemble')
   await page.addStyleTag({ content: 'html { font-size: 125%; }' })
-  await expect(page.getByRole('heading', { level: 1, name: 'Tous les calendriers' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ensemble' })).toBeVisible()
   expect(await overflow()).toBeLessThanOrEqual(0)
   await page.goto('/#nouveau')
   await page.addStyleTag({ content: 'html { font-size: 125%; }' })

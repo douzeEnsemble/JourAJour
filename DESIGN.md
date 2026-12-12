@@ -216,7 +216,7 @@ Des coins doucement arrondis (0,5 à 0,75 rem ; 0,75 rem pour les cartes, 1,2 re
 Sobres, de 2,75 rem de haut au moins, bordure fine. **Standard :** fond papier, bordure filet, coins de 0,6 rem. **Principal :** fond indigo, texte blanc, graisse 600. **Lien :** souligné, sans bordure. **Danger :** texte et bordure rouges ; « armé » après un premier clic, fond plein (second clic dans les 3 s). Désactivé : opacité 0,45. Focus : anneau indigo de 3 px, décalé de 2 px.
 
 ### Calendar Row (vue Jour)
-Une carte par calendrier (surface, filet, ombre de niveau 1). Nom souligné en pointillé et suivi d'un chevron « › » (il mène au mois), puis le mot « Détails » souligné, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place ; la place du bouton reste réservée une fois le jour saisi, la carte ne rétrécit pas sous le pouce. − à 0 efface le jour (« Annuler » le rétablit). Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée, son nom en gras suivi d'un × : la toucher à nouveau la retire. La liste de l'onglet Calendriers reprend la même carte.
+Une carte par calendrier (surface, filet, ombre de niveau 1). Nom souligné en pointillé et suivi d'un chevron « › » (il mène au mois), puis le mot « Note » en pastille à filet, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place ; la place du bouton reste réservée une fois le jour saisi, la carte ne rétrécit pas sous le pouce. − à 0 efface le jour (« Annuler » le rétablit). Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée, son nom en gras suivi d'un × : la toucher à nouveau la retire. La liste de l'onglet Calendriers reprend la même carte.
 
 ### Month Cell
 Case de 2,9 rem, fond surface, jour en haut à gauche et valeur en bas à droite. Remplie : bordure indigo de 2 px. Aujourd'hui : contour encre de 2 px. Objectif atteint : repère ✓ en haut à droite, à l'encre de la case.
@@ -243,7 +243,7 @@ Un seul composant pour Jour, Calendriers et Ensemble : « Aucun calendrier pour 
 Bloc replié (`details`, cadre de 0,75 rem, résumé de 44 px) du formulaire d'un chiffre : précision, pas, couleurs. Il s'ouvre seul si une valeur n'est pas celle par défaut ou si une erreur s'y cache. Les boutons Enregistrer / Annuler du formulaire restent collés en bas de l'écran (`sticky`).
 
 ### Undo Toast
-Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la main : effacement, couleur remplacée, saisie détaillée, « Comme la veille » (« Humeur : effacé », bouton « Annuler »). 6 secondes, propre au jour affiché. − et + ne le demandent pas : ils s'annulent l'un l'autre.
+Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la main : effacement, couleur remplacée, saisie détaillée, « Comme la veille » (« Humeur : effacé », bouton « Annuler »). 10 secondes ; sur un autre jour, il nomme le jour concerné. − et + ne le demandent pas : ils s'annulent l'un l'autre.
 
 ## Do's and Don'ts
 

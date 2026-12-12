@@ -11,7 +11,7 @@ describe("PALETTES", () => {
     expect(PALETTES.map((p) => `${p.id}:${p.name}:${p.hues.join(",")}`)).toEqual([
       "vert-rouge:Du vert au rouge:vert,vert-clair,jaune,orange,rouge",
       "feu:Feu tricolore:vert,jaune,rouge",
-      "bleus:Bleus:bleu-ciel,bleu,indigo",
+      "bleus:Bleus:bleu-ciel,bleu,violet",
       "chaud:Chaud:jaune,ambre,orange,corail,rouge,framboise",
       "froid:Froid:menthe,turquoise,bleu-ciel,bleu,indigo,violet",
       "pastel:Pastel:rose,sable,menthe,bleu-ciel,lavande",
@@ -36,7 +36,7 @@ describe("paletteHues", () => {
   });
   it("reprend les teintes en boucle pour une légende plus longue", () => {
     expect(paletteHues(byId("feu"), 4)).toEqual(["vert", "jaune", "rouge", "vert"]);
-    expect(paletteHues(byId("bleus"), 7)).toEqual(["bleu-ciel", "bleu", "indigo", "bleu-ciel", "bleu", "indigo", "bleu-ciel"]);
+    expect(paletteHues(byId("bleus"), 7)).toEqual(["bleu-ciel", "bleu", "violet", "bleu-ciel", "bleu", "violet", "bleu-ciel"]);
   });
 });
 
@@ -59,7 +59,7 @@ describe("usesPalette", () => {
     expect(usesPalette(DEFAULT_DRAFT.options, byId("vert-rouge"))).toBe(true);
     expect(usesPalette(legend("vert", "jaune", "rouge"), byId("vert-rouge"))).toBe(true);
     expect(usesPalette(legend("vert", "jaune", "rouge"), byId("feu"))).toBe(true);
-    expect(usesPalette(legend("bleu-ciel", "indigo"), byId("bleus"))).toBe(true);
+    expect(usesPalette(legend("bleu-ciel", "violet"), byId("bleus"))).toBe(true);
     expect(usesPalette(legend("vert", "jaune", "rouge", "vert"), byId("feu"))).toBe(true);
   });
   it("refuse si une teinte ou l'ordre diffère", () => {

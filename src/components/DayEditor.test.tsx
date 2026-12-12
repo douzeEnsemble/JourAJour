@@ -11,6 +11,24 @@ function setup(props: Partial<Parameters<typeof DayEditor>[0]> = {}) {
   return { onSave, onClose, ...view };
 }
 
+describe("DayEditor — voile", () => {
+  it("toucher le voile après une modification ne ferme pas la feuille et le dit ; sans modification, il la ferme", async () => {
+    const { onClose } = setup();
+    const overlay = document.querySelector(".overlay")!;
+    await userEvent.type(screen.getByLabelText("Valeur (verres)"), "3");
+    expect(document.querySelector(".hint")).toBeNull();
+    await userEvent.click(screen.getByRole("dialog"));
+    expect(document.querySelector(".hint")).toBeNull();
+    await userEvent.click(overlay);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole("status").textContent).toBe("Modifications non enregistrées : Enregistrer, ou Annuler pour les abandonner.");
+    await userEvent.clear(screen.getByLabelText("Valeur (verres)"));
+    expect(screen.queryByRole("status")).toBeNull();
+    await userEvent.click(overlay);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+});
+
 describe("DayEditor — calendrier chiffré", () => {
   it("dit quand la valeur sort de l'échelle de couleurs, et pas avant", async () => {
     setup({ calendar: { ...water, scale: { palette: "feu", min: 0, max: 9 } }, entry: { value: 9 } });
@@ -119,7 +137,7 @@ describe("DayEditor — calendrier chiffré", () => {
     await userEvent.type(screen.getByLabelText("Valeur (verres)"), "beaucoup");
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(onSave).not.toHaveBeenCalled();
-    expect(container.querySelector("form")!.outerHTML).toMatchInlineSnapshot(`"<form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><div class="day-stepper"><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="true" value="beaucoup" aria-describedby="day-error"><button type="button" class="step step-less" aria-label="Diminuer de 1">−</button><button type="button" class="step step-more" aria-label="Augmenter de 1">+</button></div><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><p id="day-error" class="error" role="alert">Saisissez un nombre positif.</p><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form>"`);
+    expect(container.querySelector("form")!.outerHTML).toMatchInlineSnapshot(`"<form class="form" novalidate=""><label for="day-value">Valeur (verres)</label><div class="day-stepper"><input id="day-value" inputmode="decimal" autocomplete="off" aria-invalid="true" value="beaucoup" aria-describedby="day-error"><button type="button" class="step step-less" aria-label="Diminuer de 1">−</button><button type="button" class="step step-more" aria-label="Augmenter de 1">+</button></div><label for="day-note">Note (facultative)</label><textarea id="day-note" rows="2" maxlength="200"></textarea><p id="day-error" class="error" role="alert">Saisissez un nombre positif, avec une virgule ou un point (7,5).</p><div class="actions"><button type="submit" class="primary">Enregistrer</button><button type="button">Annuler</button></div></form>"`);
   });
 
   it("efface, annule, et se ferme avec Échap", async () => {

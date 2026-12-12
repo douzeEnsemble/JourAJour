@@ -39,7 +39,7 @@ interface Props {
  * n'y a pas de survol.
  */
 export function OverviewView({ calendars, entries, today, showValues, onShowValuesChange, onCreate }: Props) {
-  const heading = useViewHeading("Tous les calendriers");
+  const heading = useViewHeading("Ensemble");
   const current = monthOf(today);
   const [month, setMonth] = useState(current);
   const [selected, setSelected] = useState<string | null>(null);
@@ -74,11 +74,8 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
 
   return (
     <main className="page">
-      <p className="back">
-        <a href="#">‹ Aujourd'hui</a>
-      </p>
       <h1 ref={heading} tabIndex={-1}>
-        Tous les calendriers
+        Ensemble
       </h1>
       {calendars.length === 0 ? (
         <EmptyCalendars onCreate={onCreate} />
@@ -190,7 +187,11 @@ export function OverviewView({ calendars, entries, today, showValues, onShowValu
 /** Ce que dit une teinte de la clé : les noms de la légende d'un calendrier en couleurs, l'unité d'un chiffre. */
 function legendDetail(calendar: Calendar) {
   if (calendar.kind === "palette") return ` : ${calendar.options.map((option) => option.label).join(", ")}`;
-  return calendar.unit === "" ? "" : ` (${calendar.unit})`;
+  const unit = calendar.unit === "" ? "" : ` (${calendar.unit})`;
+  if (calendar.scale) return unit;
+  // Sans échelle de couleurs, une seule teinte dont l'intensité se lit selon l'objectif.
+  if (calendar.goal !== null && calendar.atMost) return `${unit} : plus foncé = limite dépassée`;
+  return `${unit} : ${calendar.goal === null ? "plus foncé = plus haut" : "plus foncé = plus près de l'objectif"}`;
 }
 
 /** Le détail d'un jour : une ligne par calendrier (pastille, nom, valeur), puis la saisie ou la fermeture. */

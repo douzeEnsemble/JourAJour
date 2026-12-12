@@ -23,7 +23,8 @@ interface Props {
 /** Un calendrier dans la vue « Jour » : une ligne (nom, saisie en un geste) pour le jour choisi. */
 export function CalendarRow({ calendar, entry, previous, reference, onSave, onEdit }: Props) {
   // Un jour vide qui propose « Comme la veille » garde la place du bouton une fois saisi : la carte ne rétrécit pas sous le pouce.
-  const [reserve] = useState(calendar.kind === "number" && entry === undefined && previous !== undefined);
+  const same = entry === undefined && previous !== undefined ? sameText(calendar, previous) : null;
+  const [reserve] = useState(same !== null);
   return (
     <>
       <div className="row-name">
@@ -32,14 +33,13 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
             <a href={`#calendrier/${calendar.id}`}>{calendar.name}</a>
           </h2>
           <button type="button" className="more" aria-label={`Détails et note de ${calendar.name}`} title="Détails et note" onClick={onEdit}>
-            Détails
+            <span aria-hidden="true">✎ </span>Note
           </button>
         </div>
         {calendar.kind === "number" && <Goal calendar={calendar} entry={entry} />}
-        {calendar.kind === "number" && entry === undefined && previous !== undefined && (
-          <button type="button" className="same" onClick={() => onSave({ value: previous.value }, true)}>
-            Comme la veille ({formatAmount(previous.value as number, calendar.decimals)}
-            {calendar.unit !== "" && ` ${unitFor(calendar.unit, previous.value as number)}`})
+        {same !== null && (
+          <button type="button" className="same" onClick={() => onSave({ value: previous!.value }, true)}>
+            Comme la veille ({same})
           </button>
         )}
         {reserve && entry !== undefined && <span className="same-slot" aria-hidden="true" />}
@@ -71,6 +71,15 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
       </div>
     </>
   );
+}
+
+/** Ce que « Comme la veille » reprendrait (la valeur, avec son unité, ou le nom de la couleur), ou `null` : rien à proposer (un zéro ne vaut pas la peine, une couleur disparue non plus). */
+function sameText(calendar: Calendar, previous: Entry): string | null {
+  if (calendar.kind === "palette") return calendar.options.find((option) => option.id === previous.value)?.label ?? null;
+  const value = previous.value as number;
+  if (value === 0) return null;
+  const amount = formatAmount(value, calendar.decimals);
+  return calendar.unit === "" ? amount : `${amount} ${unitFor(calendar.unit, value)}`;
 }
 
 function NumberInput({
@@ -111,9 +120,9 @@ function NumberInput({
         >
           −
         </button>
-        <span className={look ? `amount tone-${look.level}` : "amount"} style={look && hueVars(look.hue)}>
+        <span className={look ? `amount tone-${look.level}` : "amount unset"} style={look && hueVars(look.hue)}>
           {entry ? formatAmount(value, calendar.decimals) : "—"}
-          {calendar.unit !== "" && <span className="unit"> {unitFor(calendar.unit, value)}</span>}
+          {entry && calendar.unit !== "" && <span className="unit"> {unitFor(calendar.unit, value)}</span>}
           {reached && (
             <span className="amount-check" aria-hidden="true">
               {" "}

@@ -32,7 +32,7 @@ export const TEMPLATES: readonly Template[] = [
   {
     id: "sport",
     label: "Sport",
-    hint: "couleurs · oui / non",
+    hint: "oui / non · deux couleurs",
     draft: {
       ...DEFAULT_DRAFT,
       name: "Sport",

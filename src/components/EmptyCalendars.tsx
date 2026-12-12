@@ -6,6 +6,7 @@ export function EmptyCalendars({ onCreate }: { onCreate: (draft: CalendarDraft) 
   return (
     <div className="empty">
       <p>Aucun calendrier pour l'instant.</p>
+      <p className="hint">Un calendrier suit une habitude : à chaque jour, un chiffre ou une couleur.</p>
       <ul className="templates" aria-label="Démarrer avec un modèle">
         {TEMPLATES.map((template) => (
           <li key={template.id}>

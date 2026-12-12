@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
@@ -153,7 +153,7 @@ describe("App", () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water, mood], entries: { eau: { "2026-11-30": { value: 3 } } } }));
     render(<App />);
     goTo("#ensemble");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tous les calendriers");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Ensemble");
     await userEvent.click(screen.getByRole("button", { name: "Mois précédent" }));
     await userEvent.click(screen.getByRole("button", { name: "lundi 30 novembre : Eau 3 verres" }));
     expect(screen.getByRole("link", { name: "Saisir ce jour" }).getAttribute("href")).toBe("#jour/2026-11-30");
@@ -174,12 +174,26 @@ describe("App", () => {
     expect(toggle().checked).toBe(false);
     await userEvent.click(toggle());
     expect(toggle().checked).toBe(true);
-    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: true });
+    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: true, swiped: false });
     first.unmount();
     render(<App />);
     expect(toggle().checked).toBe(true);
     await userEvent.click(toggle());
-    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: false });
+    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: false, swiped: false });
+  });
+
+  it("le premier glissement range l'indice, pour de bon", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ calendars: [water], entries: {} }));
+    const first = render(<App />);
+    expect(document.querySelector(".swipe-hint")).not.toBeNull();
+    const main = document.querySelector("main")!;
+    fireEvent.touchStart(main, { touches: [{ clientX: 300, clientY: 300 }] });
+    fireEvent.touchEnd(main, { changedTouches: [{ clientX: 100, clientY: 300 }] });
+    expect(document.querySelector(".swipe-hint")).toBeNull();
+    expect(JSON.parse(localStorage.getItem("jourajour.prefs.v1")!)).toEqual({ showValues: false, swiped: true });
+    first.unmount();
+    render(<App />);
+    expect(document.querySelector(".swipe-hint")).toBeNull();
   });
 
   it("un jour invalide ou futur ouvre aujourd'hui", () => {
