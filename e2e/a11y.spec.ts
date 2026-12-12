@@ -42,6 +42,16 @@ for (const scheme of ['light', 'dark'] as const) {
       expect(await violations(page)).toEqual([])
     })
 
+    test('axe : apparence et accessibilité', async ({ page }) => {
+      await withCalendars(page)
+      await page.getByRole('button', { name: 'Apparence et accessibilité' }).click()
+      await page.getByRole('checkbox', { name: 'Contraste élevé' }).check()
+      await page.getByRole('checkbox', { name: 'Texte plus grand' }).check()
+      expect(await violations(page)).toEqual([])
+      await page.getByRole('button', { name: 'Fermer' }).click()
+      expect(await violations(page)).toEqual([])
+    })
+
     test('axe : vues mois', async ({ page }) => {
       await withCalendars(page)
       await page.getByRole('link', { name: 'Eau', exact: true }).click()

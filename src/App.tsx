@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
+import { AppearanceButton } from "./components/AppearanceButton";
 import { TabBar, type Tab } from "./components/TabBar";
 import { navigate, useHashRoute } from "./hooks/useHashRoute";
 import { APP_VERSION } from "./lib/appVersion";
+import { applyAppearance, loadAppearance, saveAppearance, type Appearance } from "./lib/appearance";
 import { buildCalendar, moveCalendar, updateCalendar, type Calendar, type CalendarDraft } from "./lib/calendars";
 import { isValidIsoDay, toIsoDay } from "./lib/dates";
 import { sanitizeEntries, type Entries } from "./lib/entries";
@@ -30,6 +32,13 @@ export default function App() {
   const changePrefs = (next: Prefs) => {
     savePrefs(localStorage, next);
     setPrefs(next);
+  };
+  const [appearance, setAppearance] = useState(() => loadAppearance(localStorage));
+  // Avant l'affichage : pas d'éclair du mauvais thème.
+  useLayoutEffect(() => applyAppearance(document.documentElement, appearance), [appearance]);
+  const changeAppearance = (next: Appearance) => {
+    saveAppearance(localStorage, next);
+    setAppearance(next);
   };
   // Jour figé à l'ouverture : une app restée ouverte après minuit garde la veille jusqu'au rechargement.
   const [today] = useState(() => toIsoDay(new Date()));
@@ -119,6 +128,12 @@ export default function App() {
 
   return (
     <>
+      <header className="brandbar">
+        <a className="monogram" href="https://www.douzeensemble.fr/">
+          <img src="./monogramme.svg" width="32" height="32" alt="Site douzeEnsemble" />
+        </a>
+        <AppearanceButton value={appearance} onChange={changeAppearance} />
+      </header>
       {view}
       <footer className="foot">Version {APP_VERSION}</footer>
       {tab && <TabBar current={tab} />}

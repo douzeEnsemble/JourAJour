@@ -7,6 +7,8 @@
 // couverture). Un nouveau module s'ajoute ici avec ses tests (MUT-*).
 export const targets = {
   'src/App.tsx': ['src/App.test.tsx'],
+  'src/lib/appearance.ts': ['src/lib/appearance.test.ts'],
+  'src/components/AppearanceButton.tsx': ['src/components/AppearanceButton.test.tsx'],
   'src/lib/amount.ts': ['src/lib/amount.test.ts'],
   'src/lib/calendars.ts': ['src/lib/calendars.test.ts'],
   'src/lib/dates.ts': ['src/lib/dates.test.ts'],
