@@ -16,6 +16,7 @@ function Harness({ calendars, entries, today, initial, onChange }: { calendars: 
       entries={entries}
       today={today}
       showValues={show}
+      onCreate={vi.fn()}
       onShowValuesChange={(next) => {
         setShow(next);
         onChange(next);
@@ -41,12 +42,12 @@ describe("OverviewView", () => {
     expect(document.title).toBe("Tous les calendriers · JourAJour");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
     expect(container.querySelector(".page")!.innerHTML.slice(0, 420)).toMatchInlineSnapshot(`"<p class="back"><a href="#">‹ Aujourd'hui</a></p><h1 tabindex="-1">Tous les calendriers</h1><div class="month-nav"><button type="button" aria-label="Mois précédent">‹</button><h2 aria-live="polite">novembre 2026</h2><button type="button" aria-label="Mois suivant" disabled="">›</button></div><p class="hint" id="overview-key-hint">Dans chaque case, de haut en bas :</p><ol class="overview-key" aria-labelledby="overview-"`);
-    expect(container.querySelector(".overview-key")!.outerHTML).toMatchInlineSnapshot(`"<ol class="overview-key" aria-labelledby="overview-key-hint"><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(55, 71, 79);"></i></span>Eau</li><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(46, 125, 50);"></i><i style="background: rgb(240, 138, 62);"></i></span>Humeur</li></ol>"`);
+    expect(container.querySelector(".overview-key")!.outerHTML).toMatchInlineSnapshot(`"<ol class="overview-key" aria-labelledby="overview-key-hint"><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(55, 71, 79);"></i></span>Eau (verres)</li><li><span class="key-swatch" aria-hidden="true"><i style="background: rgb(46, 125, 50);"></i><i style="background: rgb(240, 138, 62);"></i></span>Humeur : Bien, Bof</li></ol>"`);
     expect(container.querySelector(".month-head")!.textContent).toBe("LMMJVSD");
     expect(item(container, 1)).toBe('<li aria-hidden="true"></li>');
-    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"><i class="mark tone-4" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓</i><i class="mark filled" style="background: rgb(240, 138, 62);" title="Humeur : Bof"></i></span><span class="sr-only">dimanche 1 novembre : Eau 9 verres, objectif atteint, Humeur Bof</span></button></li>"`);
-    expect(item(container, 8)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">2</span><span class="marks" aria-hidden="true"><i class="mark tone-3" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 5 verres"></i><i class="mark unset" title="Humeur : non saisi"></i></span><span class="sr-only">lundi 2 novembre : Eau 5 verres</span></button></li>"`);
-    expect(item(container, 9)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" aria-current="date"><span aria-hidden="true">3</span><span class="marks" aria-hidden="true"><i class="mark unset" title="Eau : non saisi"></i><i class="mark unset" title="Humeur : non saisi"></i></span><span class="sr-only">mardi 3 novembre : rien de saisi</span></button></li>"`);
+    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" title="Voir le détail du jour"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"><i class="mark tone-4" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓</i><i class="mark filled" style="background: rgb(240, 138, 62);" title="Humeur : Bof"></i></span><span class="sr-only">dimanche 1 novembre : Eau 9 verres, objectif atteint, Humeur Bof</span></button></li>"`);
+    expect(item(container, 8)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" title="Voir le détail du jour"><span aria-hidden="true">2</span><span class="marks" aria-hidden="true"><i class="mark tone-3" style="--hue: #37474f; --hue-ink: #ffffff;" title="Eau : 5 verres"></i><i class="mark unset" title="Humeur : non saisi"></i></span><span class="sr-only">lundi 2 novembre : Eau 5 verres</span></button></li>"`);
+    expect(item(container, 9)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false" title="Voir le détail du jour" aria-current="date"><span aria-hidden="true">3</span><span class="marks" aria-hidden="true"><i class="mark unset" title="Eau : non saisi"></i><i class="mark unset" title="Humeur : non saisi"></i></span><span class="sr-only">mardi 3 novembre : rien de saisi</span></button></li>"`);
     expect(item(container, 10)).toMatchInlineSnapshot(`"<li><span class="cell overview-cell future"><span aria-hidden="true">4</span><span class="sr-only">mercredi 4 novembre</span></span></li>"`);
     expect(container.querySelector(".legend")).toBeNull();
   });
@@ -55,16 +56,23 @@ describe("OverviewView", () => {
     const scaled = { ...water, id: "eau2", name: "Eau bleue", scale: { palette: "feu", min: 0, max: 9 } };
     const { container } = setup([water, mood, scaled]);
     const names = [...container.querySelectorAll(".overview-key li")].map((li) => li.textContent);
-    expect(names).toEqual(["Eau", "Humeur", "Eau bleue"]);
+    expect(names).toEqual(["Eau (verres)", "Humeur : Bien, Bof", "Eau bleue (verres)"]);
     const swatches = [...container.querySelectorAll(".key-swatch")].map((swatch) => swatch.querySelectorAll("i").length);
     expect(swatches).toEqual([1, 2, 3]);
     expect(container.querySelector(".overview-key")!.getAttribute("aria-labelledby")).toBe("overview-key-hint");
   });
 
-  it("sans calendrier, pas de clé", () => {
+  it("sans calendrier, pas de clé ni de grille : l'état vide partagé", () => {
     const { container } = setup([]);
     expect(container.querySelector(".overview-key")).toBeNull();
     expect(container.querySelector("#overview-key-hint")).toBeNull();
+    expect(container.querySelector(".month-grid")).toBeNull();
+    expect(container.querySelector(".empty p")!.textContent).toBe("Aucun calendrier pour l'instant.");
+  });
+
+  it("un calendrier sans unité garde son nom seul dans la clé", () => {
+    const { container } = setup([{ ...water, unit: "" }]);
+    expect(container.querySelector(".overview-key li")!.textContent).toBe("Eau");
   });
 
   it("le panneau du jour est amené à l'écran, à l'ouverture et à chaque autre jour", async () => {
@@ -182,10 +190,5 @@ describe("OverviewView", () => {
     expect(container.querySelector(".overview-grid > li:nth-child(7) .marks")!.innerHTML).toBe(
       '<i class="mark tone-4" style="--hue: #c62828; --hue-ink: #ffffff;" title="Eau : 9 verres, objectif atteint">✓ 9</i>',
     );
-  });
-
-  it("sans calendrier, les jours sont vides", () => {
-    const { container } = setup([]);
-    expect(item(container, 7)).toMatchInlineSnapshot(`"<li><button type="button" class="cell overview-cell" aria-pressed="false"><span aria-hidden="true">1</span><span class="marks" aria-hidden="true"></span><span class="sr-only">dimanche 1 novembre : rien de saisi</span></button></li>"`);
   });
 });

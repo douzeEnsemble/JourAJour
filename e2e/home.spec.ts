@@ -253,7 +253,7 @@ test('un objectif à ne pas dépasser est atteint tant qu\'on reste dessous, et 
   await page.getByRole('link', { name: /Créer un calendrier|Nouveau calendrier/ }).click()
   await page.getByLabel('Nom', { exact: true }).fill('Cafés')
   await page.getByLabel('Objectif quotidien (facultatif)').fill('0')
-  await page.getByLabel(/Objectif maximum/).check()
+  await page.getByLabel(/Objectif « au plus »/).check()
   await page.getByRole('button', { name: 'Créer' }).click()
   const goal = page.locator('.goal')
   await expect(goal).toHaveText('Objectif : au plus 0')

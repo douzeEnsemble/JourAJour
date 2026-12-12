@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { formatAmount, shiftAmount, unitFor } from "../lib/amount";
 import type { Calendar } from "../lib/calendars";
 import type { Entry } from "../lib/entries";
@@ -21,6 +22,8 @@ interface Props {
 
 /** Un calendrier dans la vue « Jour » : une ligne (nom, saisie en un geste) pour le jour choisi. */
 export function CalendarRow({ calendar, entry, previous, reference, onSave, onEdit }: Props) {
+  // Un jour vide qui propose « Comme la veille » garde la place du bouton une fois saisi : la carte ne rétrécit pas sous le pouce.
+  const [reserve] = useState(calendar.kind === "number" && entry === undefined && previous !== undefined);
   return (
     <>
       <div className="row-name">
@@ -39,6 +42,7 @@ export function CalendarRow({ calendar, entry, previous, reference, onSave, onEd
             {calendar.unit !== "" && ` ${unitFor(calendar.unit, previous.value as number)}`})
           </button>
         )}
+        {reserve && entry !== undefined && <span className="same-slot" aria-hidden="true" />}
         {entry?.note && <p className="note">{entry.note}</p>}
       </div>
       <div className="row-control">
@@ -78,13 +82,14 @@ function NumberInput({
   calendar: Extract<Calendar, { kind: "number" }>;
   entry: Entry | undefined;
   reference: LevelScale;
-  onSave: (entry: Entry) => void;
+  onSave: (entry: Entry | null) => void;
 }) {
   const value = entry ? (entry.value as number) : 0;
   const { step, decimals } = calendar;
   const shift = (delta: number) => shiftAmount(value, delta);
   const stepText = formatAmount(step, Number.isInteger(step) ? 0 : decimals);
   // La teinte est reposée sur la valeur : une échelle de palette remplace celle de la carte.
+  const clears = entry !== undefined && value === 0;
   const reached = entry !== undefined && goalReached(calendar, value);
   const look = entry && numberLook(calendar, value, reference);
   return (
@@ -99,9 +104,10 @@ function NumberInput({
         <button
           type="button"
           className="step"
-          aria-label={`Retirer ${stepText} à ${calendar.name}`}
-          disabled={value === 0}
-          onClick={() => onSave({ ...entry, value: shift(-step) })}
+          aria-label={clears ? `Effacer ${calendar.name}` : `Retirer ${stepText} à ${calendar.name}`}
+          disabled={entry === undefined}
+          // À 0, − efface le jour (il se rétablit par « Annuler ») : un chiffre se vide sans passer par la saisie détaillée.
+          onClick={() => onSave(clears ? null : { ...entry, value: shift(-step) })}
         >
           −
         </button>
