@@ -41,6 +41,8 @@ export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onCl
   const [note, setNote] = useState(initialNote);
   const touched = text !== initialText || note !== initialNote;
   const [error, setError] = useState<string | null>(null);
+  // Toucher le voile avec une saisie non enregistrée ne ferme rien : on le dit.
+  const [warned, setWarned] = useState(false);
 
   // Le champ reste du texte libre ; − et + et les raccourcis le réécrivent.
   const write = (value: number) => {
@@ -52,7 +54,7 @@ export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onCl
     event.preventDefault();
     const value = calendar.kind === "number" ? parseAmount(text, calendar.decimals) : text;
     if (value === null || value === "") {
-      setError(calendar.kind === "number" ? "Saisissez un nombre positif." : "Choisissez une couleur.");
+      setError(calendar.kind === "number" ? "Saisissez un nombre positif, avec une virgule ou un point (7,5)." : "Choisissez une couleur.");
       return;
     }
     const trimmed = note.trim();
@@ -64,7 +66,9 @@ export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onCl
     <div
       className="overlay"
       onClick={(event) => {
-        if (event.target === event.currentTarget && !touched) onClose();
+        if (event.target !== event.currentTarget) return;
+        if (touched) setWarned(true);
+        else onClose();
       }}
     >
       <div
@@ -154,6 +158,11 @@ export function DayEditor({ calendar, day, entry, suggestions = [], onSave, onCl
             value={note}
             onChange={(event) => setNote(event.target.value)}
           />
+          {warned && touched && (
+            <p className="hint" role="status">
+              Modifications non enregistrées : Enregistrer, ou Annuler pour les abandonner.
+            </p>
+          )}
           {error !== null && (
             <p id="day-error" className="error" role="alert">
               {error}

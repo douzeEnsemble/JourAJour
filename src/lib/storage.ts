@@ -39,15 +39,17 @@ export const PREFS_KEY = "jourajour.prefs.v1";
 export interface Prefs {
   /** Vue « Tous les calendriers » : écrire la valeur dans chaque repère. */
   showValues: boolean;
+  /** L'indice « Glissez pour changer de jour » a servi : on ne le montre plus. */
+  swiped: boolean;
 }
 
 /** Relit les préférences ; tout ce qui manque ou n'est pas valide retombe sur la valeur par défaut. */
 export function loadPrefs(storage: Storage): Prefs {
   try {
-    const raw = JSON.parse(storage.getItem(PREFS_KEY) ?? "{}") as { showValues?: unknown };
-    return { showValues: raw.showValues === true };
+    const raw = JSON.parse(storage.getItem(PREFS_KEY) ?? "{}") as { showValues?: unknown; swiped?: unknown };
+    return { showValues: raw.showValues === true, swiped: raw.swiped === true };
   } catch {
-    return { showValues: false };
+    return { showValues: false, swiped: false };
   }
 }
 

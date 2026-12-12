@@ -109,6 +109,8 @@ export default function App() {
         calendars={state.calendars}
         entries={state.entries}
         today={today}
+        swiped={prefs.swiped}
+        onSwiped={() => changePrefs({ ...prefs, swiped: true })}
         onEntriesChange={setEntries}
         onCreate={create}
       />

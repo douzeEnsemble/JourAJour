@@ -7,13 +7,14 @@ import { TEMPLATES } from "../lib/templates";
 import { mood, water } from "../test/fixtures";
 import { TodayView } from "./TodayView";
 
-function setup(calendars: Calendar[] = [water, mood], entries: Entries = {}) {
+function setup(calendars: Calendar[] = [water, mood], entries: Entries = {}, swiped = true) {
   const onEntriesChange = vi.fn();
+  const onSwiped = vi.fn();
   const onCreate = vi.fn();
   const view = render(
-    <TodayView calendars={calendars} entries={entries} today="2026-12-02" onEntriesChange={onEntriesChange} onCreate={onCreate} />,
+    <TodayView calendars={calendars} entries={entries} today="2026-12-02" swiped={swiped} onSwiped={onSwiped} onEntriesChange={onEntriesChange} onCreate={onCreate} />,
   );
-  return { onEntriesChange, onCreate, ...view };
+  return { onEntriesChange, onCreate, onSwiped, ...view };
 }
 
 const dayButton = (name: string) => within(screen.getByRole("navigation")).getByRole("button", { name });
@@ -21,14 +22,14 @@ const dayButton = (name: string) => within(screen.getByRole("navigation")).getBy
 describe("TodayView", () => {
   it("sans calendrier : semaine et invitation à en créer un", () => {
     const { container } = setup([]);
-    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page"><div class="day-head"><h1 tabindex="-1">Aujourd'hui</h1><div class="week-arrows" role="group" aria-label="Changer de semaine"><button type="button" class="week-nav" aria-label="Semaine précédente">‹</button><button type="button" class="week-nav" aria-label="Semaine suivante" disabled="">›</button></div><p class="day-date">mercredi 2 décembre</p></div><nav class="week" aria-label="Choisir le jour"><ol><li><button type="button" aria-pressed="false"><span class="sr-only">lundi 30 novembre</span><span aria-hidden="true">L</span><b aria-hidden="true">30</b></button></li><li><button type="button" aria-pressed="false"><span class="sr-only">mardi 1 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">1</b></button></li><li><button type="button" aria-pressed="true" aria-current="date"><span class="sr-only">mercredi 2 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">2</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">jeudi 3 décembre</span><span aria-hidden="true">J</span><b aria-hidden="true">3</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">vendredi 4 décembre</span><span aria-hidden="true">V</span><b aria-hidden="true">4</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">samedi 5 décembre</span><span aria-hidden="true">S</span><b aria-hidden="true">5</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">dimanche 6 décembre</span><span aria-hidden="true">D</span><b aria-hidden="true">6</b></button></li></ol></nav><div class="empty"><p>Aucun calendrier pour l'instant.</p><ul class="templates" aria-label="Démarrer avec un modèle"><li><button type="button">Eau<small>chiffre · L</small></button></li><li><button type="button">Sommeil<small>chiffre · h</small></button></li><li><button type="button">Humeur<small>couleurs · 5 choix</small></button></li><li><button type="button">Sport<small>couleurs · oui / non</small></button></li></ul><a class="button primary" href="#nouveau">Créer un calendrier</a></div></main>"`);
+    expect(container.innerHTML).toMatchInlineSnapshot(`"<main class="page day-page"><div class="day-head"><h1 tabindex="-1">Aujourd'hui</h1><div class="week-arrows" role="group" aria-label="Changer de semaine"><button type="button" class="week-nav" aria-label="Semaine précédente">‹</button><button type="button" class="week-nav" aria-label="Semaine suivante" disabled="">›</button></div><p class="day-date">mercredi 2 décembre<input class="day-pick" aria-label="Choisir un jour" max="2026-12-02" type="date" value="2026-12-02"></p></div><nav class="week" aria-label="Choisir le jour"><ol><li><button type="button" aria-pressed="false"><span class="sr-only">lundi 30 novembre</span><span aria-hidden="true">L</span><b aria-hidden="true">30</b></button></li><li><button type="button" aria-pressed="false"><span class="sr-only">mardi 1 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">1</b></button></li><li><button type="button" aria-pressed="true" aria-current="date"><span class="sr-only">mercredi 2 décembre</span><span aria-hidden="true">M</span><b aria-hidden="true">2</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">jeudi 3 décembre</span><span aria-hidden="true">J</span><b aria-hidden="true">3</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">vendredi 4 décembre</span><span aria-hidden="true">V</span><b aria-hidden="true">4</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">samedi 5 décembre</span><span aria-hidden="true">S</span><b aria-hidden="true">5</b></button></li><li><button type="button" aria-pressed="false" disabled=""><span class="sr-only">dimanche 6 décembre</span><span aria-hidden="true">D</span><b aria-hidden="true">6</b></button></li></ol></nav><div class="empty"><p>Aucun calendrier pour l'instant.</p><p class="hint">Un calendrier suit une habitude : à chaque jour, un chiffre ou une couleur.</p><ul class="templates" aria-label="Démarrer avec un modèle"><li><button type="button">Eau<small>chiffre · L</small></button></li><li><button type="button">Sommeil<small>chiffre · h</small></button></li><li><button type="button">Humeur<small>couleurs · 5 choix</small></button></li><li><button type="button">Sport<small>oui / non · deux couleurs</small></button></li></ul><a class="button primary" href="#nouveau">Créer un calendrier</a></div></main>"`);
     expect(document.title).toBe("Aujourd'hui · JourAJour");
     expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 }));
   });
 
   it("liste les calendriers en tableau, avec la saisie du jour et le bouton de création en bas", () => {
     const { container } = setup([water, mood], { eau: { "2026-12-02": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
-    expect(container.querySelector(".rows")!.outerHTML).toMatchInlineSnapshot(`"<ul class="rows"><li class="row"><div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : 8</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-3" style="--hue: #37474f; --hue-ink: #ffffff;">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div></li><li class="row"><div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="more" aria-label="Détails et note de Humeur" title="Détails et note">Détails</button></div></div><div class="row-control"><div class="dots" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="dot-choice" aria-pressed="false" title="Bien"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span><span class="dot-label">Bien</span></button><button type="button" class="dot-choice" aria-pressed="false" title="Bof"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span><span class="dot-label">Bof</span></button></div></div></li></ul>"`);
+    expect(container.querySelector(".rows")!.outerHTML).toMatchInlineSnapshot(`"<ul class="rows"><li class="row"><div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note"><span aria-hidden="true">✎ </span>Note</button></div><p class="goal">Objectif : 8</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau">−</button><span class="amount tone-3" style="--hue: #37474f; --hue-ink: #ffffff;">6<span class="unit"> verres</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div></li><li class="row"><div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/humeur">Humeur</a></h2><button type="button" class="more" aria-label="Détails et note de Humeur" title="Détails et note"><span aria-hidden="true">✎ </span>Note</button></div><button type="button" class="same">Comme la veille (Bien)</button></div><div class="row-control"><div class="dots" role="group" aria-label="Couleur du jour pour Humeur"><button type="button" class="dot-choice" aria-pressed="false" title="Bien"><span class="swatch" style="background: rgb(46, 125, 50);" aria-hidden="true"></span><span class="dot-label">Bien</span></button><button type="button" class="dot-choice" aria-pressed="false" title="Bof"><span class="swatch" style="background: rgb(240, 138, 62);" aria-hidden="true"></span><span class="dot-label">Bof</span></button></div></div></li></ul>"`);
     expect(container.querySelector(".day-head .add")).toBeNull();
     expect(container.querySelector(".actions")).toBeNull();
     expect(container.querySelector(".rows + p")!.outerHTML).toBe('<p class="sr-only" aria-live="polite"></p>');
@@ -37,7 +38,7 @@ describe("TodayView", () => {
   it("propose de reprendre la saisie de la veille tant que le jour est vide", async () => {
     const { onEntriesChange } = setup([water, mood], { eau: { "2026-12-01": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
     const same = screen.getByRole("button", { name: "Comme la veille (6 verres)" });
-    expect(screen.getAllByRole("button", { name: /^Comme la veille/ })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: /^Comme la veille/ }).map((button) => button.textContent)).toEqual(["Comme la veille (6 verres)", "Comme la veille (Bien)"]);
     await userEvent.click(same);
     expect(onEntriesChange).toHaveBeenCalledExactlyOnceWith({ eau: { "2026-12-01": { value: 6 }, "2026-12-02": { value: 6 } }, humeur: { "2026-12-01": { value: "bien" } } });
     // Un geste d'un coup : on propose de l'annuler (le jour redevient vide).
@@ -47,7 +48,7 @@ describe("TodayView", () => {
   });
 
   it("s'ouvre sur un jour passé demandé", () => {
-    render(<TodayView calendars={[water]} entries={{}} today="2026-12-02" initialDay="2026-11-30" onEntriesChange={vi.fn()} onCreate={vi.fn()} />);
+    render(<TodayView calendars={[water]} entries={{}} today="2026-12-02" swiped onSwiped={vi.fn()} initialDay="2026-11-30" onEntriesChange={vi.fn()} onCreate={vi.fn()} />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Lundi 30 novembre");
   });
 
@@ -81,7 +82,7 @@ describe("TodayView", () => {
   });
 
   it("changer de jour repart de zéro : la place de « Comme la veille » ne suit pas d'un jour à l'autre", async () => {
-    const props = { calendars: [water], today: "2026-12-02", onEntriesChange: vi.fn(), onCreate: vi.fn() };
+    const props = { calendars: [water], today: "2026-12-02", swiped: true, onSwiped: vi.fn(), onEntriesChange: vi.fn(), onCreate: vi.fn() };
     const view = render(<TodayView {...props} entries={{ eau: { "2026-12-01": { value: 6 } } }} />);
     expect(document.querySelector(".same")).not.toBeNull();
     view.rerender(<TodayView {...props} entries={{ eau: { "2026-12-01": { value: 6 }, "2026-12-02": { value: 1 } } }} />);
@@ -111,14 +112,14 @@ describe("TodayView", () => {
     const title = screen.getByRole("heading", { level: 1 });
     expect(title.textContent).toBe("Aujourd'hui");
     expect(document.activeElement).toBe(title);
-    expect(document.querySelector(".day-date")!.outerHTML).toBe('<p class="day-date">mercredi 2 décembre</p>');
+    expect(document.querySelector(".day-date")!.outerHTML).toBe('<p class="day-date">mercredi 2 décembre<input class="day-pick" aria-label="Choisir un jour" max="2026-12-02" type="date" value="2026-12-02"></p>');
     expect(dayButton("mercredi 2 décembre").getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("button", { name: "Revenir à aujourd'hui" })).toBeNull();
     expect(window.location.hash).toBe("");
   });
 
   it("un dimanche, la semaine suivante est déjà dans le futur", () => {
-    render(<TodayView calendars={[]} entries={{}} today="2026-12-06" onEntriesChange={vi.fn()} onCreate={vi.fn()} />);
+    render(<TodayView calendars={[]} entries={{}} today="2026-12-06" swiped onSwiped={vi.fn()} onEntriesChange={vi.fn()} onCreate={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Semaine suivante" })).toBeDisabled();
   });
 
@@ -167,7 +168,7 @@ describe("TodayView", () => {
   });
   it("sans calendrier : les modèles se créent en un geste", async () => {
     const { onCreate } = setup([]);
-    expect(screen.getByRole("list", { name: "Démarrer avec un modèle" }).textContent).toBe("Eauchiffre · LSommeilchiffre · hHumeurcouleurs · 5 choixSportcouleurs · oui / non");
+    expect(screen.getByRole("list", { name: "Démarrer avec un modèle" }).textContent).toBe("Eauchiffre · LSommeilchiffre · hHumeurcouleurs · 5 choixSportoui / non · deux couleurs");
     await userEvent.click(screen.getByRole("button", { name: /^Sommeil/ }));
     expect(onCreate).toHaveBeenCalledExactlyOnceWith(TEMPLATES[1].draft);
   });
@@ -251,28 +252,29 @@ describe("TodayView", () => {
       expect(onEntriesChange).toHaveBeenLastCalledWith({ eau: { "2026-12-02": { value: 4, note: "chaud" } } });
     });
 
-    it("la proposition disparaît au bout de 6 secondes, pas avant", () => {
+    it("la proposition disparaît au bout de 10 secondes, pas avant", () => {
       vi.useFakeTimers();
       setup([water, mood], filled);
       fireEvent.click(screen.getByRole("button", { name: "Bof" }));
-      act(() => vi.advanceTimersByTime(5999));
+      act(() => vi.advanceTimersByTime(9999));
       expect(toast()).not.toBeNull();
       act(() => vi.advanceTimersByTime(1));
       expect(toast()).toBeNull();
     });
 
-    it("une nouvelle proposition remet le délai à zéro, et elle ne suit pas sur un autre jour", () => {
+    it("une nouvelle proposition remet le délai à zéro, et elle suit sur un autre jour en nommant le jour", () => {
       vi.useFakeTimers();
       setup([water, mood], filled);
       fireEvent.click(screen.getByRole("button", { name: "Bof" }));
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(7000));
       fireEvent.click(screen.getByRole("button", { name: "Bien" }));
-      act(() => vi.advanceTimersByTime(4000));
+      act(() => vi.advanceTimersByTime(7000));
       expect(toast()).not.toBeNull();
+      expect(toast()!.firstElementChild!.textContent).toBe("Humeur : remplacé");
       fireEvent.click(dayButton("mardi 1 décembre"));
-      expect(toast()).toBeNull();
+      expect(toast()!.firstElementChild!.textContent).toBe("Humeur : remplacé (mercredi 2 décembre)");
       fireEvent.click(dayButton("mercredi 2 décembre"));
-      expect(toast()).not.toBeNull();
+      expect(toast()!.firstElementChild!.textContent).toBe("Humeur : remplacé");
     });
   });
 
@@ -315,10 +317,52 @@ describe("TodayView", () => {
       expect(title()).toBe("Mardi 1 décembre");
     });
 
-    it("aujourd'hui, → n'annonce rien", async () => {
+    it("aujourd'hui, → dit qu'il n'y a pas de jour suivant ; ← depuis un jour passé annonce le jour", async () => {
       setup();
       await userEvent.keyboard("{ArrowRight}");
-      expect(document.querySelector("[aria-live=polite].sr-only")!.textContent).toBe("");
+      expect(document.querySelector("[aria-live=polite].sr-only")!.textContent).toBe("Aujourd'hui : pas de jour suivant");
+      await userEvent.keyboard("{ArrowLeft}");
+      expect(document.querySelector("[aria-live=polite].sr-only")!.textContent).toBe("mardi 1 décembre");
+    });
+
+    describe("choisir un jour", () => {
+      it("la date choisie ouvre ce jour et l'annonce ; un champ vidé, ou un jour futur, ne change rien", () => {
+        setup([water]);
+        const picker = screen.getByLabelText<HTMLInputElement>("Choisir un jour");
+        expect(picker.max).toBe("2026-12-02");
+        expect(picker.value).toBe("2026-12-02");
+        fireEvent.change(picker, { target: { value: "2026-11-03" } });
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mardi 3 novembre");
+        expect(document.querySelector("[aria-live=polite].sr-only")!.textContent).toBe("mardi 3 novembre");
+        expect(picker.value).toBe("2026-11-03");
+        fireEvent.change(picker, { target: { value: "" } });
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Mardi 3 novembre");
+        fireEvent.change(picker, { target: { value: "2026-12-30" } });
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
+      });
+    });
+
+    describe("indice du glissement", () => {
+      const swipeLeft = () => {
+        const main = document.querySelector("main")!;
+        fireEvent.touchStart(main, { touches: [{ clientX: 300, clientY: 300 }] });
+        fireEvent.touchEnd(main, { changedTouches: [{ clientX: 100, clientY: 300 }] });
+      };
+
+      it("s'affiche tant qu'on n'a pas glissé, et le premier glissement le range", () => {
+        const { onSwiped } = setup([water], {}, false);
+        expect(document.querySelector(".swipe-hint")!.textContent).toBe("Glissez à gauche ou à droite pour changer de jour.");
+        swipeLeft();
+        expect(onSwiped).toHaveBeenCalledOnce();
+        expect(document.querySelector("[aria-live=polite].sr-only")!.textContent).toBe("Aujourd'hui : pas de jour suivant");
+      });
+
+      it("une fois vu, plus d'indice ni de rappel", () => {
+        const { onSwiped } = setup([water], {}, true);
+        expect(document.querySelector(".swipe-hint")).toBeNull();
+        swipeLeft();
+        expect(onSwiped).not.toHaveBeenCalled();
+      });
     });
 
     describe("glisser", () => {

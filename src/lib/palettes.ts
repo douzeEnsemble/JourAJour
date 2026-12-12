@@ -17,7 +17,7 @@ export interface Palette {
 export const PALETTES: readonly Palette[] = [
   { id: "vert-rouge", name: "Du vert au rouge", hues: ["vert", "vert-clair", "jaune", "orange", "rouge"] },
   { id: "feu", name: "Feu tricolore", hues: ["vert", "jaune", "rouge"] },
-  { id: "bleus", name: "Bleus", hues: ["bleu-ciel", "bleu", "indigo"] },
+  { id: "bleus", name: "Bleus", hues: ["bleu-ciel", "bleu", "violet"] },
   { id: "chaud", name: "Chaud", hues: ["jaune", "ambre", "orange", "corail", "rouge", "framboise"] },
   { id: "froid", name: "Froid", hues: ["menthe", "turquoise", "bleu-ciel", "bleu", "indigo", "violet"] },
   { id: "pastel", name: "Pastel", hues: ["rose", "sable", "menthe", "bleu-ciel", "lavande"] },

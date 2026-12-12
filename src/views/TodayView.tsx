@@ -5,7 +5,7 @@ import { EmptyCalendars } from "../components/EmptyCalendars";
 import { navigate } from "../hooks/useHashRoute";
 import { useViewHeading } from "../hooks/useViewHeading";
 import type { Calendar, CalendarDraft } from "../lib/calendars";
-import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, monthOf, weekOf } from "../lib/dates";
+import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, isValidIsoDay, monthOf, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, recentValues, setEntry, type Entries, type Entry } from "../lib/entries";
 import { entryText } from "../lib/entryText";
 import { yearReference } from "../lib/stats";
@@ -16,6 +16,9 @@ interface Props {
   today: string;
   /** Jour affiché à l'ouverture (`#jour/<jour>`), aujourd'hui par défaut. */
   initialDay?: string;
+  /** L'indice « Glissez » a déjà servi : on ne le montre plus. */
+  swiped: boolean;
+  onSwiped: () => void;
   onEntriesChange: (entries: Entries) => void;
   /** Crée un calendrier depuis un modèle du premier lancement. */
   onCreate: (draft: CalendarDraft) => void;
@@ -23,7 +26,7 @@ interface Props {
 
 const SUGGESTIONS = 5;
 /** Combien de temps « Annuler » reste proposé après un effacement. */
-const UNDO_DELAY = 6000;
+const UNDO_DELAY = 10000;
 /** Flèches du clavier : jour précédent ou suivant. */
 const ARROW_DAYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
@@ -39,7 +42,7 @@ interface Undo {
 }
 
 /** Écran d'ouverture : tous les calendriers, saisie du jour choisi dans la semaine. */
-export function TodayView({ calendars, entries, today, initialDay = today, onEntriesChange, onCreate }: Props) {
+export function TodayView({ calendars, entries, today, initialDay = today, swiped, onSwiped, onEntriesChange, onCreate }: Props) {
   const heading = useViewHeading("Aujourd'hui");
   const [day, setDay] = useState(initialDay);
   const [editing, setEditing] = useState<Calendar | null>(null);
@@ -57,7 +60,11 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
   // Jour précédent ou suivant, sans dépasser aujourd'hui (les jours ISO se trient comme du texte : le plus tôt des deux).
   const go = (delta: number) => {
     const next = [addDays(day, delta), today].sort()[0];
-    if (next === day) return;
+    if (next === day) {
+      // Seul aujourd'hui arrête : jamais de jour futur.
+      setAnnounce("Aujourd'hui : pas de jour suivant");
+      return;
+    }
     setDay(next);
     setAnnounce(formatDayLong(next));
   };
@@ -81,7 +88,10 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
     // Glisser vers la gauche avance d'un jour, vers la droite recule.
-    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dy) < Math.abs(dx) / 3) go(-Math.sign(dx));
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dy) < Math.abs(dx) / 3) {
+      go(-Math.sign(dx));
+      if (!swiped) onSwiped();
+    }
   };
 
   /** `undoable` : un geste d'un seul coup (saisie détaillée, « Comme la veille »), qui n'a pas d'inverse sous la main. */
@@ -102,7 +112,7 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
 
   return (
     <main
-      className="page"
+      className="page day-page"
       onTouchStart={(event) => (swipeStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY })}
       onTouchEnd={onTouchEnd}
     >
@@ -143,6 +153,20 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
               Revenir à aujourd'hui
             </button>
           )}
+          <input
+            type="date"
+            className="day-pick"
+            aria-label="Choisir un jour"
+            max={today}
+            value={day}
+            onChange={(event) => {
+              // Un champ vidé n'est pas un jour : on garde celui qu'on regarde.
+              if (!isValidIsoDay(event.target.value)) return;
+              const next = [event.target.value, today].sort()[0];
+              setDay(next);
+              setAnnounce(formatDayLong(next));
+            }}
+          />
         </p>
       </div>
       <nav className="week" aria-label="Choisir le jour">
@@ -179,14 +203,15 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
               );
             })}
           </ul>
+          {!swiped && <p className="hint swipe-hint">Glissez à gauche ou à droite pour changer de jour.</p>}
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>
         </>
       )}
-      {undo && undo.day === day && (
+      {undo && (
         <div className="toast">
-          <span>{undo.text}</span>
+          <span>{undo.day === day ? undo.text : `${undo.text} (${formatDayLong(undo.day)})`}</span>
           <button
             type="button"
             onClick={() => {
