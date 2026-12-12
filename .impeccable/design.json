@@ -22,10 +22,10 @@
       "ink": {
         "role": "neutral",
         "displayName": "Encre bleu-nuit",
-        "canonical": "#171a2b",
+        "canonical": "#05131d",
         "tonalRamp": [
           "#0b0d17",
-          "#171a2b",
+          "#05131d",
           "#2b3047",
           "#444a66",
           "#6a7090",
@@ -39,27 +39,27 @@
         "displayName": "Papier",
         "canonical": "#ffffff",
         "tonalRamp": [
-          "#10121a",
+          "#0f1419",
           "#1a1d2a",
-          "#2a2e3f",
-          "#555a6e",
-          "#a3a8bc",
-          "#e3e5ee",
-          "#f6f6fa",
+          "#3a424c",
+          "#3d4650",
+          "#b4bac2",
+          "#d5d8dc",
+          "#ffffff",
           "#ffffff"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Gris d'encre",
-        "canonical": "#555a6e",
+        "canonical": "#3d4650",
         "tonalRamp": [
           "#1a1d2a",
           "#2e3242",
           "#43485a",
-          "#555a6e",
+          "#3d4650",
           "#767b8f",
-          "#a3a8bc",
+          "#b4bac2",
           "#cfd2de",
           "#eceef4"
         ]
@@ -67,30 +67,30 @@
       "line": {
         "role": "neutral",
         "displayName": "Filet",
-        "canonical": "#e3e5ee",
+        "canonical": "#d5d8dc",
         "tonalRamp": [
-          "#10121a",
+          "#0f1419",
           "#1a1d2a",
-          "#2a2e3f",
-          "#555a6e",
-          "#a3a8bc",
+          "#3a424c",
+          "#3d4650",
+          "#b4bac2",
           "#c9cbdb",
-          "#e3e5ee",
-          "#f6f6fa"
+          "#d5d8dc",
+          "#ffffff"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
-        "canonical": "#f6f6fa",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "#10121a",
+          "#0f1419",
           "#1a1d2a",
-          "#2a2e3f",
-          "#555a6e",
-          "#a3a8bc",
-          "#e3e5ee",
-          "#f6f6fa",
+          "#3a424c",
+          "#3d4650",
+          "#b4bac2",
+          "#d5d8dc",
+          "#ffffff",
           "#ffffff"
         ]
       },
@@ -180,7 +180,7 @@
       "refersTo": "button",
       "description": "Action secondaire, 44 px de haut.",
       "html": "<button class=\"ds-btn\">Aujourd'hui</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;min-width:2.75rem;padding:0 1rem;border:1px solid #e3e5ee;border-radius:.6rem;background:#fff;color:#171a2b;font:inherit;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #3f4bd8;outline-offset:2px}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;min-width:2.75rem;padding:0 1rem;border:2px solid #d5d8dc;border-radius:2rem;background:#fff;color:#05131d;font:inherit;cursor:pointer}.ds-btn:focus-visible{outline:3px solid #3f4bd8;outline-offset:2px}"
     },
     {
       "name": "Bouton principal",
@@ -196,7 +196,7 @@
       "refersTo": "input",
       "description": "− valeur + sur une ligne de la vue Jour.",
       "html": "<div class=\"ds-stepper\"><button class=\"ds-step\">−</button><span class=\"ds-amount\">7,5 <small>h</small></span><button class=\"ds-step\">+</button></div>",
-      "css": ".ds-stepper{display:flex;align-items:center;gap:.25rem}.ds-step{min-height:2.75rem;min-width:2.75rem;padding:0;border:1px solid #e3e5ee;border-radius:.6rem;background:#fff;color:#171a2b;font:inherit;font-size:1.3rem}.ds-amount{min-width:3rem;text-align:center;font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums}.ds-amount small{font-size:.8rem;font-weight:400;color:#555a6e}"
+      "css": ".ds-stepper{display:flex;align-items:center;gap:.25rem}.ds-step{min-height:2.75rem;min-width:2.75rem;padding:0;border:2px solid #d5d8dc;border-radius:2rem;background:#fff;color:#05131d;font:inherit;font-size:1.3rem}.ds-amount{min-width:3rem;text-align:center;font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums}.ds-amount small{font-size:.8rem;font-weight:400;color:#3d4650}"
     },
     {
       "name": "Case du mois",
@@ -204,7 +204,7 @@
       "refersTo": "month-cell",
       "description": "Un jour de la grille du mois, remplie.",
       "html": "<div class=\"ds-cell\"><span>12</span><b>8</b></div>",
-      "css": ".ds-cell{display:flex;flex-direction:column;justify-content:space-between;width:3rem;min-height:2.9rem;padding:.2rem .3rem;border:2px solid #3f4bd8;border-radius:.6rem;background:#f6f6fa;color:#171a2b;font-size:.75rem}.ds-cell b{align-self:flex-end;font-variant-numeric:tabular-nums}"
+      "css": ".ds-cell{display:flex;flex-direction:column;justify-content:space-between;width:3rem;min-height:2.9rem;padding:.2rem .3rem;border:2px solid #3f4bd8;border-radius:.6rem;background:#ffffff;color:#05131d;font-size:.75rem}.ds-cell b{align-self:flex-end;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Bilan",
@@ -212,7 +212,7 @@
       "refersTo": "stats-band",
       "description": "Chiffres clés d'un mois ou d'une année.",
       "html": "<dl class=\"ds-stats\"><div><dt>Total</dt><dd>142</dd></div><div><dt>Moyenne</dt><dd>4,6</dd></div></dl>",
-      "css": ".ds-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;margin:0;border:1px solid #e3e5ee;border-radius:.7rem;background:#e3e5ee;overflow:hidden}.ds-stats div{padding:.5rem .75rem;background:#fff}.ds-stats dt{font-size:.85rem;color:#555a6e}.ds-stats dd{margin:0;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}"
+      "css": ".ds-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;margin:0;border:1px solid #d5d8dc;border-radius:.7rem;background:#d5d8dc;overflow:hidden}.ds-stats div{padding:.5rem .75rem;background:#fff}.ds-stats dt{font-size:.85rem;color:#3d4650}.ds-stats dd{margin:0;font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}"
     },
     {
       "name": "Onglets",
@@ -220,7 +220,7 @@
       "refersTo": "button",
       "description": "Barre fixe en bas : Jour, Calendriers, Ensemble.",
       "html": "<nav class=\"ds-tabs\"><a aria-current=\"page\" href=\"#\">Jour</a><a href=\"#\">Calendriers</a><a href=\"#\">Ensemble</a></nav>",
-      "css": ".ds-tabs{display:flex;border-top:1px solid #e3e5ee;background:#fff}.ds-tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:3.5rem;color:#555a6e;font-size:.9rem;text-decoration:none;box-shadow:inset 0 3px transparent}.ds-tabs a[aria-current=page]{color:#3f4bd8;font-weight:700;box-shadow:inset 0 3px #3f4bd8}"
+      "css": ".ds-tabs{display:flex;border-top:1px solid #d5d8dc;background:#fff}.ds-tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:3.5rem;color:#3d4650;font-size:.9rem;text-decoration:none;box-shadow:inset 0 3px transparent}.ds-tabs a[aria-current=page]{color:#3f4bd8;font-weight:700;box-shadow:inset 0 3px #3f4bd8}"
     },
     {
       "name": "Puce de valeur",
@@ -228,12 +228,12 @@
       "refersTo": "button",
       "description": "Raccourci de valeur récente, choisie ou non.",
       "html": "<button class=\"ds-chip\" aria-pressed=\"true\">7,5</button>",
-      "css": ".ds-chip{min-height:2.75rem;padding:0 .9rem;border:2px solid #3f4bd8;border-radius:999px;background:color-mix(in srgb,#3f4bd8 12%,#fff);color:#171a2b;font:inherit;font-weight:600}"
+      "css": ".ds-chip{min-height:2.75rem;padding:0 .9rem;border:2px solid #3f4bd8;border-radius:999px;background:color-mix(in srgb,#3f4bd8 12%,#fff);color:#05131d;font:inherit;font-weight:600}"
     }
   ],
   "narrative": {
     "northStar": "Le calendrier mural",
-    "overview": "JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui se remplissent au fil des jours. Le cadre est volontairement neutre, blanc ou nuit, avec une encre bleu-nuit et des filets fins. La seule vraie couleur à l'écran est celle des données : les 22 teintes prédéfinies que l'on attribue aux valeurs. L'interface s'efface pour laisser les cases parler.\n\n**Famille douzeEnsemble (cible, pas encore dans le code).** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE », dont l'emplacement reste à choisir, et les titres en Bricolage Grotesque. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées. Le reste du socle commun (bouton pilule, réglages d'accessibilité) n'est pas encore tranché.",
+    "overview": "JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui se remplissent au fil des jours. Le cadre est volontairement neutre, blanc ou nuit, avec une encre bleu-nuit et des filets fins. La seule vraie couleur à l'écran est celle des données : les 22 teintes prédéfinies que l'on attribue aux valeurs. L'interface s'efface pour laisser les cases parler.\n\n**Famille douzeEnsemble.** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE » (barre du haut), les titres en Bricolage Grotesque, les neutres communs, le bouton pilule et les réglages de thème et d'accessibilité. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées.",
     "keyCharacteristics": [
       "Cadre neutre, couleur réservée aux données (teintes prédéfinies, jamais de couleur libre).",
       "Un seul accent indigo, fonctionnel.",
