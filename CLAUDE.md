@@ -4,6 +4,10 @@ JourAJour (dépôt `douzeEnsemble/JourAJour`) : PWA React de suivi d'habitudes j
 
 Interface, commentaires et messages de commit en français.
 
+## Design
+
+Apparence décrite dans `DESIGN.md`, dans la famille douzeEnsemble (référence : `DESIGN.md` du dépôt `Website`). Thème et accessibilité : `src/lib/appearance.ts` et `src/components/AppearanceButton.tsx`. Les couleurs des données (teintes) ne servent jamais à l'interface.
+
 ## Commandes
 
 ```bash

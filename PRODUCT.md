@@ -34,7 +34,7 @@ PWA installable, utilisée surtout sur téléphone, sans connexion nécessaire. 
 
 Le nom est JourAJour. La voix est celle de l'interface actuelle, en français, sobre et directe.
 
-JourAJour fait partie de la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website`. Il en reprend le monogramme « dE » et les titres en Bricolage Grotesque (auto-hébergée), avec l'indigo pour accent. Il garde ses cartes en relief. Ces deux reprises sont une cible : elles ne sont pas encore dans l'application.
+JourAJour fait partie de la famille douzeEnsemble, dont la référence est le `DESIGN.md` du dépôt `Website`. Il en reprend le monogramme « dE » et les titres en Bricolage Grotesque (auto-hébergée), avec l'indigo pour accent. Il garde ses cartes en relief.
 
 ## Evidence on Hand
 
@@ -50,4 +50,4 @@ Aucun utilisateur ni retour externe : un seul utilisateur, l'auteur. Ne rien inv
 
 ## Accessibility & Inclusion
 
-Cible WCAG AA : contraste d'au moins 4,5:1, clavier complet, reflow à 320 px avec texte agrandi, axe-core vérifié dans les thèmes clair et sombre. Les préférences d'affichage sont prévues (A11Y-11).
+Cible WCAG AA : contraste d'au moins 4,5:1, clavier complet, reflow à 320 px avec texte agrandi, axe-core vérifié dans les thèmes clair et sombre. Thème, texte plus grand, contraste élevé et animations réduites se règlent dans « Apparence et accessibilité » (A11Y-11).

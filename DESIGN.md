@@ -2,18 +2,18 @@
 name: JourAJour
 description: Suivi d'habitudes jour par jour, calendriers typés, sans compte.
 colors:
-  ink: "#171a2b"
-  ink-night: "#e9ebf5"
+  ink: "#05131d"
+  ink-night: "#e8eaed"
   paper: "#ffffff"
-  paper-night: "#10121a"
-  muted: "#555a6e"
-  muted-night: "#a3a8bc"
+  paper-night: "#0f1419"
+  muted: "#3d4650"
+  muted-night: "#b4bac2"
   indigo: "#3f4bd8"
   indigo-night: "#8f99ff"
-  line: "#e3e5ee"
-  line-night: "#2a2e3f"
-  surface: "#f6f6fa"
-  surface-night: "#1c2030"
+  line: "#d5d8dc"
+  line-night: "#3a424c"
+  surface: "#ffffff"
+  surface-night: "#182029"
   danger: "#b3261e"
   danger-night: "#ff8a80"
 typography:
@@ -104,13 +104,13 @@ components:
   button:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     padding: "0 1rem"
     height: "2.75rem"
   button-primary:
     backgroundColor: "{colors.indigo}"
     textColor: "{colors.paper}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     padding: "0 1rem"
     height: "2.75rem"
   input:
@@ -147,7 +147,7 @@ JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui
 
 L'accent est un indigo d'encre, unique et froid. Il sert aux actions, à l'onglet courant et au focus, jamais à colorer une donnée. Le ton est sobre et direct, sans félicitations ni séries à ne pas casser. Les clairs et les sombres sont deux réglages d'un même jeu de jetons (`light-dark()`), pas deux thèmes dessinés séparément.
 
-**Famille douzeEnsemble (cible, pas encore dans le code).** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE », dont l'emplacement reste à choisir, et les titres en Bricolage Grotesque. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées. Le reste du socle commun (bouton pilule, réglages d'accessibilité) n'est pas encore tranché.
+**Famille douzeEnsemble.** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE » (barre du haut), les titres en Bricolage Grotesque, les neutres communs, le bouton pilule et les réglages de thème et d'accessibilité. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées.
 
 **Key Characteristics:**
 - Cadre neutre, couleur réservée aux données (teintes prédéfinies, jamais de couleur libre).
@@ -161,14 +161,14 @@ L'accent est un indigo d'encre, unique et froid. Il sert aux actions, à l'ongle
 Un cadre bleu-nuit et blanc, traversé par les couleurs des données.
 
 ### Primary
-- **Indigo d'encre** (#3f4bd8 ; #8f99ff en sombre) : boutons principaux, onglet courant, focus (3 px), choix coché. Texte posé dessus : blanc en clair, #10121a en sombre.
+- **Indigo d'encre** (#3f4bd8 ; #8f99ff en sombre) : boutons principaux, onglet courant, focus (3 px), choix coché. Texte posé dessus : blanc en clair, #0f1419 en sombre.
 
 ### Neutral
-- **Encre bleu-nuit** (#171a2b ; #e9ebf5 en sombre) : texte, jour sélectionné de la bande de semaine, repère « aujourd'hui ».
-- **Papier** (#ffffff ; #10121a) : fond de page, de boutons et de champs.
-- **Gris d'encre** (#555a6e ; #a3a8bc) : texte secondaire, objectifs, unités, notes.
-- **Filet** (#e3e5ee ; #2a2e3f) : séparateurs et bordures de 1 px.
-- **Surface** (#f6f6fa ; #1c2030) : cartes (lignes des calendriers, bilan, panneaux, mini-mois), cases du mois, bascule Mois / Année. En sombre elle est plus claire que le fond : c'est elle qui élève les cartes.
+- **Encre bleu-nuit** (#05131d ; #e8eaed en sombre) : texte, jour sélectionné de la bande de semaine, repère « aujourd'hui ».
+- **Papier** (#ffffff ; #0f1419) : fond de page, de boutons et de champs.
+- **Gris d'encre** (#3d4650 ; #b4bac2) : texte secondaire, objectifs, unités, notes.
+- **Filet** (#d5d8dc ; #3a424c) : séparateurs et bordures de 1 px.
+- **Surface** (#ffffff ; #182029) : cartes (lignes des calendriers, bilan, panneaux, mini-mois), cases du mois, bascule Mois / Année. En sombre elle est plus claire que le fond : c'est elle qui élève les cartes.
 - **Danger** (#b3261e ; #ff8a80) : suppression et erreurs, toujours avec un texte.
 
 ### Teintes de données
@@ -180,9 +180,7 @@ Vingt-deux teintes prédéfinies (Rouge, Framboise, Rose, Corail, Orange, Ambre,
 
 ## Typography
 
-**Police unique :** pile système (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`). Aucune police chargée : l'appli reste instantanée et hors ligne, et prend l'allure de l'appareil.
-
-**Cible famille :** les titres (`h1` et titres de section) passeront en Bricolage Grotesque, auto-hébergée, sous-ensemble latin. Le texte et les chiffres restent dans la pile système. Les jetons ci-dessus décrivent le code actuel.
+**Titres :** Bricolage Grotesque, auto-hébergée (`src/fonts/`, licence OFL), pour `h1`, `h2` et `h3`. **Texte et chiffres :** pile système (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`), pour l'allure de l'appareil. La police des titres est précachée : l'appli reste hors ligne.
 
 ### Hierarchy
 - **Titre** (700, 1.35rem, 1.2) : un `h1` par vue, qui reçoit le focus à l'arrivée.
@@ -217,7 +215,10 @@ Des coins doucement arrondis (0,5 à 0,75 rem ; 0,75 rem pour les cartes, 1,2 re
 ## Components
 
 ### Buttons
-Sobres, de 2,75 rem de haut au moins, bordure fine. **Standard :** fond papier, bordure filet, coins de 0,6 rem. **Principal :** fond indigo, texte blanc, graisse 600. **Lien :** souligné, sans bordure. **Danger :** texte et bordure rouges ; « armé » après un premier clic, fond plein (second clic dans les 3 s). Désactivé : opacité 0,45. Focus : anneau indigo de 3 px, décalé de 2 px.
+De 2,75 rem de haut au moins, en pilule, bordure de 2 px. **Standard :** sans fond, bordure filet, graisse 600. **Principal :** la seule action principale de l'écran, fond indigo. **Rond :** 2,75 rem, réglages dans la barre du haut. **Lien :** souligné, sans bordure. **Danger :** texte et bordure rouges ; « armé » après un premier clic, fond plein (second clic dans les 3 s). Les cases de données et les mini-mois restent des cases (bordure de 1 px, coins doux). Désactivé : opacité 0,45. Focus : anneau indigo de 3 px, décalé de 2 px.
+
+### Barre du haut
+Monogramme « dE » à gauche (lien vers douzeensemble.fr), bouton rond à droite : dialogue « Apparence et accessibilité » (thème Auto, Clair ou Sombre, texte plus grand, contraste élevé, animations réduites). Elle défile avec la page : rien de fixe ne recouvre la saisie.
 
 ### Calendar Row (vue Jour)
 Une carte par calendrier (surface, filet, ombre de niveau 1). Nom souligné en pointillé et suivi d'un chevron « › » (il mène au mois), puis le mot « Note » en pastille à filet, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place ; la place du bouton reste réservée une fois le jour saisi, la carte ne rétrécit pas sous le pouce. − à 0 efface le jour (« Annuler » le rétablit). Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée, son nom en gras suivi d'un × : la toucher à nouveau la retire. La liste de l'onglet Calendriers reprend la même carte.
@@ -261,7 +262,7 @@ Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la
 - **Do** respecter `prefers-reduced-motion` pour tout mouvement.
 - **Do** donner du relief aux cartes avec `--shadow-1` ou `--shadow-2` et la couleur de surface, jamais une ombre sans décalage.
 
-- **Do** auto-héberger Bricolage Grotesque pour les titres, à l'alignement sur la famille, pour rester hors ligne.
+- **Do** garder Bricolage Grotesque auto-hébergée, réservée aux titres.
 
 ### Don't:
 - **Don't** employer une teinte de donnée comme décor ou comme accent d'interface.
