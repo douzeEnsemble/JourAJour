@@ -147,6 +147,8 @@ JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui
 
 L'accent est un indigo d'encre, unique et froid. Il sert aux actions, à l'onglet courant et au focus, jamais à colorer une donnée. Le ton est sobre et direct, sans félicitations ni séries à ne pas casser. Les clairs et les sombres sont deux réglages d'un même jeu de jetons (`light-dark()`), pas deux thèmes dessinés séparément.
 
+**Famille douzeEnsemble (cible, pas encore dans le code).** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE », dont l'emplacement reste à choisir, et les titres en Bricolage Grotesque. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées. Le reste du socle commun (bouton pilule, réglages d'accessibilité) n'est pas encore tranché.
+
 **Key Characteristics:**
 - Cadre neutre, couleur réservée aux données (teintes prédéfinies, jamais de couleur libre).
 - Un seul accent indigo, fonctionnel.
@@ -179,6 +181,8 @@ Vingt-deux teintes prédéfinies (Rouge, Framboise, Rose, Corail, Orange, Ambre,
 ## Typography
 
 **Police unique :** pile système (`system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`). Aucune police chargée : l'appli reste instantanée et hors ligne, et prend l'allure de l'appareil.
+
+**Cible famille :** les titres (`h1` et titres de section) passeront en Bricolage Grotesque, auto-hébergée, sous-ensemble latin. Le texte et les chiffres restent dans la pile système. Les jetons ci-dessus décrivent le code actuel.
 
 ### Hierarchy
 - **Titre** (700, 1.35rem, 1.2) : un `h1` par vue, qui reçoit le focus à l'arrivée.
@@ -256,6 +260,8 @@ Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la
 - **Do** utiliser des chiffres tabulaires pour toute valeur numérique.
 - **Do** respecter `prefers-reduced-motion` pour tout mouvement.
 - **Do** donner du relief aux cartes avec `--shadow-1` ou `--shadow-2` et la couleur de surface, jamais une ombre sans décalage.
+
+- **Do** auto-héberger Bricolage Grotesque pour les titres, à l'alignement sur la famille, pour rester hors ligne.
 
 ### Don't:
 - **Don't** employer une teinte de donnée comme décor ou comme accent d'interface.
