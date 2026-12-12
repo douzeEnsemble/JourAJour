@@ -233,7 +233,7 @@
   ],
   "narrative": {
     "northStar": "Le calendrier mural",
-    "overview": "JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui se remplissent au fil des jours. Le cadre est volontairement neutre, blanc ou nuit, avec une encre bleu-nuit et des filets fins. La seule vraie couleur à l'écran est celle des données : les 22 teintes prédéfinies que l'on attribue aux valeurs. L'interface s'efface pour laisser les cases parler.",
+    "overview": "JourAJour se lit comme un calendrier accroché au mur : des grilles de cases qui se remplissent au fil des jours. Le cadre est volontairement neutre, blanc ou nuit, avec une encre bleu-nuit et des filets fins. La seule vraie couleur à l'écran est celle des données : les 22 teintes prédéfinies que l'on attribue aux valeurs. L'interface s'efface pour laisser les cases parler.\n\n**Famille douzeEnsemble (cible, pas encore dans le code).** JourAJour est un intercalaire du classeur douzeEnsemble (`DESIGN.md` du dépôt `Website`). Il en reprend le monogramme « dE », dont l'emplacement reste à choisir, et les titres en Bricolage Grotesque. Son accent reste l'indigo. Ses cartes en relief, ses cases à plat et ses teintes de données sont des exceptions assumées. Le reste du socle commun (bouton pilule, réglages d'accessibilité) n'est pas encore tranché.",
     "keyCharacteristics": [
       "Cadre neutre, couleur réservée aux données (teintes prédéfinies, jamais de couleur libre).",
       "Un seul accent indigo, fonctionnel.",
@@ -266,7 +266,8 @@
       "Do vérifier un contraste d'au moins 4,5:1 dans les deux thèmes avant d'ajouter une couleur.",
       "Do utiliser des chiffres tabulaires pour toute valeur numérique.",
       "Do respecter prefers-reduced-motion pour tout mouvement.",
-      "Do donner du relief aux cartes avec --shadow-1 ou --shadow-2 et la couleur de surface, jamais une ombre sans décalage."
+      "Do donner du relief aux cartes avec --shadow-1 ou --shadow-2 et la couleur de surface, jamais une ombre sans décalage.",
+      "**Do** auto-héberger Bricolage Grotesque pour les titres, à l'alignement sur la famille, pour rester hors ligne."
     ],
     "donts": [
       "Don't employer une teinte de donnée comme décor ou comme accent d'interface.",
