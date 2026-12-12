@@ -25,6 +25,19 @@ describe("App", () => {
     vi.useRealTimers();
   });
 
+  it("porte le monogramme de la famille et garde l'apparence choisie", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    expect(screen.getByRole("link", { name: "Site douzeEnsemble" }).getAttribute("href")).toBe("https://www.douzeensemble.fr/");
+    await user.click(screen.getByRole("button", { name: "Apparence et accessibilité" }));
+    await user.click(screen.getByRole("checkbox", { name: "Contraste élevé" }));
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(true);
+    unmount();
+    document.documentElement.removeAttribute("data-high-contrast");
+    render(<App />);
+    expect(document.documentElement.hasAttribute("data-high-contrast")).toBe(true);
+  });
+
   it("ouvre sur Aujourd'hui, avec la version de construction", () => {
     const { container } = render(<App />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Aujourd'hui");
