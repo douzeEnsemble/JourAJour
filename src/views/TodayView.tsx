@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { CalendarRow } from "../components/CalendarRow";
 import { DayEditor } from "../components/DayEditor";
+import { EmptyCalendars } from "../components/EmptyCalendars";
 import { navigate } from "../hooks/useHashRoute";
 import { useViewHeading } from "../hooks/useViewHeading";
 import type { Calendar, CalendarDraft } from "../lib/calendars";
 import { WEEKDAY_INITIALS, addDays, dayNumber, formatDayLong, formatDayTitle, monthOf, weekOf } from "../lib/dates";
 import { clearEntry, getEntry, recentValues, setEntry, type Entries, type Entry } from "../lib/entries";
+import { entryText } from "../lib/entryText";
 import { yearReference } from "../lib/stats";
-import { TEMPLATES } from "../lib/templates";
 
 interface Props {
   calendars: Calendar[];
@@ -26,8 +27,8 @@ const UNDO_DELAY = 6000;
 /** Flèches du clavier : jour précédent ou suivant. */
 const ARROW_DAYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
 
-/** Glissement horizontal d'au moins cette distance (px), plus large que haut : jour précédent ou suivant. */
-const SWIPE_MIN = 60;
+/** Glissement horizontal d'au moins cette distance (px), au moins trois fois plus large que haut : jour précédent ou suivant. */
+const SWIPE_MIN = 90;
 
 /** Ce qu'un « Annuler » rétablit : la saisie d'un calendrier un jour donné (rien, s'il n'y en avait pas), avec le texte annoncé. */
 interface Undo {
@@ -80,7 +81,7 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
     const dx = event.changedTouches[0].clientX - start.x;
     const dy = event.changedTouches[0].clientY - start.y;
     // Glisser vers la gauche avance d'un jour, vers la droite recule.
-    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dy) < Math.abs(dx) / 2) go(-Math.sign(dx));
+    if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dy) < Math.abs(dx) / 3) go(-Math.sign(dx));
   };
 
   /** `undoable` : un geste d'un seul coup (saisie détaillée, « Comme la veille »), qui n'a pas d'inverse sous la main. */
@@ -88,10 +89,13 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
     const previous = getEntry(entries, calendar.id, day);
     const changed = entry === null || previous?.value !== entry.value || previous.note !== entry.note;
     // − et + s'annulent l'un l'autre ; changer ou retirer une couleur, ou un geste d'un coup, se proposent à l'annulation.
-    if (changed && (undoable || (previous !== undefined && calendar.kind === "palette"))) {
+    if (changed && (undoable || (previous !== undefined && (entry === null || calendar.kind === "palette")))) {
       const text = `${calendar.name} : ${entry === null ? "effacé" : previous ? "remplacé" : "enregistré"}`;
       setUndo({ calendar, day, previous, text });
       setAnnounce(text);
+    } else {
+      // − et +, première couleur : pas d'« Annuler », mais le lecteur d'écran entend la valeur (effacer passe toujours par la proposition).
+      setAnnounce(`${calendar.name} : ${entryText(calendar, entry!).spoken}`);
     }
     onEntriesChange(entry ? setEntry(entries, calendar.id, day, entry) : clearEntry(entries, calendar.id, day));
   };
@@ -145,7 +149,7 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
         <ol>
           {week.map((d, i) => (
             <li key={d}>
-              <button type="button" aria-pressed={d === day} disabled={d > today} onClick={() => setDay(d)}>
+              <button type="button" aria-pressed={d === day} aria-current={d === today ? "date" : undefined} disabled={d > today} onClick={() => setDay(d)}>
                 <span className="sr-only">{formatDayLong(d)}</span>
                 <span aria-hidden="true">{WEEKDAY_INITIALS[i]}</span>
                 <b aria-hidden="true">{dayNumber(d)}</b>
@@ -155,29 +159,14 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
         </ol>
       </nav>
       {calendars.length === 0 ? (
-        <div className="empty">
-          <p>Aucun calendrier pour l'instant.</p>
-          <ul className="templates" aria-label="Démarrer avec un modèle">
-            {TEMPLATES.map((template) => (
-              <li key={template.id}>
-                <button type="button" onClick={() => onCreate(template.draft)}>
-                  {template.label}
-                  <small>{template.hint}</small>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <a className="button primary" href="#nouveau">
-            Créer un calendrier
-          </a>
-        </div>
+        <EmptyCalendars onCreate={onCreate} />
       ) : (
         <>
           <ul className="rows">
             {calendars.map((calendar) => {
               const reference = yearReference(calendar, entries, monthOf(day).year);
               return (
-                <li key={calendar.id} className="row">
+                <li key={`${calendar.id}-${day}`} className="row">
                   <CalendarRow
                     calendar={calendar}
                     entry={getEntry(entries, calendar.id, day)}
@@ -190,7 +179,6 @@ export function TodayView({ calendars, entries, today, initialDay = today, onEnt
               );
             })}
           </ul>
-          <p className="hint kbd-hint">← et → changent de jour ; « + » et « - » ajustent le chiffre sous le focus.</p>
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>

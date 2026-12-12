@@ -2,7 +2,7 @@ import { useState } from "react";
 import { TabBar, type Tab } from "./components/TabBar";
 import { navigate, useHashRoute } from "./hooks/useHashRoute";
 import { APP_VERSION } from "./lib/appVersion";
-import { buildCalendar, moveCalendar, updateCalendar, type Calendar } from "./lib/calendars";
+import { buildCalendar, moveCalendar, updateCalendar, type Calendar, type CalendarDraft } from "./lib/calendars";
 import { isValidIsoDay, toIsoDay } from "./lib/dates";
 import { sanitizeEntries, type Entries } from "./lib/entries";
 import { loadPrefs, loadState, savePrefs, saveState, type AppState, type Prefs } from "./lib/storage";
@@ -42,6 +42,8 @@ export default function App() {
   // Les jours devenus invalides (couleur retirée, calendrier supprimé) partent avec la nouvelle liste.
   const setCalendars = (calendars: Calendar[]) => update({ calendars, entries: sanitizeEntries(state.entries, calendars) });
 
+  const create = (draft: CalendarDraft) => update({ ...state, calendars: [...state.calendars, buildCalendar(draft, newId, today)] });
+
   const editing = route.name.endsWith(EDIT_SUFFIX);
   const calendarId = route.name.slice(CALENDAR_ROUTE.length, editing ? -EDIT_SUFFIX.length : undefined);
   const calendar = route.name.startsWith(CALENDAR_ROUTE) ? state.calendars.find((c) => c.id === calendarId) : undefined;
@@ -80,7 +82,7 @@ export default function App() {
     );
   } else if (route.name === "calendriers") {
     tab = "calendriers";
-    view = <CalendriersView calendars={state.calendars} onMove={(id, delta) => setCalendars(moveCalendar(state.calendars, id, delta))} />;
+    view = <CalendriersView calendars={state.calendars} onMove={(id, delta) => setCalendars(moveCalendar(state.calendars, id, delta))} onCreate={create} />;
   } else if (route.name === "ensemble") {
     tab = "ensemble";
     view = (
@@ -90,6 +92,7 @@ export default function App() {
         today={today}
         showValues={prefs.showValues}
         onShowValuesChange={(showValues) => changePrefs({ ...prefs, showValues })}
+        onCreate={create}
       />
     );
   } else if (calendar) {
@@ -107,7 +110,7 @@ export default function App() {
         entries={state.entries}
         today={today}
         onEntriesChange={setEntries}
-        onCreate={(draft) => update({ ...state, calendars: [...state.calendars, buildCalendar(draft, newId, today)] })}
+        onCreate={create}
       />
     );
   }

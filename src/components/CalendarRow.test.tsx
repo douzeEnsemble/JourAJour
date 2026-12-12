@@ -40,7 +40,7 @@ describe("CalendarRow — chiffre", () => {
     const first = setup({ calendar: cigarettes, reference: scale });
     expect(goal()).toBe("Objectif : au plus 0");
     first.rerender(<CalendarRow calendar={cigarettes} entry={{ value: 0 }} previous={undefined} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
-    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : au plus 0 · atteint</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Retirer 1 à Eau" disabled="">−</button><span class="amount tone-1" style="--hue: #37474f; --hue-ink: #ffffff;">0<span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
+    expect(first.container.innerHTML).toMatchInlineSnapshot(`"<div class="row-name"><div class="row-line"><h2 class="row-title"><a href="#calendrier/eau">Eau</a></h2><button type="button" class="more" aria-label="Détails et note de Eau" title="Détails et note">Détails</button></div><p class="goal">Objectif : au plus 0 · atteint</p></div><div class="row-control"><div class="stepper"><button type="button" class="step" aria-label="Effacer Eau">−</button><span class="amount tone-1" style="--hue: #37474f; --hue-ink: #ffffff;">0<span class="amount-check" aria-hidden="true"> ✓</span></span><button type="button" class="step" aria-label="Ajouter 1 à Eau">+</button></div></div>"`);
     first.rerender(<CalendarRow calendar={cigarettes} entry={{ value: 3 }} previous={undefined} reference={scale} onSave={first.onSave} onEdit={first.onEdit} />);
     expect(goal()).toBe("Objectif : au plus 0 · dépassé");
     expect(document.querySelector(".amount")!.className).toBe("amount tone-4");
@@ -187,6 +187,34 @@ describe("CalendarRow — reprendre la veille", () => {
     expect(same()).toBeNull();
     view.rerender(<CalendarRow calendar={mood} entry={undefined} previous={{ value: "bof" }} reference={{ limit: null, top: 0 }} onSave={vi.fn()} onEdit={vi.fn()} />);
     expect(same()).toBeNull();
+  });
+});
+
+describe("CalendarRow — effacer et stabilité", () => {
+  it("à 0, − efface le jour et se nomme « Effacer » ; sans saisie, il reste éteint", async () => {
+    const view = setup({ entry: { value: 0, note: "n" } });
+    const clear = screen.getByRole("button", { name: "Effacer Eau" });
+    expect(clear).not.toBeDisabled();
+    await userEvent.click(clear);
+    expect(view.onSave).toHaveBeenCalledExactlyOnceWith(null);
+    view.unmount();
+    setup();
+    expect(screen.getByRole("button", { name: "Retirer 1 à Eau" })).toBeDisabled();
+  });
+
+  it("garde la place de « Comme la veille » une fois le jour saisi, mais pas si la carte s'ouvre déjà saisie ou sans veille", () => {
+    const view = setup({ previous: { value: 6 } });
+    expect(document.querySelector(".same-slot")).toBeNull();
+    view.rerender(<CalendarRow calendar={water} entry={{ value: 1 }} previous={{ value: 6 }} reference={{ limit: null, top: 8 }} onSave={vi.fn()} onEdit={vi.fn()} />);
+    expect(document.querySelector(".same-slot")!.outerHTML).toBe('<span class="same-slot" aria-hidden="true"></span>');
+    expect(document.querySelector(".same")).toBeNull();
+    view.unmount();
+    setup({ entry: { value: 1 }, previous: { value: 6 } });
+    expect(document.querySelector(".same-slot")).toBeNull();
+    document.body.innerHTML = "";
+    const noPrevious = setup({ calendar: mood, previous: { value: "bien" } });
+    noPrevious.rerender(<CalendarRow calendar={mood} entry={{ value: "bof" }} previous={{ value: "bien" }} reference={{ limit: null, top: 0 }} onSave={vi.fn()} onEdit={vi.fn()} />);
+    expect(document.querySelector(".same-slot")).toBeNull();
   });
 });
 

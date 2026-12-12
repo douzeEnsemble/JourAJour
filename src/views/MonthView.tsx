@@ -121,6 +121,10 @@ export function MonthView({ calendar, entries, today, onEntriesChange }: Props) 
             </li>
           )}
           <li>
+            <span className="mini-day key-mini" aria-hidden="true" />
+            non saisi
+          </li>
+          <li>
             <span className="mini-day today key-mini" aria-hidden="true" />
             aujourd'hui
           </li>
@@ -204,6 +208,7 @@ function MonthGrid({
                 className={className}
                 style={style}
                 disabled={day > today}
+                title="Saisir ce jour"
                 aria-current={day === today ? "date" : undefined}
                 onClick={() => onPick(day)}
               >

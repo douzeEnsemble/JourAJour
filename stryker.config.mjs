@@ -24,6 +24,7 @@ export const targets = {
   'src/components/ArmedButton.tsx': ['src/components/ArmedButton.test.tsx'],
   'src/components/CalendarRow.tsx': ['src/components/CalendarRow.test.tsx'],
   'src/components/ReorderList.tsx': ['src/components/ReorderList.test.tsx'],
+  'src/components/EmptyCalendars.tsx': ['src/components/EmptyCalendars.test.tsx'],
   'src/components/TabBar.tsx': ['src/components/TabBar.test.tsx'],
   'src/components/DayEditor.tsx': ['src/components/DayEditor.test.tsx'],
   'src/components/hueVars.ts': ['src/components/hueVars.test.ts'],

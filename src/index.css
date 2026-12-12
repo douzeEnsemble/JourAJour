@@ -1456,17 +1456,6 @@ legend {
   padding: 0 0.75rem 0.75rem;
 }
 
-/* Indice des flèches du clavier : seulement avec un pointeur précis (souris, pavé tactile), pas au doigt. */
-.kbd-hint {
-  display: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .kbd-hint {
-    display: inline;
-  }
-}
-
 /* Petits écrans : sept colonnes de 44 px au moins, quitte à rogner les marges puis l'écart entre cases
    (320 px de large : 7 × 44 = 308). Au-delà de 360 px, les marges normales suffisent. */
 @media (max-width: 22.5rem) {
@@ -1524,4 +1513,76 @@ legend {
   align-self: center;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* Le nom d'un calendrier est un lien : soulignement pointillé permanent, avec son chevron. */
+.row-title a,
+.calendar-link {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 0.25em;
+}
+
+/* La place de « Comme la veille » une fois le jour saisi : la carte garde sa hauteur pendant la saisie. */
+.same-slot {
+  display: block;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+}
+
+/* La couleur choisie se retire en la touchant à nouveau : un ×, décoratif, le dit sous elle. */
+.dot-choice[aria-pressed="true"] .dot-label::after {
+  content: " ×" / "";
+}
+
+/* Aujourd'hui, repéré dans la bande de la semaine quand on regarde un autre jour. */
+.week ol button[aria-current="date"]::after {
+  content: "";
+  width: 0.3rem;
+  height: 0.3rem;
+  margin: 0.1rem auto 0;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+.week ol button[aria-current="date"][aria-pressed="true"]::after {
+  background: var(--bg);
+}
+
+/* Changer de jour : les cartes arrivent en fondu (le retour du glissement, du clavier et de la bande). */
+@media (prefers-reduced-motion: no-preference) {
+  .row {
+    animation: day-in 0.18s ease-out;
+  }
+}
+
+@keyframes day-in {
+  from {
+    opacity: 0.3;
+    transform: translateY(0.25rem);
+  }
+}
+
+/* Gestes et raccourcis : une liste dans le bloc replié de l'onglet Calendriers. */
+.gestures {
+  margin-top: 1rem;
+}
+
+.gestures ul {
+  margin: 0;
+  padding: 0 0.75rem 0.75rem 2rem;
+  font-size: 0.9rem;
+}
+
+/* Les boutons du formulaire restent à portée du pouce quand la page est longue. */
+.actions.sticky {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+
+.overview-key {
+  grid-template-columns: 1fr;
 }

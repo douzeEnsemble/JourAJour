@@ -216,7 +216,7 @@ Des coins doucement arrondis (0,5 à 0,75 rem ; 0,75 rem pour les cartes, 1,2 re
 Sobres, de 2,75 rem de haut au moins, bordure fine. **Standard :** fond papier, bordure filet, coins de 0,6 rem. **Principal :** fond indigo, texte blanc, graisse 600. **Lien :** souligné, sans bordure. **Danger :** texte et bordure rouges ; « armé » après un premier clic, fond plein (second clic dans les 3 s). Désactivé : opacité 0,45. Focus : anneau indigo de 3 px, décalé de 2 px.
 
 ### Calendar Row (vue Jour)
-Une carte par calendrier (surface, filet, ombre de niveau 1). Nom suivi d'un chevron « › » (il mène au mois) et du mot « Détails » souligné, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place. Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée et son nom en gras. La liste de l'onglet Calendriers reprend la même carte.
+Une carte par calendrier (surface, filet, ombre de niveau 1). Nom souligné en pointillé et suivi d'un chevron « › » (il mène au mois), puis le mot « Détails » souligné, discret (note et saisie détaillée) ; objectif sous le nom, puis « Comme la veille (6 verres) » tant que le jour est vide, dans la colonne du nom pour que la saisie ne change pas de place ; la place du bouton reste réservée une fois le jour saisi, la carte ne rétrécit pas sous le pouce. − à 0 efface le jour (« Annuler » le rétablit). Saisie à droite : − valeur + pour un chiffre, qui s'accorde à l'unité (« 1 verre », « 2 verres ») ; pastilles de couleur (1,6 rem) pour une légende, chacune avec son nom en dessous, la choisie cerclée, son nom en gras suivi d'un × : la toucher à nouveau la retire. La liste de l'onglet Calendriers reprend la même carte.
 
 ### Month Cell
 Case de 2,9 rem, fond surface, jour en haut à gauche et valeur en bas à droite. Remplie : bordure indigo de 2 px. Aujourd'hui : contour encre de 2 px. Objectif atteint : repère ✓ en haut à droite, à l'encre de la case.
@@ -228,7 +228,7 @@ Petite carte (fond surface, 0,75 rem), toutes de la même hauteur (six rangées)
 Bande de chiffres clés dans un cadre arrondi (0,75 rem) sur fond de surface, cellules qui grandissent pour remplir leur ligne et séparées par des filets de 1 px (aucun trou ni trait orphelin quand la bande passe à la ligne). Valeur 1,2 rem en gras, libellé gris. Sous un chiffre à échelle de couleurs, une clé : une ligne par teinte avec les valeurs qu'elle couvre.
 
 ### Navigation
-Barre d'onglets fixe en bas (Jour, Calendriers, Ensemble), alignée sur la colonne sur grand écran : onglet courant en indigo, gras, avec un filet de 3 px au-dessus. Bascule Mois / Année en segments dans un cadre surface. Semaine : sept jours en bande sur toute la largeur, le jour choisi en encre pleine ; les flèches de semaine sont dans l'en-tête, à côté du titre. Sur un jour passé, « Revenir à aujourd'hui » est un lien sur la ligne de la date, qui garde sa hauteur : rien ne bouge. Glisser à gauche ou à droite change de jour.
+Barre d'onglets fixe en bas (Jour, Calendriers, Ensemble), alignée sur la colonne sur grand écran : onglet courant en indigo, gras, avec un filet de 3 px au-dessus. Bascule Mois / Année en segments dans un cadre surface. Semaine : sept jours en bande sur toute la largeur, le jour choisi en encre pleine ; les flèches de semaine sont dans l'en-tête, à côté du titre. Aujourd'hui porte un point sous son numéro dans la bande. Sur un jour passé, « Revenir à aujourd'hui » est un lien sur la ligne de la date, qui garde sa hauteur : rien ne bouge. Glisser à gauche ou à droite (90 px au moins, presque à l'horizontale) change de jour, les cartes arrivent en fondu (hors mouvement réduit). Les gestes et raccourcis sont listés dans un bloc replié de l'onglet Calendriers.
 
 ### Inputs
 2,75 rem de haut, bordure grise (`--muted`), coins de 0,5 rem. Choix de type de valeur en cartes (la cochée : bordure indigo de 2 px et fond indigo à 8 %).
@@ -236,8 +236,11 @@ Barre d'onglets fixe en bas (Jour, Calendriers, Ensemble), alignée sur la colon
 ### Day Sheet
 Feuille en bas d'écran (jusqu'à 32 rem), coins hauts de 1,2 rem, qui se ferme au toucher du voile tant que rien n'est modifié ; − et + de 4 rem autour du champ (1,6rem, centré), puces de valeurs récentes en pilule. Entrée en 0,2 s, seulement si le mouvement est permis.
 
+### Empty State
+Un seul composant pour Jour, Calendriers et Ensemble : « Aucun calendrier pour l'instant », les modèles en un geste, puis « Créer un calendrier ». L'onglet Calendriers y ajoute « Nouveau calendrier » et « Réordonner » seulement quand il y a des calendriers.
+
 ### Advanced Settings
-Bloc replié (`details`, cadre de 0,75 rem, résumé de 44 px) du formulaire d'un chiffre : précision, pas, couleurs. Il s'ouvre seul si une valeur n'est pas celle par défaut ou si une erreur s'y cache.
+Bloc replié (`details`, cadre de 0,75 rem, résumé de 44 px) du formulaire d'un chiffre : précision, pas, couleurs. Il s'ouvre seul si une valeur n'est pas celle par défaut ou si une erreur s'y cache. Les boutons Enregistrer / Annuler du formulaire restent collés en bas de l'écran (`sticky`).
 
 ### Undo Toast
 Bandeau d'encre posé au-dessus des onglets après un geste sans inverse sous la main : effacement, couleur remplacée, saisie détaillée, « Comme la veille » (« Humeur : effacé », bouton « Annuler »). 6 secondes, propre au jour affiché. − et + ne le demandent pas : ils s'annulent l'un l'autre.
