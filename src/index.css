@@ -1,13 +1,25 @@
-/* Jetons de couleur : un seul jeu, clair et sombre par light-dark() (A11Y-05). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/bricolage-grotesque.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Famille douzeEnsemble (référence : DESIGN.md du dépôt Website) : neutres communs.
+   Jetons de couleur : un seul jeu, clair et sombre par light-dark() (A11Y-05). */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #10121a);
-  --ink: light-dark(#171a2b, #e9ebf5);
-  --muted: light-dark(#555a6e, #a3a8bc);
+  --bg: light-dark(#ffffff, #0f1419);
+  --ink: light-dark(#05131d, #e8eaed);
+  --muted: light-dark(#3d4650, #b4bac2);
   --primary: light-dark(#3f4bd8, #8f99ff);
-  --line: light-dark(#e3e5ee, #2a2e3f);
-  --surface: light-dark(#f6f6fa, #1c2030);
-  --on-primary: light-dark(#ffffff, #10121a);
+  --line: light-dark(#d5d8dc, #3a424c);
+  --surface: light-dark(#ffffff, #182029);
+  --on-primary: light-dark(#ffffff, #0f1419);
   --danger: light-dark(#b3261e, #ff8a80);
   /* Relief des cartes : deux niveaux, décalés vers le bas. En sombre, l'ombre se voit peu : elle est plus dense et un filet clair souligne le bord haut. */
   --shadow-1: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.06)), 0 1px 3px light-dark(rgb(23 26 43 / 0.16), rgb(0 0 0 / 0.6)),
@@ -16,6 +28,36 @@
     0 10px 24px light-dark(rgb(23 26 43 / 0.2), rgb(0 0 0 / 0.6));
   --shadow-sheet: 0 -4px 24px light-dark(rgb(23 26 43 / 0.16), rgb(0 0 0 / 0.6));
   --shadow-tabbar: 0 -2px 12px light-dark(rgb(23 26 43 / 0.06), rgb(0 0 0 / 0.4));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Accessibilité : trois réglages indépendants (voir lib/appearance.ts). */
+:root[data-large-text] {
+  font-size: 125%;
+}
+
+:root[data-high-contrast] {
+  --bg: light-dark(#ffffff, #000000);
+  --surface: var(--bg);
+  --ink: light-dark(#000000, #ffffff);
+  --muted: var(--ink);
+  --line: var(--ink);
+  --primary: light-dark(#353fb5, #a5aaed);
+}
+
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  scroll-behavior: auto !important;
 }
 
 * {
@@ -34,6 +76,51 @@ body {
   margin: 0 auto;
   padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 2rem
     max(1rem, env(safe-area-inset-left));
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  text-wrap: balance;
+}
+
+/* Barre du haut : monogramme vers le site, réglages à droite. Elle défile avec la page. */
+.brandbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0
+    max(1rem, env(safe-area-inset-left));
+}
+
+.monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.6rem;
+}
+
+.monogram img {
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.brandbar + .page {
+  padding-top: 0.5rem;
+}
+
+.appearance-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 h1 {
@@ -141,12 +228,19 @@ button,
   min-height: 2.75rem;
   min-width: 2.75rem;
   padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 2rem;
+  background: transparent;
   color: var(--ink);
   text-decoration: none;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.round {
+  width: 2.75rem;
+  padding: 0;
+  border-radius: 50%;
 }
 
 button:disabled {
@@ -696,8 +790,12 @@ body:has(.tabbar) .toast {
 }
 
 /* Objectif atteint : un repère en haut à droite, de la couleur d'encre de la case (jamais une teinte à part). */
+/* Une case de donnée reste une case, même quand c'est un bouton. */
 .cell {
   position: relative;
+  border-width: 1px;
+  border-radius: 0.6rem;
+  font-weight: 400;
 }
 
 .goal-mark {
@@ -816,6 +914,7 @@ body:has(.tabbar) .toast {
   align-items: stretch;
   gap: 0.35rem;
   padding: 0.5rem 0.6rem 0.6rem;
+  border-width: 1px;
   border-radius: 0.75rem;
   background: var(--surface);
 }
@@ -1606,7 +1705,7 @@ legend {
 
 /* L'écran Jour répond au glissement sur toute sa hauteur, pas seulement sur ses cartes (le pied et les onglets prennent le reste). */
 .day-page {
-  min-height: calc(100dvh - 7rem);
+  min-height: calc(100dvh - 10rem);
 }
 
 /* « Glissez… » : seulement sur un écran tactile. */
